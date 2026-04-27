@@ -1,0 +1,76 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "<feature-slug>",
+  "brief": "<original one-liner or path to spec>",
+  "started_at": "<ISO8601>",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "pm",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "pending",
+      "_status_values": "pending | in_progress | done | reject",
+      "doc": "00-spec.md",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    },
+    "designer": {
+      "status": "pending",
+      "doc": "02-design.md",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    },
+    "dev": {
+      "status": "pending",
+      "doc": "03-tech.md",
+      "summary": "",
+      "files_touched": [],
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    },
+    "qa": {
+      "status": "pending",
+      "doc": "04-qa-report.md",
+      "summary": "",
+      "tests_passing": 0,
+      "tests_failing": 0,
+      "screenshots": 0,
+      "videos": 0,
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "pending",
+      "doc": "05-review.md",
+      "verdict": null,
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "_example": "Drop and replace this array with real entries",
+      "at": "<ISO8601>",
+      "decision": "<what Lead decided>",
+      "scope": "architecture | scope | priority | design",
+      "reasoning": "<why>"
+    }
+  ],
+  "open_questions": [],
+  "history": [],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "session-foundation",
+  "brief": "Unified live+ended session list with normalized AgentAction event model. Foundation for v0.2 Swimlane and beyond.",
+  "started_at": "2026-04-27T07:49:08Z",
+  "status": "shipped",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "shipped",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "_status_values": "pending | in_progress | done | reject",
+      "doc": "00-spec.md",
+      "summary": "Two-layer Session/Span model with discriminated-union AgentAction (16 typed variants: bash, file_edit, mcp_tool_call, skill_invoke, subagent_dispatch, etc.). Top competitor: agents-observe — gap is typed Skill/MCP/sub-agent variants. Scope: data plane + minimal two-pane list. 5 open questions documented (jsonl version drift, Skill detection, endedAt heuristic, sidechain layout, perf cache).",
+      "started_at": "2026-04-27T00:00:00Z",
+      "completed_at": "2026-04-27T07:59:20Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "started_at": "2026-04-27T08:00:00Z",
+      "doc": "02-design.md",
+      "summary": "Two-pane master-detail (Finder-column DNA). Unified left list with sticky LIVE/IDLE/ENDED group headers + always-visible source chip. Right pane is flat virtualized SpanRow log. All 16 AgentAction variants share one SpanRow skeleton + per-variant rendering table (icon/summary/expanded body/trailing meta). Differentiating kinds get distinct hues (skill=violet, mcp=teal, subagent=orange, hook=pink). DESIGN-SYSTEM.md seeded with full token foundation, kind→icon mapping, and 12 reusable components. Q1 unparsed → PartialParseBanner; Q3 ended → muted badge with ⓘ tooltip.",
+      "completed_at": "2026-04-27T08:07:57Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "started_at": "2026-04-27T08:08:00Z",
+      "doc": "03-tech.md",
+      "summary": "Data plane end-to-end: Rust tolerant parser (19 AgentAction variants, 0.00% unparsed on 157,766-span corpus), RwLock<HashMap> session index, notify-debouncer-full watcher emitting Tauri events. Frontend: typed IPC layer, design tokens, virtualized SessionList + RightPane, kind-dispatched SpanRow. Q1/Q2/Q5 all empirically resolved (Skill = 'Skill' tool, MCP = mcp__server__tool, Subagent = 'Agent' or 'Task'; perf 2.005s on 776 sessions / 394 MB). Tests: 24 Rust + 29 TS = 53 passing. Limitations: no keyboard nav, no filter, no diff renderer, no tool_result correlation.",
+      "files_touched": [
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/model.rs",
+        "src-tauri/src/parser.rs",
+        "src-tauri/src/session_index.rs",
+        "src-tauri/src/watcher.rs",
+        "src/App.tsx",
+        "src/types/agent.ts",
+        "src/ipc/sessions.ts",
+        "src/styles/tokens.css",
+        "src/components/*"
+      ],
+      "completed_at": "2026-04-27T08:25:24Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "started_at": "2026-04-27T08:30:00Z",
+      "doc": "04-qa-report.md",
+      "summary": "PASS_WITH_NOTES. AC 9/11 PASS, 2 NOT MEASURED, 0 FAIL. 85 tests passing (29 TS + 24 Rust + 31 Playwright e2e + 1 perf bench). 5 screenshots + 1 video. Real corpus: 783 sessions / 158,503 spans in 1.95s, 0.00% unparsed, first-paint ~270ms. Sev2: missing LIVE/IDLE/ENDED group headers (design deviation), no IPC microbench (AC 8), no multi-source fake-adapter test (AC 11). Sev3: no real fs-watch e2e latency, no Tauri-shell screenshots. No Sev1.",
+      "tests_passing": 85,
+      "tests_failing": 0,
+      "screenshots": 5,
+      "videos": 1,
+      "completed_at": "2026-04-27T08:35:18Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "done",
+      "started_at": "2026-04-27T08:36:00Z",
+      "doc": "05-review.md",
+      "verdict": "APPROVE_WITH_NITS",
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "No blockers. Foundation sound. 11 nits (3 Sev2 + 7 Sev3 + 1 minor). Sev2: (1) parser conflates subagent_dispatch.childSessionId with subagent_type — will mis-route 'open child session' link; (2) TS Session.source typed as literal 'claude-code' contradicts AC 11 multi-source pledge; (3) QA-flagged GroupHeader missing. All scoped to iter-2 follow-up.",
+      "completed_at": "2026-04-27T08:38:18Z",
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "_example": "Drop and replace this array with real entries",
+      "at": "<ISO8601>",
+      "decision": "<what Lead decided>",
+      "scope": "architecture | scope | priority | design",
+      "reasoning": "<why>"
+    }
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T07:59:20Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T08:07:57Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T08:25:24Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T08:35:18Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T08:38:18Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

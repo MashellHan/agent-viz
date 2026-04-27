@@ -1,0 +1,130 @@
+/* Design tokens — implements docs/DESIGN-SYSTEM.md.
+ * Light by default; dark via [data-theme="dark"] on :root. */
+
+:root {
+  /* —— raw palette (private; semantic layer below references these) —— */
+  --gray-0: #ffffff;
+  --gray-1: #f7f7f8;
+  --gray-2: #efeff1;
+  --gray-3: #e4e4e7;
+  --gray-4: #d1d1d6;
+  --gray-5: #a1a1aa;
+  --gray-6: #71717a;
+  --gray-7: #3f3f46;
+  --gray-8: #18181b;
+  --accent: #0a84ff;
+  --accent-soft: #e5f0ff;
+  --success: #28c840;
+  --warn: #ffbd2e;
+  --danger: #ff5f57;
+  --violet: #af52de;
+  --teal: #5ac8fa;
+  --orange: #ff9f0a;
+  --pink: #ff375f;
+
+  /* —— semantic —— */
+  --bg-app: var(--gray-0);
+  --bg-panel: var(--gray-1);
+  --bg-row-hover: var(--gray-2);
+  --bg-row-selected: var(--accent-soft);
+  --bg-code: var(--gray-1);
+  --border-hairline: var(--gray-3);
+  --border-strong: var(--gray-4);
+  --text-primary: var(--gray-8);
+  --text-body: var(--gray-7);
+  --text-secondary: var(--gray-6);
+  --text-tertiary: var(--gray-5);
+  --state-live: var(--success);
+  --state-idle: var(--warn);
+  --state-waiting: var(--warn);
+  --state-ended: var(--gray-5);
+  --state-error: var(--danger);
+  --kind-skill: var(--violet);
+  --kind-mcp: var(--teal);
+  --kind-subagent: var(--orange);
+  --kind-hook: var(--pink);
+  --focus-ring: var(--accent);
+
+  /* —— typography —— */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+  /* —— spacing —— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* —— radius —— */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  /* —— shadow —— */
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  /* —— motion —— */
+  --motion-micro: 120ms;
+  --motion-standard: 200ms;
+  --motion-expressive: 360ms;
+  --easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme='dark'] {
+  --gray-0: #0e0f11;
+  --gray-1: #161719;
+  --gray-2: #1c1d20;
+  --gray-3: #26272b;
+  --gray-4: #34353a;
+  --gray-5: #6b6c72;
+  --gray-6: #9ca0a8;
+  --gray-7: #d7d8dc;
+  --gray-8: #f4f5f7;
+  --accent-soft: rgba(10, 132, 255, 0.13);
+  --success: #30d158;
+  --warn: #ffd60a;
+  --danger: #ff453a;
+  --violet: #bf5af2;
+  --teal: #64d2ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --gray-0: #0e0f11;
+    --gray-1: #161719;
+    --gray-2: #1c1d20;
+    --gray-3: #26272b;
+    --gray-4: #34353a;
+    --gray-5: #6b6c72;
+    --gray-6: #9ca0a8;
+    --gray-7: #d7d8dc;
+    --gray-8: #f4f5f7;
+    --accent-soft: rgba(10, 132, 255, 0.13);
+    --success: #30d158;
+    --warn: #ffd60a;
+    --danger: #ff453a;
+    --violet: #bf5af2;
+    --teal: #64d2ff;
+  }
+}
+
+/* Type scale utility classes (used inline to avoid every component declaring its own font). */
+.t-display { font: 600 18px/24px var(--font-sans); }
+.t-title   { font: 600 14px/20px var(--font-sans); }
+.t-body    { font: 400 13px/18px var(--font-sans); }
+.t-meta    { font: 400 12px/16px var(--font-sans); }
+.t-micro   { font: 500 11px/14px var(--font-sans); letter-spacing: 0.02em; }
+.t-mono    { font: 400 12px/18px var(--font-mono); }
+.t-mono-sm { font: 400 11px/16px var(--font-mono); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
