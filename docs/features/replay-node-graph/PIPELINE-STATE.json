@@ -3,9 +3,9 @@
   "slug": "replay-node-graph",
   "brief": "v0.3 hero: deep single-session replay with timeline+graph dual view, sub-agent tree, step/scrub/speed controls, real diff renderer. Beat claude-trace-replay + agents-observe.",
   "started_at": "2026-04-27T18:30:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "reviewer",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -68,13 +68,13 @@
       "iteration": 1
     },
     "reviewer": {
-      "status": "pending",
+      "status": "done",
       "doc": "05-review.md",
-      "verdict": null,
+      "verdict": "APPROVE_WITH_NITS",
       "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
-      "summary": "",
-      "started_at": null,
-      "completed_at": null,
+      "summary": "Zero Sev1/Sev2. Replay surface (Timeline + Graph + Drawer + scrubber + search + bookmarks + keyboard) renders real session content in real Tauri shell with traffic-lights visible. The previously-Sev1 dagre stack-overflow / GraphView white-canvas regression — caught by obeying the binding real-shell policy on a 3000-span session — is fixed via try/catch + MAX_NODES_HARD=1500 vertical-strip fallback and re-verified. 6 Sev3 nits captured (dead autoFollow logic store.ts:198, O(N²) findIndex GraphView.tsx:132, AC2 Esc cascade ReplayShell.tsx:101, two void discards, three as any casts, MAX_NODES_HARD cliff); none block the v0.3 hero ship.",
+      "started_at": "2026-04-28T01:06:00Z",
+      "completed_at": "2026-04-28T01:09:00Z",
       "iteration": 1
     }
   },
@@ -146,8 +146,8 @@
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "3231c2e56741448577d13a3df655ad71e74bc879",
+    "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph.md",
+    "milestone_entry": "docs/milestones/2026-04-28.md"
   }
 }
