@@ -106,8 +106,8 @@
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "57b4fbe8fba1a18e74606cd5fc8f9a913ecc1cdd",
+    "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/session-foundation.md",
+    "milestone_entry": "docs/milestones/2026-04-27.md"
   }
 }
