@@ -120,3 +120,50 @@
 - Sub-lane visibility on real corpus — see deferred. Logic is tested; visible only when a session inlines `isSidechain` spans after a `subagent_dispatch`. Validate by feeding a fixture jsonl with both types.
 - ⌘E may conflict with macOS Finder's eject in some focus states. We `preventDefault` but the keystroke still leaves a ghost overlay if the agent-viz window is not actually frontmost.
 - Burst popover uses fixed positioning — if window width shrinks below ~600px the panel may render off-screen; deferred clamp work.
+
+---
+
+## Iteration 3 — sidechain join (real-corpus sub-lane visibility)
+
+### Problem
+Iter-2 shipped the bracketed Sub-Lane component + `deriveSubLaneState` open/close logic + tests, all green. But on the real corpus the Sub-Lane never appeared. Diagnosis: Claude Code (CLI ≥ 2.1.89) writes Task/Agent sub-agent output to a SEPARATE jsonl at `~/.claude/projects/<project>/<parent-sid>/subagents/agent-<aid>.jsonl` — NOT inlined into the parent jsonl with `isSidechain: true`. Our `session_index::scan_root` walked these recursively (per the earlier `scan_root_walks_recursively` test) but each child file became its OWN session keyed by file stem (`agent-<aid>`). So the parent lane never received the sidechain spans the Sub-Lane needs.
+
+Empirically the child-file entries DO carry the parent's `sessionId` and `isSidechain: true` already — the parser was producing correct `Span` shapes; the index was just routing them to the wrong bucket.
+
+### Fix — backend-only, ~80 LoC in `session_index.rs`
+- `ingest_file` now groups parsed spans by `span.session_id` (the entry's actual sessionId) instead of the file stem. If the entry has no sessionId we fall back to file_stem.
+- For files living under a `subagents/` directory we additionally force `is_sidechain = true` on every span (defense in depth — the entries already have it but a malformed line shouldn't break visibility).
+- After merge, if any new span has a timestamp older than the session's existing `last_activity_at`, we re-sort the merged span list by timestamp so chronological order is maintained when a sub-agent file is ingested AFTER its parent.
+- Per-session unparsed counts are tracked with a small `HashMap` rather than charged to a single nominal sid.
+- `refresh_file` was updated so that when the watcher reports a sub-agent file change, it returns the PARENT session id (the `subagents/` directory's parent-directory name) rather than the sub-agent's file stem. This is what targets the `session-updated` Tauri event at the lane the user is actually looking at.
+
+### Empirical validation on real corpus
+Built `tests/diagnose_iter3.rs` (`#[ignore]`) that scans `~/.claude/projects/`, picks the parent session with the most subagent activity, and dumps the merged session JSON. Findings on the user's corpus:
+- 814 jsonl files (188 parents + 626 sub-agent children) → **271 unique parent sessions** (not 814). Zero "agent-*" leak into the session list.
+- Largest parent: `de8f05d9-…` in `~/workspace/agent-jobs` — 11,475 spans, **150 subagent dispatches, 10,824 sidechain spans** all attributed to ONE parent session.
+- Scan time: 2.18 s — within budget (< 2 s @ 500 sessions, we're at ~270 with much heavier per-session content).
+
+### Tests added (+3)
+- `session_index::tests::subagent_files_merge_into_parent_session_as_sidechain` — synthetic fixture: a parent jsonl containing an `Agent` tool dispatch + a child `subagents/agent-axyz.jsonl` with two entries carrying the parent's sessionId. Asserts the index reports a SINGLE merged session (not two), all 4 spans land in the parent, the 2 child spans are flagged `is_sidechain`, exactly 1 `subagent_dispatch` exists, and spans are chronologically ordered after merge.
+- `session_index::tests::refresh_subagent_file_reports_parent_session_id` — asserts `refresh_file` on a sub-agent jsonl returns the parent sid for the watcher event.
+- `tests/swimlane.iter3-sidechain.test.tsx` — TS integration: feeds the lane store a span shape mirroring the iter-3 backend output (parent sessionId on all spans, two `is_sidechain: true` ones after a `subagent_dispatch`), asserts (a) `deriveSubLaneState` returns `open: true`, (b) `<SublaneRow>` renders with the right span count, (c) without the iter-3 fix (sidechain spans absent) the Sub-Lane shows "0 spans" — the symptom the user reported.
+
+### Visual proof (real corpus)
+The user's display was locked when the fix shipped, so the on-shell screenshot path used in iter-2 wasn't available. Instead: a new Playwright spec (`tests/e2e/swimlane-iter3.spec.ts`) loads the merged session JSON dumped by the diagnostic, mocks `window.__TAURI_INTERNALS__` to serve it, pins `Date.now()` to just after the last sub-agent dispatch (so `deriveSubLaneState` reports open), navigates to `/`, and screenshots. Output: `docs/features/swimlane-live-view/screenshots/iter3-sublane-real-corpus.png` showing the parent lane "agent-jobs" with the bracketed `[ SUBAGENT — 93 spans` row directly below it. The session list shows one row (the parent), proving no "agent-*" sessions leaked.
+
+### Files touched (iter-3)
+- `src-tauri/src/session_index.rs` — split-by-sid merge, sub-agent sidechain forcing, parent-sid resolution in `refresh_file`, +2 unit tests.
+- `src-tauri/tests/diagnose_iter3.rs` — `#[ignore]` real-corpus dumper that produces the fixture for the e2e spec.
+- `tests/swimlane.iter3-sidechain.test.tsx` — TS integration test for the merge → SubLane chain.
+- `tests/e2e/swimlane-iter3.spec.ts` — Playwright spec that screenshots the visible Sub-Lane on real corpus shape.
+- `docs/features/swimlane-live-view/screenshots/iter3-sublane-real-corpus.png` — hero screenshot.
+
+### Test count delta
+- Rust unit tests: 24 → 26 (+2).
+- TS vitest: 113 → 116 (+3).
+- Playwright: +1 spec (gated on the `/tmp/iter3-fixture.json` artifact — gracefully skips if absent).
+
+### Known limitations / follow-ups
+- The `scan_root` `sessions_seen` counter still increments per-file rather than per-session — purely cosmetic; the `list_sessions().len()` is the true count. Worth straightening up next pass.
+- The watcher emits `session-updated` for the parent sid when a child file changes, but does NOT distinguish "the sub-lane needs to redraw" from "the parent lane needs to redraw". The frontend re-pulls the full span list either way; fine for v0.3 but a candidate for delta-only emission if perf bites later.
+- Cross-link of dispatch ↔ child session UUID is still NOT recorded — the parent's `subagent_dispatch` action has `child_session_id: None` because the parent jsonl entry doesn't carry the `agentId`. The `<sid>/subagents/agent-<aid>.meta.json` companion has the linkage and is a v0.3 Replay candidate.

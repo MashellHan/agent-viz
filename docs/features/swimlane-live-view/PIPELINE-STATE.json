@@ -126,6 +126,11 @@
       "agent": "unknown",
       "at": "2026-04-27T10:24:03Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:27:59Z",
+      "handoff_logged": true
     }
   ],
   "ship": {
