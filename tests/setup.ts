@@ -1,6 +1,25 @@
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
+// React Flow uses ResizeObserver / DOMMatrixReadOnly which jsdom lacks.
+// Polyfill minimally so component-level GraphView tests can mount.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+  class RO {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  (globalThis as unknown as { ResizeObserver: typeof RO }).ResizeObserver = RO;
+}
+if (typeof (globalThis as unknown as { DOMMatrixReadOnly?: unknown }).DOMMatrixReadOnly === 'undefined') {
+  class DMR {
+    m22 = 1;
+    constructor(_t?: string) {}
+  }
+  (globalThis as unknown as { DOMMatrixReadOnly: typeof DMR }).DOMMatrixReadOnly = DMR;
+}
+
 // Stub Tauri's IPC + event APIs for unit tests; component-level tests don't
 // need a real backend, they assert rendering behaviour.
 vi.mock('@tauri-apps/api/core', () => ({

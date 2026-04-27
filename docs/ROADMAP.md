@@ -33,18 +33,41 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   `docs/features/swimlane-live-view/01-competitors.md`).
 - **Spec**: `docs/features/swimlane-live-view/00-spec.md`
 
+### replay-node-graph — v0.3 hero (PROMOTED 2026-04-27)
+- **Why**: PRD F2 + US-2. Single-session deep replay — pick one session, hit
+  play, watch the agent + sub-agent + tool-call story unfold frame by frame.
+  The user explicitly named this as a v0.3 ship-bar alongside swimlane,
+  comparing it to claude-trace-replay and agents-observe with the
+  instruction "超越他们 — 更美观,更优化,功能更多,性能更好,更稳定。"
+  Without replay, the v0.2 swimlane is half a product: it tells you which
+  lane needs attention but forces `cat | jq` to understand why.
+- **Owner-ish hint**: UI-heavy + animation. Reuses `Span.parentId` +
+  `isSidechain` tree from session-foundation; reuses `getSessionSpans` IPC;
+  reuses canonical kind→color/shape table from `DESIGN-SYSTEM.md`. Designer
+  must spec the new components (ReplayToolbar, NodeDetailDrawer, GraphView,
+  unified diff renderer, search overlay, bookmark glyph). Dev wires React
+  Flow + `react-diff-viewer-continued` (both validated by
+  claude-trace-replay's production use).
+- **Hard dependency**: parser sidechain-join landing tonight. Spec has a
+  documented degradation path if it slips (AC11 in `00-spec.md`).
+- **Complexity**: L.
+- **Source**: PRD F2 (US-2). Competitive: claude-trace-replay (named bar to
+  beat) + agents-observe (named secondary).
+- **Spec**: `docs/features/replay-node-graph/00-spec.md`
+- **Competitors**: `docs/features/replay-node-graph/01-competitors.md`
+- **Open questions**: `docs/features/replay-node-graph/OPEN-QUESTIONS.md`
+
+> **Sequencing note**: Both Now items are P0 and may run in parallel within
+> the same v0.2/v0.3 window. They share the data plane (session-foundation
+> IPC) and the design system (canonical kind→color table); no architectural
+> conflict. Dev can start replay-node-graph as soon as Designer hands off
+> 02-design.md, even while swimlane is still iterating.
+
 ---
 
 ## Next (P1 — queued)
 
-### replay-node-graph — v0.3 hero
-- **Why**: PRD F2. Single-session deep replay with React Flow + step/pause/speed.
-  Maps to US-2 ("40-min session, what happened?"). Reference: claude-trace-replay (P1).
-- **Owner-ish hint**: UI-heavy + animation. Reuses `Span.parentId` tree from
-  session-foundation; swimlane Rewind is *not* a substitute (multi-lane
-  scrubbing vs. single-session step-debugging).
-- **Complexity**: L.
-- **Source**: PRD F2.
+(empty — Now currently holds both v0.2 and v0.3 heroes)
 
 ---
 
@@ -53,25 +76,38 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 - **catalog-skills-mcp** (v0.4 ⚡ killer) — PRD F4. The differentiation point.
   Frequency / success-rate views over Skills, MCP servers, built-in tools, and
   sub-agents. **Strongly enabled by** session-foundation's first-class
-  `mcp_tool_call` / `skill_invoke` / `subagent_dispatch` variants and by the
-  swimlane's typed dot vocabulary.
+  `mcp_tool_call` / `skill_invoke` / `subagent_dispatch` variants, by the
+  swimlane's typed dot vocabulary, and by replay-node-graph's per-kind drawer
+  bodies (catalog will reuse the drawer chrome for "deep-dive on this skill").
 - **anomaly-detector** (v0.5 ⚡ killer) — PRD F5. Loop / token-spike / stale /
   approval-pending detection + macOS notifications. Will re-color swimlane
-  dots; the visual slot is reserved (see `swimlane-live-view` Q4).
+  dots and replay timeline frames; the visual slot is reserved in both
+  (see `swimlane-live-view` Q4 and `replay-node-graph` out-of-scope).
 - **menubar-notifications** (v0.5) — PRD F7.1, F7.2. Tauri-native menubar +
   desktop notifications. Hooks the swimlane's derived live-lane count into
   a menubar number.
 - **insights-usage** (v0.6) — PRD F3. Token / cost / cache / model breakdown.
-  Adopts ccusage's pricing math.
+  Adopts ccusage's pricing math. Will add the per-turn token chart to the
+  replay timeline (deferred from v0.3 explicitly).
 - **session-compare** (v1.0) — PRD F6. Side-by-side A/B + AI retrospective.
+  Replay-node-graph is the primitive; compare opens two replay canvases with
+  synchronized playheads.
 - **codex-cursor-adapters** (post-v1.0) — `source: 'codex-cli' | 'cursor-agent'`
   adapters using the same `AgentAction` schema. The swimlane's source filter
-  chip already accommodates these from day one.
+  chip and the replay drawer's per-kind bodies already accommodate these from
+  day one.
 
 ---
 
 ## Recently added
 
+- **2026-04-27 (later today)** — `replay-node-graph` **promoted from Next/P1
+  to Now/P0** as the v0.3 hero ship. Specced with three artifacts
+  (`00-spec.md`, `01-competitors.md`, `OPEN-QUESTIONS.md`). Defends the
+  visual-model decision (Option C′ — single canvas with view-toggle between
+  Timeline default and Graph), the frame model (ordinal not timestamp), the
+  selection-vs-playhead split, and the live-vs-archive boundary. Nothing
+  bumped from Now — both v0.2 and v0.3 heroes coexist (sequencing note above).
 - **2026-04-27** — `swimlane-live-view` promoted to Now/P0 (was Next/P1) as
   the v0.2 hero ship. session-foundation moved to Recently shipped. No items
   bumped from Now (session-foundation completed and freed the slot).

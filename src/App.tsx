@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  getSessionSpans,
   listSessions,
   onSessionListChanged,
   rescan,
@@ -7,14 +8,36 @@ import {
 import { RightPane } from './components/RightPane';
 import { SessionList } from './components/SessionList';
 import { Swimlane } from './swimlane/Swimlane';
+import { ModeTabs, type CenterMode } from './replay/ModeTabs';
+import { ReplayShell, ReplayDrawerHost } from './replay/ReplayShell';
+import { useReplayStore } from './replay/store';
 import type { Session } from './types/agent';
 import './App.css';
 import './swimlane/swimlane.css';
+import './replay/replay.css';
 
 export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  // URL param `?mode=replay` lets QA / screenshot tooling boot directly into
+  // Replay mode without simulating clicks. No-op when the param is absent.
+  // Optional `&view=graph` opens the Graph variant straight away (used by
+  // the iter1 follow-up real-shell screenshot pipeline).
+  const [centerMode, setCenterMode] = useState<CenterMode>(() => {
+    if (typeof window === 'undefined') return 'swimlane';
+    const m = new URLSearchParams(window.location.search).get('mode');
+    return m === 'replay' ? 'replay' : 'swimlane';
+  });
+  const setReplayView = useReplayStore((s) => s.setView);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const v = new URLSearchParams(window.location.search).get('view');
+    if (v === 'graph') setReplayView('graph');
+  }, [setReplayView]);
+  const enterReplay = useReplayStore((s) => s.enterReplay);
+  const exitReplay = useReplayStore((s) => s.exitReplay);
+  const replayActiveSessionId = useReplayStore((s) => s.activeSessionId);
 
   const refresh = useCallback(async () => {
     try {
@@ -69,6 +92,55 @@ export default function App() {
     }
   }, [sessions, selectedId]);
 
+  // When the user switches to Replay mode (or selects a different session
+  // while in Replay mode), hydrate the replay store with that session's
+  // frames. The store's `enterReplay` is idempotent for the same session.
+  useEffect(() => {
+    if (centerMode !== 'replay') return;
+    if (!selectedId) return;
+    if (replayActiveSessionId === selectedId) return;
+    let cancelled = false;
+    getSessionSpans(selectedId)
+      .then((spans) => {
+        if (cancelled) return;
+        const sess = sessions.find((s) => s.id === selectedId);
+        const label = sess?.cwd?.split('/').slice(-1)[0] || selectedId.slice(0, 8);
+        enterReplay(selectedId, label, spans, 0);
+      })
+      .catch((e) => {
+        // eslint-disable-next-line no-console
+        console.error('replay hydrate failed', e);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [centerMode, selectedId, sessions, enterReplay, replayActiveSessionId]);
+
+  // When leaving Replay mode, clear replay state so re-entry re-hydrates
+  // fresh. (This also stops the rAF play loop.)
+  useEffect(() => {
+    if (centerMode === 'swimlane' && replayActiveSessionId) {
+      exitReplay();
+    }
+  }, [centerMode, replayActiveSessionId, exitReplay]);
+
+  // Cross-session navigation handler for the replay drawer "open child" button.
+  const handleOpenChildSession = useCallback(
+    async (childSessionId: string) => {
+      try {
+        const frames = await getSessionSpans(childSessionId);
+        const sess = sessions.find((s) => s.id === childSessionId);
+        const label = sess?.cwd?.split('/').slice(-1)[0] || childSessionId.slice(0, 8);
+        return { label, frames };
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error('open child session failed', e);
+        return null;
+      }
+    },
+    [sessions],
+  );
+
   const selected = sessions.find((s) => s.id === selectedId) ?? null;
   const liveCount = sessions.filter((s) => Date.now() - s.lastActivityAt < 30_000).length;
 
@@ -99,16 +171,33 @@ export default function App() {
         )}
       </aside>
       <main className="center-pane">
-        <Swimlane sessions={sessions} />
+        <ModeTabs mode={centerMode} onChange={setCenterMode} />
+        {centerMode === 'swimlane' ? (
+          <Swimlane sessions={sessions} />
+        ) : (
+          <ReplayShell onOpenChildSession={handleOpenChildSession} />
+        )}
       </main>
       <aside className="right-pane-host">
-        <RightPane session={selected} />
+        {centerMode === 'replay' ? (
+          <ReplayDrawerHost onOpenChildSession={handleOpenChildSession} />
+        ) : (
+          <RightPane session={selected} />
+        )}
       </aside>
       <footer className="footer t-micro">
         <span>↑↓ navigate</span>
         <span>Enter open</span>
         <span>⌘R rescan</span>
         <span>⌘⇧D theme</span>
+        {centerMode === 'replay' && (
+          <>
+            <span>Space play</span>
+            <span>← → step</span>
+            <span>T toggle view</span>
+            <span>/ search</span>
+          </>
+        )}
         <span className="footer-spacer" />
         <span>
           {sessions.length} sessions{liveCount > 0 && <>, {liveCount} live</>}

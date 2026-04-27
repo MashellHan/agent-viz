@@ -368,3 +368,288 @@ Light-mode notes specific to swimlane:
 - Minimap of the lane stack (deferred to v0.3 if 100+ live lanes becomes real).
 
 These will be added by the feature that needs them, with rationale.
+
+---
+
+## Replay-specific extensions (NEW — replay-node-graph, 2026-04-27)
+
+The single-session replay surface (Timeline waterfall + Graph DAG) extends the
+swimlane vocabulary. Reuses the kind→color/shape map, KindIcon, SubLaneBracket
+language, density tokens, motion tokens, and TimeRuler. Adds **only** what
+replay specifically needs.
+
+### Replay-specific tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--replay-mode-tabs-h` | `36px` | ModeTabs strip atop center pane |
+| `--replay-toolbar-h` | `40px` | ReplayToolbar height |
+| `--replay-row-h-compact` | `32px` | Timeline compact density (alias of `--lane-h-compact`) |
+| `--replay-row-h-default` | `48px` | Timeline default row height |
+| `--replay-row-h-roomy` | `72px` | Timeline roomy density |
+| `--replay-offset-col-w` | `64px` | Left-side relative-time column width |
+| `--replay-duration-bar-w` | `60px` | Right-edge per-row duration bar width |
+| `--replay-duration-bar-h` | `4px` | Duration bar pill height |
+| `--replay-drawer-w` | `420px` | NodeDetailDrawer fixed width |
+| `--replay-drawer-header-h` | `56px` | Drawer header height |
+| `--replay-future-opacity` | `0.35` | Future-frame dim opacity (WCAG-AA-passing) |
+| `--replay-bracket-color` | `--kind-subagent` @ 70% | Sub-agent bracket gutter |
+| `--replay-bracket-stroke` | `1px` | Bracket hairline thickness |
+| `--replay-bracket-depth-step-opacity` | `0.85` | Multiplier per nesting level (depth 1=70%, 2=55%, 3=40%, 4=25%) |
+| `--replay-playhead-strip-w` | `2px` | Left-edge accent strip on playhead row |
+| `--replay-graph-node-ring` | `2px` | Outer ring on current playhead node (graph) |
+| `--replay-graph-node-halo` | `12px @ --accent 25%` | Single-layer glow halo (no multi-pass bloom) |
+| `--replay-search-overlay-w` | `340px` | Search overlay width |
+| `--replay-search-match-bg` | `--accent-soft` | Search match highlight fill |
+| `--replay-search-match-border` | `2px --accent` underline | Search match underline |
+| `--replay-bookmark-color` | `--warn` | Bookmark star color |
+| `--replay-diff-add-bg` | `--success @ 8%` | Diff added-line background |
+| `--replay-diff-remove-bg` | `--danger @ 8%` | Diff removed-line background |
+| `--replay-diff-word-add-bg` | `--success @ 24%` | Word-level inner add highlight |
+| `--replay-diff-word-remove-bg` | `--danger @ 24%` | Word-level inner remove highlight |
+| `--replay-scrubber-h` | `4px` | Scrubber track height (idle) |
+| `--replay-scrubber-h-hover` | `6px` | Scrubber track height (hover/drag) |
+| `--replay-scrubber-head` | `12px` | Diamond head size on scrubber |
+| `--replay-frame-fps-1x` | `8` | Default frames-per-second at 1× speed |
+| `--replay-newchip-bg` | `#1C1D20` (dark across themes) | "+N new" floating chip background |
+| `--replay-group-fill-light` | `#FFF8EE` | Sub-agent group node interior (light) |
+| `--replay-group-fill-dark` | `#2A1F0F` | Sub-agent group node interior (dark) |
+
+### Components — additions
+
+#### `ReplayShell`
+Top-level wrapper for Replay mode in the center pane. Owns the playback Zustand
+store (`useReplayStore` — `currentFrame`, `isPlaying`, `speed`, `selection`,
+`view: 'timeline' | 'graph'`, `bookmarks`, `searchQuery`, `breadcrumb[]`,
+`autoFollow`). Composes `ModeTabs` + `ReplayToolbar` + (`TimelineView` |
+`GraphView`) + `TimeRuler` (reused).
+
+#### `ModeTabs`
+36 px strip at the top of the center pane. Two tabs: `Swimlane` and `Replay`.
+Active tab gets `--accent` text on `--accent-soft` rounded fill. When a
+breadcrumb stack is active (cross-session navigation), this strip is replaced
+by the `Breadcrumb` component until popped to root.
+
+#### `ReplayToolbar`
+40 px high. Left → right: `PlaybackControls` (◀◀ ▶/❚❚ ▶▶) → `Scrubber` (flex)
+→ `SpeedSelector` → view toggle (`▣ Timeline | ⊡ Graph`) → density chips
+(timeline only) → search icon → bookmark icon → live pill (live sessions only).
+
+#### `PlaybackControls`
+Compound: 22 px square step buttons + 32 px primary play/pause. Play state =
+`--accent` filled triangle on white; pause state = white background with
+`--accent` outline + `❚❚` glyph.
+
+#### `SpeedSelector`
+Segmented control: 5 pills `0.5× / 1× / 2× / 4× / 8×`, each 30–34 px wide,
+22 px tall. Active = `--accent-soft` fill + `--accent` text. Keyboard: `1`–`5`.
+
+#### `Scrubber`
+Horizontal track that grows on interaction (4 → 6 px tall). `--accent` fill
+to playhead position; `--gray-3` background. 12 px diamond head visible on
+hover/drag. Drag updates `currentFrame` in real time. Bookmarks render as
+6 px ★ glyphs in `--warn` at their wall-clock x. On hover/drag, a 280 × 36 px
+ghost-row preview pops above the scrubber showing the hovered frame's
+KindIcon + summary.
+
+#### `Playhead`
+Logical concept exposed visually two ways:
+- In `TimelineView`: a 2 px `--accent` left-edge strip + `--bg-row-selected`
+  background fill on the current row.
+- In `GraphView`: a 2 px outer ring (`--focus-ring`) + 12 px `--accent @ 25%`
+  outer halo on the current node (single-layer, not multi-pass).
+
+#### `TimelineView`
+Vertical waterfall, virtualized via `react-window` for sessions ≥ 200 spans.
+Renders rows top-to-bottom by ordinal index. Auto-scroll-follow keeps the
+playhead row in the upper third of the viewport during play. Density modes
+via `[ ]` (compact / default / roomy).
+
+#### `TimelineRow`
+One span per row. Composition: `[IndentBracket gutter] [+offset, mono] [KindIcon
+16 px] [KIND label, micro] [summary, body] [duration bar, right edge]`. States:
+default, hover (`--bg-row-hover`), selected (`--focus-ring` inset), playhead
+(`--bg-row-selected` fill + 2 px `--accent` left strip — can coexist with
+selected state on the same row). Future rows get `data-future` attribute; CSS
+applies `opacity: 0.35` via single class on canvas root.
+
+#### `IndentBracket`
+SVG bracket gutter for sub-agent depth. 1 px hairline `--replay-bracket-color`,
+glyphs `╭ │ ╰` at depth-start / depth-mid / depth-end rows. Per-depth opacity
+step: 70% → 55% → 40% → 25% (depths 1–4). Maximum rendered depth in timeline
+view is **4**; deeper levels render with the gutter capped at 4 indents and
+a `↳ +N` chip on the row, plus a one-time toast suggesting Graph view.
+
+#### `DurationBar`
+60 × 4 px right-edge pill, fill proportional to `duration / sessionMaxDuration`.
+Color: `--text-tertiary` default, `--state-error` if `bash.exitCode != 0`,
+`--warn` if `duration > 10s`. Numeric label inside if width permits, else to
+the left. Hidden in compact density.
+
+#### `GraphView`
+React Flow canvas with `nodesDraggable={false}` and viewport culling. Two-pass
+Dagre layout: child spans inside each `subagent_dispatch` group get an inner
+Dagre pass; outer DAG places groups (treated as single nodes) via outer Dagre.
+Falls back to single-pass with `nodesep: 12` if two-pass exceeds AC9's 400 ms
+budget. Includes React Flow `<MiniMap>`, `<Controls>`, `<Background>` (dotted)
+with custom palettes from our tokens.
+
+#### `KindNodeCard`
+Per-kind React Flow node component. Maps `Span.kind` → React Flow node
+component using the canonical kind→color/shape table:
+- Conversation kinds (`user_message`, `assistant_text`, `assistant_thinking`):
+  280 × auto rounded rect (60–120 px tall), preview text truncated to 80 chars.
+  `assistant_thinking` gets a dashed border in `--text-tertiary`.
+- Tool-call kinds (`bash`, `file_*`, `grep`, `glob`, `web_*`, `tool_other`):
+  200 × 44 px capsule, KindIcon left, name center, status dot right.
+- `mcp_tool_call`: 220 × 44 px capsule with `--kind-mcp` (teal) accent stripe
+  on the left edge.
+- `skill_invoke`: 180 × 100 px **diamond** card (rotated rounded rect with
+  inverse-rotated content), `--kind-skill` (violet).
+- `subagent_dispatch`: header chip + group container (see `SubagentGroup`).
+- `subagent_return`: 160 × 36 px small capsule with hollow KindIcon.
+- `hook_fired`: 140 × 80 px **triangle** card, `--kind-hook` (pink).
+- `unknown`: 100 × 32 px small hollow circle node.
+
+#### `EdgePath`
+React Flow edge component, three styles:
+- Solid 1 px `--border-strong`: temporal main-thread spine.
+- Dashed 1 px `--kind-subagent` (orange): dispatch ↔ child fork/join.
+- Dotted 1 px `--kind-mcp` (teal): tool_use ↔ tool_result correlation
+  (toggle-controlled, default off).
+
+Edges adjacent to the playhead node get a 1.5 px stroke bump.
+
+#### `SubagentGroup`
+React Flow group node (`type: 'group'` with `parentNode` relation on children).
+Bordered region containing all child spans. Border: 1 px dashed
+`--kind-subagent` at depth-stepped opacity. Header: 24 px sticky to top with
+`--accent-soft` fill, label `⎇ <agentType> — N spans`, chevron for collapse.
+Collapsed state renders as a single capsule. No depth cap in graph view.
+
+#### `NodeDetailDrawer`
+420 px right-pane drawer that replaces the SessionList right-pane content while
+in Replay mode. Header (sticky, 56 px) shows KindIcon + KIND label + close
+button on top row, and frame number / wall-clock / relative offset / duration /
+optional token chip on the second line. Body is a per-kind `<NodeBody kind={…}>`
+component, extracted from `SpanRow` and extended with per-kind upgrades for
+`file_edit` (DiffViewer), `mcp_tool_call` (McpExchangePanel), `subagent_dispatch`
+(with cross-session jump button), `bash` (terminal-styled with collapsible
+sections).
+
+#### `DiffViewer`
+Wrapper around `react-diff-viewer-continued` (BSD, lazy-imported on first
+`file_edit` drawer open). Side-by-side default; toggle to inline via header
+chip. Line numbers ON. Word-level diff ON (`compareMethod="diffWords"`).
+Syntax highlighting via Prism, language detected from file extension.
+Backgrounds: `--replay-diff-add-bg` / `--replay-diff-remove-bg` for line
+gutters; `--replay-diff-word-add-bg` / `--replay-diff-word-remove-bg` for
+word-level inner highlights. For `replaceAll: true`, each replacement renders
+as its own hunk with a header chip `Replacement N of M`. For diffs > 2000
+lines, only changed hunks ± 3 context lines render initially with a
+`Show full file` toggle.
+
+#### `McpExchangePanel`
+50/50 horizontal split. Left = `args` JSON tree (collapsible). Right = `result`
+JSON tree (collapsible). Each pane has its own scroll, header with copy-to-
+clipboard icon, ok/fail badge in the panel header. Uses `react-json-view-lite`
+or a 30-LoC custom JSON tree (Dev's call).
+
+#### `BashOutputPanel`
+Terminal-style command display:
+- Command in `--font-mono`, `--bg-code` background, full-width row.
+- Three collapsible sections: `▼ stdout` (open by default), `▶ stderr`, `▶ exitCode`.
+  Each shows a count chip (`stdout · 142 lines`).
+- Output rendered in `--font-mono` with `ansi-to-html` for ANSI escape codes.
+- Long output (> 500 lines) virtualized.
+- Exit code badge: `0` → `--state-live`, non-zero → `--state-error`,
+  `"timed out"` → `--state-waiting`.
+
+#### `SearchBar`
+Triggered by `/` or `⌘F`. Slides down 340 px wide overlay below the toolbar.
+Live filter, 80 ms debounce. `Aa` toggle for case sensitivity, `.*` toggle for
+regex. Match count visible. Result list inline (max 50 visible, scrollable):
+each result row shows KindIcon + frame number + 2-line snippet with match
+substring underlined and filled in `--replay-search-match-bg`. `↑/↓` cycle
+results, `Enter` jumps playhead, `Esc` closes overlay (matches stay highlighted
+until next search or `⌘F + Esc`). All matched frames get a `--accent`
+left-edge tick on the scrubber track.
+
+#### `BookmarkPin`
+6 px ★ glyph in `--replay-bookmark-color` (warn). Renders on the scrubber
+track at bookmark wall-clock positions. Right-click opens context menu:
+`Jump here / Remove / Edit label`. Bookmarks persist via `localStorage` keyed
+`agent-viz.bookmarks.<sessionId>`.
+
+#### `BookmarkList`
+Compact panel opened by `⇧B` or the toolbar star icon. Each row: ★ + frame
+number + auto-label + optional 1-line note (inline-editable). Click to jump.
+
+#### `LivePill`
+80 × 24 px pill in toolbar, visible only on live sessions. States:
+- `LIVE — auto`: `--state-live` filled bg, white text, dot pulses 1.5 s.
+- `LIVE — manual`: white bg, `--state-live` dot, gray text.
+Toggled by `L`. Auto-state auto-advances `currentFrame` to the latest span
+on every `onSessionUpdated` event.
+
+#### `NewSpansChip`
+Floating bottom-right chip when in live-manual mode and new spans have arrived.
+`--replay-newchip-bg` background, white text: `+N new · Snap to live ↩`.
+Click or `S` to snap.
+
+#### `Breadcrumb`
+Replaces `ModeTabs` when a cross-session navigation stack is active. Shows
+`← parent / dev / pm` with each crumb clickable to pop back to that level.
+`Backspace` pops one level. When stack is empty, returns to `ModeTabs`.
+
+#### `SnapToPlayheadChip`
+28 px floating pill bottom-right of the timeline canvas when the user has
+scrolled away from the playhead. Label `↩ Snap` in `--accent`. `S` keystroke
+or click re-centers.
+
+### Reused components from existing system
+
+- `KindIcon` — used in TimelineRow, KindNodeCard, NodeDetailDrawer header.
+- `SubLaneBracket` — adapted into `IndentBracket` for vertical waterfall use
+  (the swimlane version was horizontal). Same color, same hairline weight,
+  same orange palette.
+- `TimeRuler` — same component, same tokens, used unchanged at the bottom
+  of the Replay canvas.
+- `PartialParseBanner` — reused for the partial-parse state.
+- `EmptyState` — reused for the empty-session state.
+- `Tooltip` — reused for hover labels on toolbar controls.
+- `KbdHint` — used in the footer hint bar (contextual hints update by mode).
+- `Badge` — used in the LivePill (variant of the `live` pulsing dot).
+- All density tokens (`--lane-h-compact|default|roomy`) and motion tokens
+  (`--motion-micro|standard|expressive`) are reused identically.
+
+### Replay keyboard shortcuts (additions to global table)
+
+| Key | Action | Mode |
+|---|---|---|
+| `Space` | Play / pause | Replay |
+| `←` / `→` | Step back / forward 1 frame | Replay |
+| `Shift+←` / `Shift+→` | Jump 10 frames | Replay |
+| `Home` / `End` | Jump to first / last frame | Replay |
+| `1`–`5` | Speed presets (0.5×, 1×, 2×, 4×, 8×) | Replay |
+| `T` | Toggle Timeline ⇄ Graph view | Replay |
+| `/` or `⌘F` | Open search overlay | Replay |
+| `B` | Bookmark current frame | Replay |
+| `⇧B` | Open bookmark list | Replay |
+| `L` | Toggle live auto-follow | Replay (live sessions only) |
+| `S` | Snap to playhead (when scrolled) | Replay |
+| `F` | Fit-to-viewport | Replay (Graph) |
+| `Z` | Zoom-to-selection | Replay (Graph) |
+| `⌘B` | Toggle drawer visibility | Replay |
+| `Esc` | Close overlay → drawer → exit Replay → unselect (cascading) | Replay |
+| `Backspace` | Pop one level off cross-session breadcrumb stack | Replay |
+
+### Notes on what we did NOT add
+
+- No new color tokens — the canonical kind palette covers every replay surface.
+- No new typography tokens — `--type-mono-sm` covers the relative-time column;
+  `--type-micro` covers KIND labels; `--type-body` covers summaries.
+- No new motion tokens — `--motion-micro` and `--motion-standard` cover all
+  Replay animations.
+- No new shape primitives in `Dot` — graph nodes use their own component
+  family (`KindNodeCard`); the `Dot` from swimlane stays unchanged.
