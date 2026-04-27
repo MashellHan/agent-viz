@@ -16,6 +16,8 @@ import {
   onSessionUpdated,
 } from '../ipc/sessions';
 import { Lane } from './Lane';
+import { SublaneRow } from './SublaneRow';
+import { BurstPopover } from './BurstPopover';
 import { TimeRuler } from './TimeRuler';
 import { SwimlaneToolbar } from './SwimlaneToolbar';
 import {
@@ -145,6 +147,45 @@ export function Swimlane({ sessions }: SwimlaneProps) {
   const rightEdgeMs = scrubAt === 'live' ? liveEdgeMs : scrubAt;
   const laneHeight = LANE_HEIGHTS[density];
 
+  // Build span lookup for the burst popover (only id → span).
+  const spansById = useMemo(() => {
+    const m = new Map<string, import('../types/agent').Span>();
+    const lanes = useSwimlaneStore.getState().lanes;
+    for (const l of lanes.values()) {
+      for (const sp of l.spans) m.set(sp.id, sp);
+    }
+    return m;
+  }, [liveEdgeMs]); // refresh on tick
+
+  // ⌘E elastic-gap shortcut + ↑/↓ lane focus + L for live + Esc clears burst
+  const toggleElasticGap = useSwimlaneStore((s) => s.toggleElasticGap);
+  const moveFocus = useSwimlaneStore((s) => s.moveFocus);
+  const setScrubAtFn = useSwimlaneStore((s) => s.setScrubAt);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        toggleElasticGap();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        const ids = visibleSessions.map((s) => s.id);
+        moveFocus(ids, 1);
+        e.preventDefault();
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        const ids = visibleSessions.map((s) => s.id);
+        moveFocus(ids, -1);
+        e.preventDefault();
+      } else if (e.key.toLowerCase() === 'l') {
+        setScrubAtFn('live');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleElasticGap, moveFocus, setScrubAtFn, visibleSessions]);
+
   return (
     <div className="swimlane-root" data-testid="swimlane" ref={containerRef}>
       <SwimlaneToolbar plotWidthPx={plotWidthPx} stateCounts={stateCounts} />
@@ -162,10 +203,22 @@ export function Swimlane({ sessions }: SwimlaneProps) {
               rightEdgeMs={rightEdgeMs}
               heightPx={laneHeight}
             />
-          ))
+          )).flatMap((laneEl, i) => {
+            const s = visibleSessions[i];
+            return [
+              laneEl,
+              <SublaneRow
+                key={`sub-${s.id}`}
+                session={s}
+                plotWidthPx={plotWidthPx}
+                rightEdgeMs={rightEdgeMs}
+              />,
+            ];
+          })
         )}
       </div>
       <TimeRuler zoom={_activeZoom} plotWidthPx={plotWidthPx} />
+      <BurstPopover spansById={spansById} />
     </div>
   );
 }

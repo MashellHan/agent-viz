@@ -29,10 +29,24 @@
       "status": "in_progress",
       "started_at": null,
       "doc": "03-tech.md",
-      "summary": "",
-      "files_touched": [],
-      "completed_at": null,
-      "iteration": 1
+      "summary": "iter2 — sub-lane (logic+UI+tests, visual deferred), ⌘E elastic-gap (math+toolbar+kbd, visually verified ON), burst popover (rendered+tested), kind-filter store, kbd nav (↑/↓/j/k/L). 113/113 vitest, typecheck clean, cargo clean. Real-shell verified via screencap.",
+      "files_touched": [
+        "src/swimlane/elasticGap.ts",
+        "src/swimlane/SublaneRow.tsx",
+        "src/swimlane/BurstPopover.tsx",
+        "src/swimlane/store.ts",
+        "src/swimlane/DotTrail.tsx",
+        "src/swimlane/Lane.tsx",
+        "src/swimlane/Swimlane.tsx",
+        "src/swimlane/SwimlaneToolbar.tsx",
+        "src/swimlane/swimlane.css",
+        "tests/swimlane.elasticGap.test.ts",
+        "tests/swimlane.sublane.test.ts",
+        "tests/swimlane.iter2.test.tsx",
+        "tests/swimlane.store.test.ts"
+      ],
+      "completed_at": "2026-04-27T18:25:00Z",
+      "iteration": 2
     },
     "qa": {
       "status": "pending",
@@ -96,6 +110,21 @@
     {
       "agent": "unknown",
       "at": "2026-04-27T10:07:58Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:11:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:12:47Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:24:03Z",
       "handoff_logged": true
     }
   ],

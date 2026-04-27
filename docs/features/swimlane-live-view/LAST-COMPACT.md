@@ -16,7 +16,7 @@ understand what was in flight.
   "started_at": "2026-04-27T09:30:00Z",
   "status": "in_progress",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "designer",
+  "current_phase": "dev",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -29,20 +29,19 @@ understand what was in flight.
       "iteration": 1
     },
     "designer": {
-      "status": "in_progress",
+      "status": "done",
       "started_at": "2026-04-27T09:36:30Z",
       "doc": "02-design.md",
-      "summary": "",
-      "started_at": null,
-      "completed_at": null,
+      "summary": "Three-pane layout (200 SessionList | 880 Swimlane | 360 RightPane) at 1440 wide. SessionList shrinks but stays — kbd nav matters. Confirmed PM's bracketed sub-lane. Burst clusters = 22×12 capsule tinted by dominant kind (capsule, not bar). 30+ lane density: ended → 16px strip, idle-no-activity → collapsible '── N idle ──' divider, [ for compact (32px). Recommended Zustand for state. Added 6 SVG mockups + ~30 new tokens + 18 new components to DESIGN-SYSTEM.md. Risks: rAF stampede, slide/spawn collision, small-dot light-mode legibility, sub-lane layout shift, incremental burst recompute.",
+      "completed_at": "2026-04-27T09:51:29Z",
       "iteration": 1
     },
     "dev": {
-      "status": "pending",
+      "status": "in_progress",
+      "started_at": null,
       "doc": "03-tech.md",
       "summary": "",
       "files_touched": [],
-      "started_at": null,
       "completed_at": null,
       "iteration": 1
     },
@@ -84,6 +83,41 @@ understand what was in flight.
       "agent": "unknown",
       "at": "2026-04-27T09:29:45Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:38:05Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:51:29Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:56:46Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:59:55Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:07:58Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:11:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:12:47Z",
+      "handoff_logged": true
     }
   ],
   "ship": {
@@ -101,6 +135,48 @@ understand what was in flight.
 ---
 
 ## unknown @ 2026-04-27T09:29:45Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T09:38:05Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T09:51:29Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T09:56:46Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T09:59:55Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T10:07:58Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T10:11:22Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-27T10:12:47Z
 
 (empty — subagent returned no text)
 ```

@@ -22,18 +22,20 @@ export const SwimlaneToolbar = memo(function SwimlaneToolbar({
   plotWidthPx,
   stateCounts,
 }: SwimlaneToolbarProps) {
-  const { view, density, scrubAt, pxPerSec, filter } = useSwimlaneShallow((s) => ({
+  const { view, density, scrubAt, pxPerSec, filter, elasticGap } = useSwimlaneShallow((s) => ({
     view: s.view,
     density: s.density,
     scrubAt: s.scrubAt,
     pxPerSec: s.pxPerSec,
     filter: s.filter,
+    elasticGap: s.elasticGap,
   }));
   const setView = useSwimlaneStore((s) => s.setView);
   const setDensity = useSwimlaneStore((s) => s.setDensity);
   const setPxPerSec = useSwimlaneStore((s) => s.setPxPerSec);
   const setScrubAt = useSwimlaneStore((s) => s.setScrubAt);
   const toggleFilterState = useSwimlaneStore((s) => s.toggleFilterState);
+  const toggleElasticGap = useSwimlaneStore((s) => s.toggleElasticGap);
 
   // Pick which zoom preset is closest to the current pxPerSec for highlighting.
   const activeZoom: ZoomPreset = (Object.keys(ZOOM_PRESETS) as ZoomPreset[])
@@ -108,6 +110,16 @@ export const SwimlaneToolbar = memo(function SwimlaneToolbar({
       </div>
 
       <div className="toolbar-spacer" />
+
+      <button
+        className={`elastic-pill ${elasticGap ? 'elastic-pill-on' : ''}`}
+        onClick={() => toggleElasticGap()}
+        title="Elastic-gap mode (compress > 30s silences)"
+        aria-pressed={elasticGap}
+      >
+        ⇿ Elastic
+        <span className="elastic-pill-kbd">⌘E</span>
+      </button>
 
       <button
         className={`live-pill ${scrubAt === 'live' ? 'live-pill-on' : 'live-pill-off'}`}

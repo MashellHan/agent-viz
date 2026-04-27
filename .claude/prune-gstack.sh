@@ -41,10 +41,13 @@ parse_manifest() {
   ' "$MANIFEST"
 }
 
-declare -A STATUS
-while IFS=$'\t' read -r name status; do
-  STATUS["$name"]="$status"
-done < <(parse_manifest)
+# Build a tab-separated lookup table (name<TAB>status) once, then look up by grep.
+# Avoids bash 4 associative arrays so this runs on macOS default bash 3.2.
+LOOKUP="$(parse_manifest)"
+
+status_of() {
+  echo "$LOOKUP" | awk -F'\t' -v n="$1" '$1 == n { print $2; exit }'
+}
 
 cd "$SKILLS_DIR"
 
@@ -55,7 +58,7 @@ dead=()
 
 for entry in gstack-*; do
   [ -e "$entry" ] || continue
-  s="${STATUS[$entry]:-}"
+  s="$(status_of "$entry")"
   case "$s" in
     curated)
       kept=$((kept + 1))
@@ -72,11 +75,10 @@ for entry in gstack-*; do
 done
 
 # Detect curated-in-manifest-but-missing-on-disk
-for name in "${!STATUS[@]}"; do
-  if [ "${STATUS[$name]}" = "curated" ] && [ ! -e "$name" ]; then
-    dead+=("$name")
-  fi
-done
+while IFS=$'\t' read -r name status; do
+  [ "$status" = "curated" ] || continue
+  [ -e "$name" ] || dead+=("$name")
+done <<< "$LOOKUP"
 
 echo ""
 echo "Pruned: $removed   Kept: $kept"

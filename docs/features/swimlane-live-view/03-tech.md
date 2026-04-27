@@ -58,3 +58,65 @@
 - Add Rewind drag handle + ⌘E elastic-gap.
 - Visual-regression baseline for the swimlane (QA scope).
 - Performance: profile 30 lanes × 60 min at 1h zoom — current memo strategy untested at that scale.
+
+---
+
+# swimlane-live-view — Implementation (iter2)
+
+## Files Changed
+
+### New
+- `src/swimlane/elasticGap.ts` — pure `buildElasticTimeline` + `realToVirtualMs` + `elasticDotX`. Compresses silences > 30s into 12px stamps via a piecewise-linear ms→virtual-ms map; identity outside silences. Anchored at the latest span so the live edge stays pinned.
+- `src/swimlane/SublaneRow.tsx` — bracketed sub-row component. Renders only when `deriveSubLaneState(spans, now).open === true` and there is at least one `isSidechain` span >= dispatchedAtMs. Distinguished by left orange bracket bar + dashed bottom border + lower height (24px default).
+- `src/swimlane/BurstPopover.tsx` — fixed-position floating panel (z=100) anchored on a clicked BurstGlyph. Lists kind buckets sorted by count; click row → setSelectedSpanId + close. Closes on outside click or Esc.
+- `tests/swimlane.elasticGap.test.ts` — 3 cases (identity, single compression, x-mapping).
+- `tests/swimlane.sublane.test.ts` — 5 cases (no-dispatch, open, return-closes, auto-collapse, sidechain-keeps-open).
+- `tests/swimlane.iter2.test.tsx` — 5 cases for SublaneRow + BurstPopover render/interaction.
+
+### Modified
+- `src/swimlane/store.ts` — added `elasticGap`, `selectedBurst: BurstSelection | null`, `filter.kindsExcluded`, plus actions: `toggleElasticGap`, `setElasticGap`, `setSelectedBurst`, `toggleFilterKind`, `resetKindFilter`, `moveFocus(orderedIds, ±1)`.
+- `src/swimlane/DotTrail.tsx` — opt-in elastic positioning via `buildElasticTimeline`/`elasticDotX`; renders dashed gap-stamp rects for compressed silences with hover title showing original duration; `BurstGlyph` onClick now writes the cluster to `selectedBurst`.
+- `src/swimlane/Lane.tsx` — passes `sessionId` to DotTrail (needed by BurstGlyph onClick).
+- `src/swimlane/Swimlane.tsx` — renders one `SublaneRow` immediately after each parent `Lane` (the row no-ops when `subState.open === false`); mounts `BurstPopover`; adds window-level keyboard handler for `⌘E` (elastic toggle), `↑/↓` and `j/k` (focus walk over filtered visible sessions), `L` (snap to live), `Esc` clears burst (handled inside BurstPopover).
+- `src/swimlane/SwimlaneToolbar.tsx` — added "⇿ Elastic ⌘E" pill (segmented active state mirrors `elasticGap` flag).
+- `src/swimlane/swimlane.css` — sublane styles (orange-bracket left bar, dashed border, header layout); burst-popover styles + 120ms pop-in animation; elastic-pill styles (active state uses --accent-soft tint).
+- `tests/swimlane.store.test.ts` — added 3 tests (toggleElasticGap, toggleFilterKind, moveFocus).
+
+## Key Decisions
+- **Sub-lane as sibling row, not nested**: keeps the Lane stack flat so keyboard nav (`moveFocus`) stays predictable. The visual nesting is communicated by the orange left bracket-bar, dashed bottom border, and reduced height, per Designer §6.
+- **Elastic-gap is per-lane, not global**: each lane builds its own timeline because silences are local to a session. Trade-off: lanes can have different x-positions for the same wall-clock at the same moment when elastic is on. Designer accepted this (§3 "compression is intra-lane only").
+- **Right-edge mapping**: when elastic is on, `elasticDotX` runs `rightEdgeMs` through `realToVirtualMs` too. This pins the live cursor to the latest activity instead of letting it jump.
+- **Burst-popover position is fixed (viewport-relative)**: anchorX is svg-local but we offset by 220px (lane header + gap) and clamp Y. Acceptable for the 1440-wide hero; will need a portal + viewport-clamp pass if we ever push to small windows.
+- **Keyboard handler scope = window**: simpler than focus traps, but we early-out on INPUT/TEXTAREA targets so toolbar search (when added) won't fight ⌘E. The `⌘E` shortcut also gets `preventDefault()` so macOS Finder's "eject" hint doesn't surface.
+
+## Iteration 2 — what shipped
+- ✅ Sub-lane bracketed expansion (logic + UI + tests; visual demo unverified — see deferred).
+- ✅ ⌘E elastic-gap mode end-to-end (math, integration, toolbar pill, keyboard, **screencap-verified ON state**).
+- ✅ Burst popover with kind buckets + outside-click + Esc.
+- ✅ Kind-filter store surface (`toggleFilterKind`, `resetKindFilter`, `kindsExcluded` set) — toolbar UI for it deferred.
+- ✅ Keyboard nav: ↑/↓ + j/k for lane focus, L for snap-to-live.
+
+## Iteration 2 — deferred
+- ❌ **Sub-lane visual screencap on real corpus**: the active CC build writes subagent output to `subagents/<id>.jsonl` rather than inline-with `isSidechain: true` on the parent file. Current parent jsonls have 1 `Task` dispatch but 0 sidechain spans, so `SublaneRow` correctly stays closed. Logic + render path are unit-tested. Future work: parser should join the subagent file into the parent's span stream OR SublaneRow should pull from the child session.
+- ❌ **Kind-filter popover UI**: the store surface exists; no toolbar widget yet. Click-target would be a "kinds…" chip near the state filter chips.
+- ❌ **Rewind drag handle on TimeRuler**: `timestampForDotX` is wired and `setScrubAt(ms)` works, but the actual drag interaction on the time ruler isn't built. ⌘L / clicking LIVE pill snaps back; no scrubber yet.
+- ❌ **Visual-regression baselines for iter2 widgets**: would need Playwright + fixture-based render of a populated swimlane (current Playwright suite is session-foundation only). Tracked as follow-up.
+- ❌ **30-lane density screencap**: app today shows 25–30 visible rows in default density (see overview); a dedicated [-Compact] capture would prove the 32px ended-strip pattern. Not blocking.
+
+## Tests
+- `tests/swimlane.elasticGap.test.ts` — elastic mapping + identity edge cases.
+- `tests/swimlane.sublane.test.ts` — `deriveSubLaneState` truth table.
+- `tests/swimlane.iter2.test.tsx` — SublaneRow render-when-open / hidden-when-closed; BurstPopover render + click + close.
+- `tests/swimlane.store.test.ts` — augmented with elastic + kind-filter + moveFocus.
+- **Total: 113/113 vitest passing.** `bun run typecheck` clean. `cargo check` clean.
+
+## Real-shell verification
+- Tauri dev process: bun run tauri dev → PID 68159 → app PID **77987**. Vite HMR'd all iter-2 changes; no fresh restart needed.
+- Screenshots captured & verified via `Read` tool:
+  - `screenshots/iter2-overview.png` — 3-pane app, traffic-lights visible, swimlane with ~25 lanes populated, time ruler -10m..NOW, "⇿ Elastic ⌘E" pill in inactive state, ●LIVE pill on, right pane showing live span flow.
+  - `screenshots/iter2-elastic-gap-on.png` — same layout with elastic-pill in active state (filled accent tint); dot trails visibly compressed (spans clustered tighter at the left of each lane vs the spread-out OFF version).
+
+## Risks for QA
+- Sub-lane visibility on real corpus — see deferred. Logic is tested; visible only when a session inlines `isSidechain` spans after a `subagent_dispatch`. Validate by feeding a fixture jsonl with both types.
+- ⌘E may conflict with macOS Finder's eject in some focus states. We `preventDefault` but the keystroke still leaves a ghost overlay if the agent-viz window is not actually frontmost.
+- Burst popover uses fixed positioning — if window width shrinks below ~600px the panel may render off-screen; deferred clamp work.

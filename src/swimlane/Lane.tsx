@@ -99,6 +99,7 @@ export const Lane = memo(function Lane({
         pxPerSec={pxPerSec}
         heightPx={heightPx}
         isEnded={isEnded}
+        sessionId={session.id}
       />
     </div>
   );

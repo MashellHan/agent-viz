@@ -17,7 +17,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { shallow } from 'zustand/shallow';
 import { useStoreWithEqualityFn } from 'zustand/traditional';
-import type { SessionState, Span, SessionSource } from '../types/agent';
+import type { AgentActionKind, SessionState, Span, SessionSource } from '../types/agent';
 
 export type ViewMode = 'swimlane' | 'list';
 export type Density = 'compact' | 'default' | 'roomy';
@@ -27,9 +27,20 @@ export interface LaneState {
   lastSeenTs: number;
 }
 
+export interface BurstSelection {
+  sessionId: string;
+  /** Indices into the lane's span array. */
+  spanIds: string[];
+  /** Anchor (svg-relative) for the popover. */
+  anchorX: number;
+  anchorY: number;
+}
+
 export interface FilterState {
   states: Set<SessionState>;
   sources: Set<SessionSource>;
+  /** Excluded kinds (additive — empty set means show all). */
+  kindsExcluded: Set<AgentActionKind>;
   query: string;
 }
 
@@ -41,10 +52,14 @@ export interface SwimlaneState {
   pxPerSec: number;
   density: Density;
   filter: FilterState;
+  /** ⌘E elastic-gap mode — compresses silences > 30s into 12px stamps. */
+  elasticGap: boolean;
   /** Currently focused lane (for kbd nav). */
   focusedSessionId: string | null;
   /** Currently selected dot/span across all lanes. */
   selectedSpanId: string | null;
+  /** Currently open burst-cluster popover (null = none). */
+  selectedBurst: BurstSelection | null;
 
   // Actions ----------------------------------------------------------------
   setView: (v: ViewMode) => void;
@@ -57,9 +72,16 @@ export interface SwimlaneState {
   setDensity: (d: Density) => void;
   toggleFilterState: (s: SessionState) => void;
   toggleFilterSource: (s: SessionSource) => void;
+  toggleFilterKind: (k: AgentActionKind) => void;
+  resetKindFilter: () => void;
   setFilterQuery: (q: string) => void;
   setFocusedSessionId: (id: string | null) => void;
   setSelectedSpanId: (id: string | null) => void;
+  setElasticGap: (on: boolean) => void;
+  toggleElasticGap: () => void;
+  setSelectedBurst: (b: BurstSelection | null) => void;
+  /** Move focused lane up or down (delta = -1 / +1) within a sorted id list. */
+  moveFocus: (orderedIds: string[], delta: 1 | -1) => void;
 }
 
 const DEFAULT_PX_PER_SEC = 880 / 600; // 10-min visible window over ~880px
@@ -68,6 +90,7 @@ function defaultFilter(): FilterState {
   return {
     states: new Set<SessionState>(['live', 'idle', 'waiting']),
     sources: new Set<SessionSource>(['claude-code', 'codex-cli', 'cursor-agent', 'custom']),
+    kindsExcluded: new Set<AgentActionKind>(),
     query: '',
   };
 }
@@ -80,8 +103,10 @@ export const useSwimlaneStore = create<SwimlaneState>((set) => ({
   pxPerSec: DEFAULT_PX_PER_SEC,
   density: 'default',
   filter: defaultFilter(),
+  elasticGap: false,
   focusedSessionId: null,
   selectedSpanId: null,
+  selectedBurst: null,
 
   setView: (v) => set({ view: v }),
 
@@ -164,6 +189,35 @@ export const useSwimlaneStore = create<SwimlaneState>((set) => ({
 
   setFocusedSessionId: (id) => set({ focusedSessionId: id }),
   setSelectedSpanId: (id) => set({ selectedSpanId: id }),
+
+  toggleFilterKind: (k) =>
+    set((s) => {
+      const next = new Set(s.filter.kindsExcluded);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return { filter: { ...s.filter, kindsExcluded: next } };
+    }),
+
+  resetKindFilter: () =>
+    set((s) => ({ filter: { ...s.filter, kindsExcluded: new Set() } })),
+
+  setElasticGap: (on) => set({ elasticGap: on }),
+  toggleElasticGap: () => set((s) => ({ elasticGap: !s.elasticGap })),
+  setSelectedBurst: (b) => set({ selectedBurst: b }),
+
+  moveFocus: (orderedIds, delta) =>
+    set((s) => {
+      if (orderedIds.length === 0) return {};
+      const cur = s.focusedSessionId;
+      const idx = cur ? orderedIds.indexOf(cur) : -1;
+      let next: number;
+      if (idx === -1) {
+        next = delta > 0 ? 0 : orderedIds.length - 1;
+      } else {
+        next = Math.max(0, Math.min(orderedIds.length - 1, idx + delta));
+      }
+      return { focusedSessionId: orderedIds[next] };
+    }),
 }));
 
 /**

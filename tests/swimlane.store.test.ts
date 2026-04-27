@@ -67,4 +67,36 @@ describe('useSwimlaneStore', () => {
     s.setView('swimlane');
     expect(useSwimlaneStore.getState().view).toBe('swimlane');
   });
+
+  it('toggleElasticGap flips bool', () => {
+    const s = useSwimlaneStore.getState();
+    expect(useSwimlaneStore.getState().elasticGap).toBe(false);
+    s.toggleElasticGap();
+    expect(useSwimlaneStore.getState().elasticGap).toBe(true);
+    s.toggleElasticGap();
+    expect(useSwimlaneStore.getState().elasticGap).toBe(false);
+  });
+
+  it('toggleFilterKind adds/removes from exclusion set', () => {
+    const s = useSwimlaneStore.getState();
+    expect(useSwimlaneStore.getState().filter.kindsExcluded.size).toBe(0);
+    s.toggleFilterKind('bash');
+    expect(useSwimlaneStore.getState().filter.kindsExcluded.has('bash')).toBe(true);
+    s.toggleFilterKind('bash');
+    expect(useSwimlaneStore.getState().filter.kindsExcluded.has('bash')).toBe(false);
+  });
+
+  it('moveFocus walks ordered list with clamping', () => {
+    const s = useSwimlaneStore.getState();
+    const ids = ['a', 'b', 'c'];
+    s.moveFocus(ids, 1);
+    expect(useSwimlaneStore.getState().focusedSessionId).toBe('a');
+    s.moveFocus(ids, 1);
+    expect(useSwimlaneStore.getState().focusedSessionId).toBe('b');
+    s.moveFocus(ids, 1);
+    s.moveFocus(ids, 1); // clamp at end
+    expect(useSwimlaneStore.getState().focusedSessionId).toBe('c');
+    s.moveFocus(ids, -1);
+    expect(useSwimlaneStore.getState().focusedSessionId).toBe('b');
+  });
 });
