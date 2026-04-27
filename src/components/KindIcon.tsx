@@ -5,14 +5,14 @@
 
 import {
   Brain,
+  CircleQuestionMark,
   FilePen,
-  FilePlus2,
+  FilePlus,
   FileText,
   FolderSearch,
   GitBranch,
   GitMerge,
   Globe,
-  HelpCircle,
   ListChecks,
   MessageSquare,
   PlugZap,
@@ -39,7 +39,7 @@ export const KIND_META: Record<AgentActionKind, KindMeta> = {
   assistant_thinking: { icon: Brain, color: 'var(--text-secondary)', label: 'THINKING' },
   file_read: { icon: FileText, color: 'var(--text-body)', label: 'READ' },
   file_edit: { icon: FilePen, color: 'var(--accent)', label: 'EDIT' },
-  file_write: { icon: FilePlus2, color: 'var(--accent)', label: 'WRITE' },
+  file_write: { icon: FilePlus, color: 'var(--accent)', label: 'WRITE' },
   bash: { icon: Terminal, color: 'var(--text-primary)', label: 'BASH' },
   grep: { icon: Search, color: 'var(--text-secondary)', label: 'GREP' },
   glob: { icon: FolderSearch, color: 'var(--text-secondary)', label: 'GLOB' },
@@ -52,7 +52,7 @@ export const KIND_META: Record<AgentActionKind, KindMeta> = {
   subagent_return: { icon: GitMerge, color: 'var(--kind-subagent)', label: 'RETURN' },
   hook_fired: { icon: Webhook, color: 'var(--kind-hook)', label: 'HOOK' },
   tool_other: { icon: Wrench, color: 'var(--text-secondary)', label: 'TOOL' },
-  unknown: { icon: HelpCircle, color: 'var(--text-tertiary)', label: 'UNKNOWN' },
+  unknown: { icon: CircleQuestionMark, color: 'var(--text-tertiary)', label: 'UNKNOWN' },
 };
 
 export function KindIcon({ kind, size = 16 }: { kind: AgentActionKind; size?: number }) {

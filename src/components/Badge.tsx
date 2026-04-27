@@ -1,5 +1,5 @@
 /** Status badge — live / idle / waiting / ended pill. */
-import type { SessionState } from '../types/agent';
+import type { SessionSource, SessionState } from '../types/agent';
 
 const STATE_DOT: Record<SessionState, string> = {
   live: 'var(--state-live)',
@@ -20,8 +20,15 @@ export function Badge({ state }: { state: SessionState }) {
   );
 }
 
-export function SourceBadge({ source }: { source: 'claude-code' }) {
-  const short = source === 'claude-code' ? 'cc' : source;
+const SOURCE_SHORT: Record<SessionSource, string> = {
+  'claude-code': 'cc',
+  'codex-cli': 'cx',
+  'cursor-agent': 'cu',
+  custom: '·',
+};
+
+export function SourceBadge({ source }: { source: SessionSource }) {
+  const short = SOURCE_SHORT[source] ?? source;
   return (
     <span className="source-badge t-micro" title={`source: ${source}`}>
       {short}

@@ -185,3 +185,60 @@ flows via the typed IPC client at src/ipc/*.ts. When app-wide state arrives
 ```
 
 Lead: please review and append.
+
+---
+
+## Iteration 2 — Sev1 white-screen fix + multi-source pledge plumbing
+
+After iter-1 shipped, the Tauri shell launched to a fully-blank webview even though `bun test` passed and `bun run typecheck` was clean. Two independent root causes:
+
+### Root cause A — lucide-react icon rename
+`lucide-react@1.11.0` renamed `FilePlus2 → FilePlus` and `HelpCircle → CircleQuestionMark`. The previous `KindIcon.tsx` named-imported the old symbols; they resolved to `undefined`, and rendering `<undefined/>` under React 19 StrictMode killed the entire root.
+- Fix: `src/components/KindIcon.tsx:8-9` (imports), `:42` (`file_write` meta), `:55` (`unknown` meta).
+- Regression: `tests/KindIcon.regression.test.tsx` — 39 tests covering every `AgentActionKind` for (1) `KIND_META[k]` defined, (2) `meta.icon` not undefined, (3) `<KindIcon kind={k}/>` mounts without throw.
+
+### Root cause B — null-unsafe `summarize` in SpanRow
+After A was fixed, the webview was *still* blank in the real Tauri shell (but rendered fine under headless Chromium against the same vite URL). Diagnosis path: I temporarily injected an in-DOM error overlay in `main.tsx` that captured `window.onerror` + a React `ErrorBoundary` — the captured stack was:
+
+```
+[ErrorBoundary] midEllipsize@SpanRow.tsx:26
+                summarize@SpanRow.tsx:44 (file_read case)
+                SpanRow@SpanRow.tsx:318
+```
+
+A real `~/.claude/projects/` jsonl entry produced a `file_read` action with `filePath: undefined`. `midEllipsize(undefined).length` threw `TypeError`, propagated up, and blanked the React tree. The QA fixtures only contained well-formed `filePath: string`, so unit + Playwright suites both missed it. (This is exactly the "QA must verify the real shipped artifact" memory feedback in action — Playwright with happy-path mocks ≠ QA.)
+
+- Fix: `src/components/SpanRow.tsx:22-36` made `midEllipsize` and `truncate` accept `string | null | undefined` and return `'(unknown)'` / `''` instead of throwing. Also `:42-44` defensively coalesces `a.text ?? ''` for `user_message` / `assistant_text` before `.replace()`.
+- Regression: `tests/SpanRow.regression.test.tsx` — 6 tests rendering `SpanRow` with malformed actions (undefined filePath / url / text across `file_read`, `file_edit`, `file_write`, `web_fetch`, `user_message`, `assistant_text`).
+
+### Multi-source pledge plumbing (AC 11)
+Reviewer Sev2: spec promises codex-cli / cursor-agent adapters but the type was hard-pinned to `'claude-code'`.
+- `src/types/agent.ts` — added `SessionSource = 'claude-code' | 'codex-cli' | 'cursor-agent' | 'custom'`; `Session.source` now uses the union.
+- `src/components/Badge.tsx` — `SourceBadge` now accepts `SessionSource` with a `SOURCE_SHORT` lookup (`cc` / `cx` / `cu` / `·`).
+- `src-tauri/src/model.rs` — `Session.source` changed from `&'static str` → `String` so a future adapter can construct `Session { source: "codex-cli".into(), .. }` without retyping.
+- `src-tauri/src/session_index.rs:126` — call site updated to `"claude-code".to_string()`.
+
+### Subagent cross-link clarification (Reviewer Sev2)
+- `src-tauri/src/parser.rs:404-410` — `child_session_id` is now explicitly `None` with a comment explaining the jsonl entry doesn't carry a child UUID and cross-link is a v0.3 Replay feature. Previously we mis-stuffed `subagent_type` into that field, which would have produced false cross-links.
+
+### Verification
+- `bun run typecheck` — clean.
+- `bun run test` — **74/74 passing** (5 test files: parser, session_index, KindIcon.regression, SpanRow.regression, plus the existing iter-1 suites).
+- Real shell: `bun run tauri dev` launched, window repositioned on-screen, captured `screenshots/iter2-real-shell-launched.png`. Visual confirmation: 792 sessions, 4 live, the selected `claude-statusline-hud` session shows USER / ASSISTANT / HOOK / THINKING / BASH / READ / TOOL spans with kind icons, timestamps, and the `(unknown)` defensive fallback rendering on the malformed `file_read` row at `17:04:43` — proving the null-safe path is hit on real data.
+
+### Files touched (iter-2)
+- `src/components/KindIcon.tsx`
+- `src/components/SpanRow.tsx`
+- `src/components/Badge.tsx`
+- `src/types/agent.ts`
+- `src-tauri/src/model.rs`
+- `src-tauri/src/parser.rs`
+- `src-tauri/src/session_index.rs`
+- `tests/KindIcon.regression.test.tsx` (new)
+- `tests/SpanRow.regression.test.tsx` (new)
+- `docs/features/session-foundation/screenshots/iter2-real-shell-launched.png` (new)
+
+### Follow-ups opened by iter-2
+- Parser should normalize `file_read` / `file_edit` / `file_write` filePath to a non-empty string at parse time (defense in depth) — currently the UI is the only safety net.
+- Add a property test or fuzzer over `~/.claude/projects/` real corpus that asserts no `summarize(action)` throws for any action produced by `parser.rs`.
+- The diagnostic overlay pattern (in-DOM error catcher) is worth keeping as a `?diag=1` URL-flag affordance for future Tauri-shell-only bugs that don't reproduce in headless browsers.

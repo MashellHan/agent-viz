@@ -123,7 +123,7 @@ impl SessionIndex {
             (
                 Session {
                     id: session_id.clone(),
-                    source: "claude-code",
+                    source: "claude-code".to_string(),
                     cwd: String::new(),
                     git_branch: None,
                     started_at: 0,

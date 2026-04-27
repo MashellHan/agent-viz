@@ -3,9 +3,9 @@
   "slug": "session-foundation",
   "brief": "Unified live+ended session list with normalized AgentAction event model. Foundation for v0.2 Swimlane and beyond.",
   "started_at": "2026-04-27T07:49:08Z",
-  "status": "shipped",
+  "status": "in_progress",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "shipped",
+  "current_phase": "dev",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -102,6 +102,16 @@
     {
       "agent": "unknown",
       "at": "2026-04-27T08:38:18Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:06:14Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:19:09Z",
       "handoff_logged": true
     }
   ],

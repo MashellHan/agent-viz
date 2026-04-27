@@ -402,10 +402,11 @@ fn parse_tool_use(tu: &Value) -> AgentAction {
         }
         // Subagent dispatch — `Agent` (modern) or `Task` (legacy).
         "Agent" | "Task" => AgentAction::SubagentDispatch {
-            child_session_id: input
-                .get("subagent_type")
-                .and_then(|x| x.as_str())
-                .map(String::from),
+            // The jsonl entry does NOT carry the child session UUID; the
+            // sub-agent runs in the same file (sidechain) or in
+            // <sid>/subagents/agent-*.jsonl. Cross-link is a v0.3 Replay
+            // feature. Leaving as None per Reviewer Sev2 (05-review.md).
+            child_session_id: None,
             agent_type: input
                 .get("subagent_type")
                 .or_else(|| input.get("description"))

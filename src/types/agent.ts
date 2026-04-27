@@ -108,9 +108,16 @@ export interface Span {
   raw: unknown;
 }
 
+/**
+ * Session provenance. v0.2 only emits 'claude-code'; the union exists now
+ * so downstream consumers (filters, badges, future adapters) compile against
+ * the multi-source pledge without retrofitting. See AC 11.
+ */
+export type SessionSource = 'claude-code' | 'codex-cli' | 'cursor-agent' | 'custom';
+
 export interface Session {
   id: string;
-  source: 'claude-code';
+  source: SessionSource;
   cwd: string;
   gitBranch?: string;
   startedAt: number;

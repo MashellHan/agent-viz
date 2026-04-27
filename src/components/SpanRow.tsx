@@ -19,13 +19,18 @@ function fmtTime(ms: number): string {
   return d.toTimeString().slice(0, 8);
 }
 
-function midEllipsize(s: string, max = 60): string {
+function midEllipsize(s: string | null | undefined, max = 60): string {
+  // Defensive: parser may emit `filePath: undefined` for malformed entries
+  // (observed iter-2 in the wild). Render `(unknown)` instead of crashing
+  // the entire React tree — a single bad span must not blank the app.
+  if (s == null) return '(unknown)';
   if (s.length <= max) return s;
   const half = Math.floor((max - 1) / 2);
   return s.slice(0, half) + '…' + s.slice(s.length - half);
 }
 
-function truncate(s: string, max = 120): string {
+function truncate(s: string | null | undefined, max = 120): string {
+  if (s == null) return '';
   if (s.length <= max) return s;
   return s.slice(0, max - 1).trimEnd() + '…';
 }
@@ -34,9 +39,9 @@ function truncate(s: string, max = 120): string {
 function summarize(a: AgentAction): string {
   switch (a.kind) {
     case 'user_message':
-      return (a.isMeta ? '[meta] ' : '') + truncate(a.text.replace(/\s+/g, ' '));
+      return (a.isMeta ? '[meta] ' : '') + truncate((a.text ?? '').replace(/\s+/g, ' '));
     case 'assistant_text':
-      return truncate(a.text.replace(/\s+/g, ' '));
+      return truncate((a.text ?? '').replace(/\s+/g, ' '));
     case 'assistant_thinking':
       return `Thinking… (${a.text.length.toLocaleString()} chars)`;
     case 'file_read': {

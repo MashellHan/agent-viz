@@ -13,7 +13,11 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct Session {
     pub id: String,
-    pub source: &'static str, // always "claude-code" in v0.2
+    /// Provenance of the session jsonl. v0.2 only emits `"claude-code"`,
+    /// but the field is `String` (not `&'static str`) so a future adapter
+    /// can construct a `Session { source: "codex-cli".into(), .. }` without
+    /// changing this type. See AC 11 + 03-tech.md § Iteration 2.
+    pub source: String,
     pub cwd: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub git_branch: Option<String>,
