@@ -188,6 +188,32 @@ impl SessionIndex {
         }
     }
 
+    /// Batch primer for the swimlane. Returns one entry per requested
+    /// session_id that has at least one span newer than `since_ms`. Sessions
+    /// with no spans newer than the cutoff are omitted (caller treats as
+    /// empty). One IPC call replaces N — see swimlane-live-view 03-tech.md.
+    pub fn get_recent_spans(
+        &self,
+        session_ids: &[String],
+        since_ms: i64,
+    ) -> std::collections::HashMap<String, Vec<Span>> {
+        let g = self.inner.read();
+        let mut out = std::collections::HashMap::with_capacity(session_ids.len());
+        for sid in session_ids {
+            if let Some((_, spans)) = g.sessions.get(sid) {
+                let recent: Vec<Span> = spans
+                    .iter()
+                    .filter(|s| s.timestamp > since_ms)
+                    .cloned()
+                    .collect();
+                if !recent.is_empty() {
+                    out.insert(sid.clone(), recent);
+                }
+            }
+        }
+        out
+    }
+
     /// For a changed file, re-ingest from the saved offset; returns the
     /// session_id whose state advanced (so callers can emit a targeted event).
     pub fn refresh_file(&self, path: &Path) -> Option<String> {

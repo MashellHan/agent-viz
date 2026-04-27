@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" font-family="-apple-system, SF Pro Text, sans-serif">
+  <rect width="900" height="320" fill="#0E0F11"/>
+  <text x="20" y="24" fill="#F4F5F7" font-size="14" font-weight="600">BURST-CLUSTER GLYPH · 3 zoom levels</text>
+  <text x="20" y="40" fill="#9CA0A8" font-size="11">Trigger: ≥ 5 dots within a 200 ms window AND &lt; 2 px between any pair at current zoom.</text>
+  <text x="20" y="56" fill="#9CA0A8" font-size="11">Glyph: capsule (rect + label "·N"), 22×12 px default, dominant-kind color tint at 14 % fill, --text-body label.</text>
+
+  <!-- ZOOM 1: 1m view (zoomed in) — burst breaks apart, no glyph -->
+  <g transform="translate(0, 90)">
+    <text x="20" y="0" fill="#9CA0A8" font-size="11" letter-spacing="0.04em">1m VIEW · 6.5 px / 100ms · burst is legible · NO glyph</text>
+    <rect x="20" y="10" width="860" height="48" fill="#161719" stroke="#26272B"/>
+    <!-- 6 dots over ~600 ms, ~40 px apart, plenty of room -->
+    <circle cx="240" cy="34" r="3.5" fill="#64D2FF"/>
+    <circle cx="280" cy="34" r="3.5" fill="#D7D8DC"/>
+    <circle cx="320" cy="34" r="3.5" fill="#D7D8DC"/>
+    <polygon points="356,30 360,38 352,38" fill="#FF375F"/>
+    <circle cx="400" cy="34" r="3.5" fill="#64D2FF"/>
+    <circle cx="440" cy="34" r="3.5" fill="#D7D8DC"/>
+    <text x="240" y="74" fill="#6B6C72" font-size="9">−45.4s</text>
+    <text x="440" y="74" fill="#6B6C72" font-size="9">−44.8s</text>
+  </g>
+
+  <!-- ZOOM 2: 10m view (default) — burst collapses into capsule -->
+  <g transform="translate(0, 175)">
+    <text x="20" y="0" fill="#9CA0A8" font-size="11" letter-spacing="0.04em">10m VIEW · 1.4 px / 100ms · burst &lt; 2 px apart · CAPSULE shown</text>
+    <rect x="20" y="10" width="860" height="48" fill="#161719" stroke="#26272B"/>
+    <!-- one circle before, one after, capsule between -->
+    <circle cx="240" cy="34" r="3" fill="#D7D8DC"/>
+    <!-- capsule glyph at default size -->
+    <g transform="translate(284, 28)">
+      <rect width="22" height="12" rx="6" fill="#64D2FF" fill-opacity="0.18" stroke="#34353A"/>
+      <text x="11" y="9" fill="#D7D8DC" font-size="9" font-weight="600" text-anchor="middle">·6</text>
+    </g>
+    <circle cx="340" cy="34" r="3" fill="#D7D8DC"/>
+    <text x="240" y="74" fill="#6B6C72" font-size="9">−7m</text>
+    <text x="340" y="74" fill="#6B6C72" font-size="9">−7m</text>
+    <!-- hover state callout, drawn separately to the right -->
+    <g transform="translate(540, 14)">
+      <rect width="320" height="40" rx="6" fill="#161719" stroke="#34353A"/>
+      <text x="14" y="16" fill="#D7D8DC" font-size="11" font-weight="600">Hover state →</text>
+      <text x="14" y="30" fill="#9CA0A8" font-size="10">vertical strip expands above the capsule (see below)</text>
+    </g>
+  </g>
+
+  <!-- HOVER expansion (vertical inline strip) -->
+  <g transform="translate(20, 250)">
+    <text x="0" y="0" fill="#9CA0A8" font-size="11" letter-spacing="0.04em">HOVER expand · vertical strip rises 28 px above lane midline · individual dots clickable</text>
+    <rect x="0" y="10" width="860" height="48" fill="#161719" stroke="#26272B"/>
+    <!-- expanded vertical strip at x=290 -->
+    <line x1="295" y1="14" x2="295" y2="48" stroke="#34353A" stroke-dasharray="2,2"/>
+    <circle cx="295" cy="18" r="3" fill="#64D2FF"/>
+    <circle cx="295" cy="26" r="3" fill="#D7D8DC"/>
+    <circle cx="295" cy="34" r="3" fill="#D7D8DC"/>
+    <polygon points="295,40 299,46 291,46" fill="#FF375F"/>
+    <circle cx="295" cy="50" r="3" fill="#64D2FF"/>
+    <circle cx="220" cy="34" r="3" fill="#D7D8DC"/>
+    <circle cx="370" cy="34" r="3" fill="#D7D8DC"/>
+  </g>
+
+  <!-- ZOOM 3: 1h view — capsule doesn't grow; gets count badge if very large -->
+  <text x="600" y="105" fill="#9CA0A8" font-size="10">Glyph never grows past 22×12. For N ≥ 99: render "·99+".</text>
+</svg>

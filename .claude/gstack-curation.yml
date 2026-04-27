@@ -1,0 +1,275 @@
+# gstack curation manifest
+# ----------------------------------------------------------------------------
+# Single source of truth for "which gstack skills does this project use, and why".
+#
+# Why this file exists (read this before editing):
+#   - gstack upstream ships ~58 skills; this project uses a curated subset.
+#   - Without rationale, a curation choice from 6 months ago looks arbitrary.
+#   - Without explicit `skipped` entries, upstream additions silently disappear
+#     after every `/gstack-upgrade` (prune deletes them by default).
+#   - This file makes both decisions auditable: every skill is either
+#     `curated` (with reason) or `skipped` (with reason). Anything not listed
+#     is treated as "unreviewed" and surfaced by /gstack-curation-review.
+#
+# Workflow:
+#   - /gstack-upgrade pulls upstream → gstack-upgrade-diff.sh runs →
+#     writes .gstack-UPGRADE-DIFF.md listing new/changed/removed skills.
+#   - Lead reviews the diff and updates this file (adopt → curated, decline →
+#     skipped, decide-later → leave unlisted, will resurface).
+#   - prune-gstack.sh reads this file to decide what to keep in .claude/skills/.
+#   - /gstack-curation-review surfaces stale entries (last_reviewed > 90 days)
+#     and unreviewed skills.
+#
+# Status values:
+#   curated  — symlinked into .claude/skills/, available to agents/Lead
+#   skipped  — explicitly excluded; will NOT be re-added by upgrade
+#   deferred — not adopted now but expected to revisit at a known milestone
+#
+# Required fields per entry: status, reason, last_reviewed (YYYY-MM-DD).
+# Optional: used_by (which roles invoke it), revisit_at (for deferred).
+
+skills:
+  # =========================================================================
+  # CURATED — actively used by Lead or subagents
+  # =========================================================================
+
+  gstack-autoplan:
+    status: curated
+    reason: "Lead orchestration backbone — used by /feature to plan multi-phase pipelines."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  gstack-browse:
+    status: curated
+    reason: "PM/Designer competitive research — needs real browser to see live competitor UIs."
+    used_by: [pm, designer]
+    last_reviewed: 2026-04-27
+
+  gstack-connect-chrome:
+    status: curated
+    reason: "Required dependency of gstack-browse (Chrome remote debugging bootstrap)."
+    used_by: [pm, designer]
+    last_reviewed: 2026-04-27
+
+  gstack-setup-browser-cookies:
+    status: curated
+    reason: "Required dependency of gstack-browse (cookie/auth state for gated competitor sites)."
+    used_by: [pm, designer]
+    last_reviewed: 2026-04-27
+
+  gstack-open-gstack-browser:
+    status: curated
+    reason: "Required dependency of gstack-browse (launches the controlled browser instance)."
+    used_by: [pm, designer]
+    last_reviewed: 2026-04-27
+
+  gstack-design-consultation:
+    status: curated
+    reason: "Designer's primary skill — interrogates spec and produces concrete design direction."
+    used_by: [designer]
+    last_reviewed: 2026-04-27
+
+  gstack-design-shotgun:
+    status: curated
+    reason: "Designer divergence pass — generates multiple variants before converging."
+    used_by: [designer]
+    last_reviewed: 2026-04-27
+
+  gstack-design-review:
+    status: curated
+    reason: "Reviewer's lens for visual/UX critique on shipped UI."
+    used_by: [reviewer]
+    last_reviewed: 2026-04-27
+
+  gstack-investigate:
+    status: curated
+    reason: "Dev/QA root-cause skill — disciplined evidence-gathering before fixing."
+    used_by: [dev, qa]
+    last_reviewed: 2026-04-27
+
+  gstack-office-hours:
+    status: curated
+    reason: "PM's clarifying-question discipline — keeps spec-phase questions focused."
+    used_by: [pm]
+    last_reviewed: 2026-04-27
+
+  gstack-plan-ceo-review:
+    status: curated
+    reason: "Lead cross-checks plan from product/strategy lens before greenlighting build."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  gstack-plan-design-review:
+    status: curated
+    reason: "Lead cross-checks plan from design lens — pairs with plan-ceo-review."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  gstack-plan-eng-review:
+    status: curated
+    reason: "Lead cross-checks plan from engineering feasibility lens."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  gstack-qa:
+    status: curated
+    reason: "QA agent's primary discipline — structured test design and evidence capture."
+    used_by: [qa]
+    last_reviewed: 2026-04-27
+
+  gstack-review:
+    status: curated
+    reason: "Reviewer's primary skill — final gate on shipped feature."
+    used_by: [reviewer]
+    last_reviewed: 2026-04-27
+
+  gstack-ship:
+    status: curated
+    reason: "Lead post-merge ritual — Obsidian digest, milestone log, screenshots."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  gstack-retro:
+    status: curated
+    reason: "Lead end-of-feature reflection — feeds into /daily-review."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  gstack-learn:
+    status: curated
+    reason: "Lead/subagent skill for committing surprising findings to memory or docs."
+    used_by: [lead, dev, qa]
+    last_reviewed: 2026-04-27
+
+  gstack-upgrade:
+    status: curated
+    reason: "Required to bump gstack itself — bootstraps the diff-review workflow."
+    used_by: [lead]
+    last_reviewed: 2026-04-27
+
+  # =========================================================================
+  # SKIPPED — explicitly NOT adopted; documented so upgrade doesn't resurface
+  # =========================================================================
+
+  gstack-plan-devex-review:
+    status: skipped
+    reason: "Project has no DX surface to optimize yet (single-developer, no SDK consumers)."
+    last_reviewed: 2026-04-27
+
+  gstack-devex-review:
+    status: skipped
+    reason: "Same as plan-devex-review — DX review premature for current project stage."
+    last_reviewed: 2026-04-27
+
+  gstack-pair-agent:
+    status: skipped
+    reason: "Harness already pairs agents through Lead orchestration; pair-agent overlaps."
+    last_reviewed: 2026-04-27
+
+  gstack-context-save:
+    status: skipped
+    reason: "Replaced by harness's PreCompact hook + LAST-COMPACT.md — see Harness §1."
+    last_reviewed: 2026-04-27
+
+  gstack-context-restore:
+    status: skipped
+    reason: "Replaced by harness's SessionStart(matcher=compact) hook — see Harness §1."
+    last_reviewed: 2026-04-27
+
+  gstack-canary:
+    status: skipped
+    reason: "No production deployment yet; canary release pattern not applicable."
+    last_reviewed: 2026-04-27
+
+  gstack-land-and-deploy:
+    status: skipped
+    reason: "No deploy target yet (Tauri app, distribution TBD)."
+    last_reviewed: 2026-04-27
+
+  gstack-landing-report:
+    status: skipped
+    reason: "Coupled with land-and-deploy — re-evaluate when deployment exists."
+    last_reviewed: 2026-04-27
+
+  gstack-document-release:
+    status: skipped
+    reason: "No release cadence yet; harness's ship digest already covers per-feature docs."
+    last_reviewed: 2026-04-27
+
+  gstack-make-pdf:
+    status: skipped
+    reason: "No PDF output requirement in this project."
+    last_reviewed: 2026-04-27
+
+  gstack-supabase:
+    status: skipped
+    reason: "Project uses Tauri + local files; no Supabase backend."
+    last_reviewed: 2026-04-27
+
+  gstack-setup-deploy:
+    status: skipped
+    reason: "Coupled with land-and-deploy — re-evaluate when deployment exists."
+    last_reviewed: 2026-04-27
+
+  gstack-setup-gbrain:
+    status: skipped
+    reason: "gbrain is a separate gstack subsystem not used by this project."
+    last_reviewed: 2026-04-27
+
+  gstack-model-overlays:
+    status: skipped
+    reason: "Multi-model routing not needed — project uses single CC model."
+    last_reviewed: 2026-04-27
+
+  gstack-benchmark:
+    status: skipped
+    reason: "No model-comparison workflow yet."
+    last_reviewed: 2026-04-27
+
+  gstack-benchmark-models:
+    status: skipped
+    reason: "Same as benchmark — premature."
+    last_reviewed: 2026-04-27
+
+  gstack-freeze:
+    status: skipped
+    reason: "Skill freeze workflow not needed at current curation cadence."
+    last_reviewed: 2026-04-27
+
+  gstack-unfreeze:
+    status: skipped
+    reason: "Pairs with gstack-freeze."
+    last_reviewed: 2026-04-27
+
+  gstack-careful:
+    status: deferred
+    reason: "Risk-aware execution mode — likely useful once we touch shared infra; not now."
+    revisit_at: "first deploy or external-service integration"
+    last_reviewed: 2026-04-27
+
+  gstack-guard:
+    status: deferred
+    reason: "Runtime guards on agent actions — overlap with our PreToolUse hooks; revisit if hooks prove insufficient."
+    revisit_at: "after 10+ shipped features, audit hook coverage"
+    last_reviewed: 2026-04-27
+
+  gstack-health:
+    status: deferred
+    reason: "Project health dashboard — meaningful once we have multi-week velocity data."
+    revisit_at: "v0.5 or 3 months of shipped features"
+    last_reviewed: 2026-04-27
+
+  gstack-cso:
+    status: deferred
+    reason: "Chief Strategy Officer review lens — useful at quarterly planning, not per-feature."
+    revisit_at: "first quarterly planning session"
+    last_reviewed: 2026-04-27
+
+  gstack-design-html:
+    status: deferred
+    reason: "HTML/CSS-specific design skill — current UI is React; revisit if we add web-export."
+    revisit_at: "if/when we add a web build target"
+    last_reviewed: 2026-04-27
+
+  # NOTE: skills not listed here are treated as "unreviewed".
+  # /gstack-curation-review will surface them and ask Lead to triage.

@@ -1,0 +1,107 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "swimlane-live-view",
+  "brief": "v0.2 hero view: per-session swimlane with real-time AgentAction dots flowing left→right; Live↔Rewind toggle; the 'who's busy across my 5 terminals' answer (PRD F1, US-1).",
+  "started_at": "2026-04-27T09:30:00Z",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "dev",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "_status_values": "pending | in_progress | done | reject",
+      "doc": "00-spec.md",
+      "summary": "Per-session 48px lane with persistent dot trail on wall-clock axis; 19 AgentAction kinds → kind-color + shape (a11y). Sub-agent = bracketed temporary sub-lane (expand on dispatch, collapse on return, persistent orange tick). ⌘E toggles elastic-gap mode (silences >30s compress to 12px). Top competitor agents-observe — steal dot-flow + Live↔Rewind, reject span-index axis. Key ACs: jsonl→dot p95 <500ms, 30 lanes × 60min ≥30fps, ≥3 simultaneously-live demo video.",
+      "started_at": "2026-04-27T09:29:45Z",
+      "completed_at": "2026-04-27T09:36:00Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "started_at": "2026-04-27T09:36:30Z",
+      "doc": "02-design.md",
+      "summary": "Three-pane layout (200 SessionList | 880 Swimlane | 360 RightPane) at 1440 wide. SessionList shrinks but stays — kbd nav matters. Confirmed PM's bracketed sub-lane. Burst clusters = 22×12 capsule tinted by dominant kind (capsule, not bar). 30+ lane density: ended → 16px strip, idle-no-activity → collapsible '── N idle ──' divider, [ for compact (32px). Recommended Zustand for state. Added 6 SVG mockups + ~30 new tokens + 18 new components to DESIGN-SYSTEM.md. Risks: rAF stampede, slide/spawn collision, small-dot light-mode legibility, sub-lane layout shift, incremental burst recompute.",
+      "completed_at": "2026-04-27T09:51:29Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "in_progress",
+      "started_at": null,
+      "doc": "03-tech.md",
+      "summary": "",
+      "files_touched": [],
+      "completed_at": null,
+      "iteration": 1
+    },
+    "qa": {
+      "status": "pending",
+      "doc": "04-qa-report.md",
+      "summary": "",
+      "tests_passing": 0,
+      "tests_failing": 0,
+      "screenshots": 0,
+      "videos": 0,
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "pending",
+      "doc": "05-review.md",
+      "verdict": null,
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "_example": "Drop and replace this array with real entries",
+      "at": "<ISO8601>",
+      "decision": "<what Lead decided>",
+      "scope": "architecture | scope | priority | design",
+      "reasoning": "<why>"
+    }
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:29:45Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:38:05Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:51:29Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:56:46Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T09:59:55Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-27T10:07:58Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

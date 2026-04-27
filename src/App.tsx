@@ -6,8 +6,10 @@ import {
 } from './ipc/sessions';
 import { RightPane } from './components/RightPane';
 import { SessionList } from './components/SessionList';
+import { Swimlane } from './swimlane/Swimlane';
 import type { Session } from './types/agent';
 import './App.css';
+import './swimlane/swimlane.css';
 
 export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -96,9 +98,12 @@ export default function App() {
           />
         )}
       </aside>
-      <main className="main-pane">
-        <RightPane session={selected} />
+      <main className="center-pane">
+        <Swimlane sessions={sessions} />
       </main>
+      <aside className="right-pane-host">
+        <RightPane session={selected} />
+      </aside>
       <footer className="footer t-micro">
         <span>↑↓ navigate</span>
         <span>Enter open</span>

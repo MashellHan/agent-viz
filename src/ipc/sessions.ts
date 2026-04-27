@@ -19,6 +19,21 @@ export async function getSessionSpans(
   return invoke<Span[]>('get_session_spans', { sessionId, since });
 }
 
+/**
+ * Batch primer for the swimlane: prime N lanes in one round-trip rather than
+ * fanning out N parallel `get_session_spans` calls. Returns sessionId →
+ * Span[] (sessions with no spans since `since` are simply absent from the map).
+ */
+export async function getRecentSpans(
+  sessionIds: string[],
+  sinceMs: number,
+): Promise<Record<string, Span[]>> {
+  return invoke<Record<string, Span[]>>('get_recent_spans', {
+    sessionIds,
+    sinceMs,
+  });
+}
+
 export async function rescan(): Promise<[number, number]> {
   return invoke<[number, number]>('rescan');
 }

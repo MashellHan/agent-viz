@@ -14,12 +14,30 @@ html, body, #root {
 
 .app {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr) 360px;
   grid-template-rows: 1fr 28px;
   grid-template-areas:
-    'left main'
-    'footer footer';
+    'left center right'
+    'footer footer footer';
   height: 100vh;
+}
+
+.center-pane {
+  grid-area: center;
+  background: var(--bg-app);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.right-pane-host {
+  grid-area: right;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border-strong);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .t-secondary { color: var(--text-secondary); }

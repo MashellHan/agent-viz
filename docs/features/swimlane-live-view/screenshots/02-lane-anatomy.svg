@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" font-family="-apple-system, SF Pro Text, sans-serif">
+  <!-- Lane anatomy reference. Designed against dark theme tokens.
+       Background: --bg-app (#0E0F11). Lane height: 48 px (default density). -->
+
+  <defs>
+    <pattern id="grid10s" width="40" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 48" fill="none" stroke="#1C1D20" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1100" height="360" fill="#0E0F11"/>
+
+  <!-- Header strip annotation -->
+  <text x="20" y="22" fill="#9CA0A8" font-size="11" font-weight="500" letter-spacing="0.04em">LANE ANATOMY · default density (48px) · dark</text>
+
+  <!-- ─── LANE 1 (live, with one sub-agent open) ─── -->
+  <g transform="translate(0, 50)">
+    <!-- Lane background -->
+    <rect x="0" y="0" width="1100" height="48" fill="#0E0F11"/>
+    <line x1="0" y1="48" x2="1100" y2="48" stroke="#26272B"/>
+
+    <!-- LaneHeader (224 px fixed) -->
+    <rect x="0" y="0" width="224" height="48" fill="#161719"/>
+    <line x1="224" y1="0" x2="224" y2="48" stroke="#26272B"/>
+
+    <!-- live state dot, pulsing in real UI -->
+    <circle cx="14" cy="24" r="4" fill="#30D158"/>
+    <!-- session basename -->
+    <text x="26" y="20" fill="#F4F5F7" font-size="13" font-weight="600">agent-viz</text>
+    <!-- source chip + branch -->
+    <rect x="26" y="26" width="36" height="14" rx="3" fill="none" stroke="#34353A"/>
+    <text x="44" y="36" fill="#9CA0A8" font-size="10" font-weight="500" text-anchor="middle" letter-spacing="0.04em">CC</text>
+    <text x="68" y="36" fill="#9CA0A8" font-size="11">main · 168 spans</text>
+
+    <!-- right of header: relative time (anchored to scrubber when in Rewind) -->
+    <text x="218" y="20" fill="#9CA0A8" font-size="11" text-anchor="end">2s ago</text>
+    <text x="218" y="36" fill="#6B6C72" font-size="10" text-anchor="end" letter-spacing="0.04em">LIVE</text>
+
+    <!-- Plot area background (none in live) -->
+    <rect x="225" y="0" width="875" height="48" fill="url(#grid10s)" opacity="0.6"/>
+
+    <!-- Dot row, midline at y=24 -->
+    <!-- circle 5 (read) -->
+    <circle cx="280" cy="24" r="2.5" fill="#D7D8DC"/>
+    <!-- circle 7 (bash) -->
+    <circle cx="330" cy="24" r="3.5" fill="#D7D8DC"/>
+    <!-- triangle (hook) -->
+    <polygon points="376,21 380,28 372,28" fill="#FF375F"/>
+    <!-- circle 7 teal mcp -->
+    <circle cx="430" cy="24" r="3.5" fill="#64D2FF"/>
+    <!-- diamond skill -->
+    <polygon points="490,24 494,28 490,32 486,28 490,24" fill="#BF5AF2" transform="translate(0,-4)"/>
+    <!-- subagent dispatch (orange, 8 px) -->
+    <circle cx="560" cy="24" r="4" fill="#FF9F0A"/>
+    <!-- bracket connector down to sub-lane (drawn by sub-lane group) -->
+
+    <!-- A burst cluster glyph (capsule) -->
+    <g transform="translate(700,18)">
+      <rect x="0" y="0" width="22" height="12" rx="6" fill="#161719" stroke="#34353A"/>
+      <text x="11" y="9" fill="#D7D8DC" font-size="9" text-anchor="middle" font-weight="600">·5</text>
+    </g>
+
+    <!-- file_edit (accent, 7) -->
+    <circle cx="780" cy="24" r="3.5" fill="#0A84FF"/>
+    <!-- bash failure (outlined danger) -->
+    <circle cx="830" cy="24" r="3.5" fill="none" stroke="#FF453A" stroke-width="1.5"/>
+    <!-- newest dot at right edge -->
+    <circle cx="1080" cy="24" r="3.5" fill="#D7D8DC" opacity="0.9"/>
+
+    <!-- Live edge hairline -->
+    <line x1="1083" y1="0" x2="1083" y2="96" stroke="#30D158" stroke-width="1" opacity="0.85"/>
+
+    <!-- Annotations -->
+    <g font-size="10" fill="#FF9F0A">
+      <text x="226" y="-4">plot area · wall-clock · 875 × 48 px</text>
+    </g>
+  </g>
+
+  <!-- ─── SUB-LANE under lane 1 (24 px) ─── -->
+  <g transform="translate(0, 98)">
+    <rect x="0" y="0" width="1100" height="24" fill="#0E0F11"/>
+    <!-- bracket left edge in orange, opens at parent dispatch x=560 -->
+    <path d="M 560 -4 Q 560 0 564 0 L 1100 0" fill="none" stroke="#FF9F0A" stroke-width="1.2" opacity="0.7"/>
+    <!-- header indent for sub-lane -->
+    <rect x="0" y="0" width="224" height="24" fill="#161719"/>
+    <text x="40" y="15" fill="#FF9F0A" font-size="10" letter-spacing="0.04em">↳ general-purpose</text>
+    <line x1="224" y1="0" x2="224" y2="24" stroke="#26272B"/>
+
+    <!-- child dots (smaller; midline 12) -->
+    <circle cx="600" cy="12" r="2.5" fill="#D7D8DC"/>
+    <circle cx="640" cy="12" r="3" fill="#0A84FF"/>
+    <circle cx="690" cy="12" r="3" fill="#D7D8DC"/>
+    <polygon points="740,9 744,15 736,15" fill="#FF375F"/>
+    <circle cx="800" cy="12" r="3" fill="#64D2FF"/>
+
+    <line x1="0" y1="24" x2="1100" y2="24" stroke="#26272B"/>
+  </g>
+
+  <!-- ─── LANE 2 (idle: 4% warm overlay) ─── -->
+  <g transform="translate(0, 130)">
+    <rect x="0" y="0" width="1100" height="48" fill="#0E0F11"/>
+    <rect x="0" y="0" width="1100" height="48" fill="#FFD60A" opacity="0.04"/>
+    <line x1="0" y1="48" x2="1100" y2="48" stroke="#26272B"/>
+    <rect x="0" y="0" width="224" height="48" fill="#161719"/>
+    <line x1="224" y1="0" x2="224" y2="48" stroke="#26272B"/>
+
+    <circle cx="14" cy="24" r="4" fill="#FFD60A"/>
+    <text x="26" y="20" fill="#F4F5F7" font-size="13" font-weight="600">claude-statusline-hud</text>
+    <text x="26" y="36" fill="#9CA0A8" font-size="11">main · 41 spans</text>
+    <text x="218" y="20" fill="#9CA0A8" font-size="11" text-anchor="end">8m ago</text>
+    <text x="218" y="36" fill="#FFD60A" font-size="10" text-anchor="end" letter-spacing="0.04em">IDLE</text>
+
+    <!-- a few stale dots, faded -->
+    <circle cx="260" cy="24" r="3" fill="#6B6C72"/>
+    <circle cx="290" cy="24" r="3" fill="#6B6C72"/>
+    <circle cx="340" cy="24" r="3" fill="#6B6C72"/>
+    <!-- silence stamp (elastic gap render only when ⌘E; here we just show wall-clock silence) -->
+    <line x1="1083" y1="0" x2="1083" y2="48" stroke="#30D158" stroke-width="1" opacity="0.5"/>
+  </g>
+
+  <!-- ─── LANE 3 (waiting: pulsing right-edge) ─── -->
+  <g transform="translate(0, 178)">
+    <rect x="0" y="0" width="1100" height="48" fill="#0E0F11"/>
+    <rect x="0" y="0" width="1100" height="48" fill="#FFD60A" opacity="0.06"/>
+    <line x1="0" y1="48" x2="1100" y2="48" stroke="#26272B"/>
+    <rect x="0" y="0" width="224" height="48" fill="#161719"/>
+    <line x1="224" y1="0" x2="224" y2="48" stroke="#26272B"/>
+
+    <circle cx="14" cy="24" r="4" fill="#FFD60A"/>
+    <text x="26" y="20" fill="#F4F5F7" font-size="13" font-weight="600">eye-guard</text>
+    <text x="26" y="36" fill="#9CA0A8" font-size="11">feat/permits · 12 spans</text>
+    <text x="218" y="20" fill="#9CA0A8" font-size="11" text-anchor="end">just now</text>
+    <text x="218" y="36" fill="#FFD60A" font-size="10" text-anchor="end" letter-spacing="0.04em">WAITING</text>
+
+    <!-- ASK-pip pinned to right edge: 6px circle in --warn, 2.4s pulse -->
+    <circle cx="1075" cy="24" r="6" fill="#FFD60A"/>
+    <!-- pulsing right edge band -->
+    <rect x="1080" y="0" width="3" height="48" fill="#FFD60A" opacity="0.55"/>
+  </g>
+
+  <!-- ─── LANE 4 (ended, auto-collapsed to 16 px) ─── -->
+  <g transform="translate(0, 226)">
+    <rect x="0" y="0" width="1100" height="16" fill="#0E0F11"/>
+    <rect x="0" y="0" width="1100" height="16" fill="#6B6C72" opacity="0.06"/>
+    <line x1="0" y1="16" x2="1100" y2="16" stroke="#26272B"/>
+    <rect x="0" y="0" width="224" height="16" fill="#161719"/>
+    <line x1="224" y1="0" x2="224" y2="16" stroke="#26272B"/>
+
+    <circle cx="14" cy="8" r="3" fill="#6B6C72"/>
+    <text x="26" y="11" fill="#9CA0A8" font-size="11" font-weight="500">AgentJobsMac · 268 spans</text>
+    <text x="218" y="11" fill="#6B6C72" font-size="10" text-anchor="end" letter-spacing="0.04em">ENDED · 3h ago</text>
+
+    <!-- single thin dot line at reduced alpha -->
+    <line x1="240" y1="8" x2="1080" y2="8" stroke="#34353A" stroke-width="1"/>
+    <circle cx="280" cy="8" r="1.5" fill="#6B6C72" opacity="0.7"/>
+    <circle cx="350" cy="8" r="1.5" fill="#6B6C72" opacity="0.7"/>
+    <circle cx="500" cy="8" r="1.5" fill="#6B6C72" opacity="0.7"/>
+    <circle cx="780" cy="8" r="1.5" fill="#6B6C72" opacity="0.7"/>
+    <circle cx="1050" cy="8" r="1.5" fill="#6B6C72" opacity="0.7"/>
+  </g>
+
+  <!-- ─── TIME RULER (24 px, bottom shared) ─── -->
+  <g transform="translate(0, 250)">
+    <rect x="0" y="0" width="1100" height="24" fill="#0E0F11"/>
+    <rect x="0" y="0" width="224" height="24" fill="#161719"/>
+    <line x1="224" y1="0" x2="224" y2="24" stroke="#26272B"/>
+    <line x1="0" y1="24" x2="1100" y2="24" stroke="#26272B"/>
+
+    <!-- Major ticks (every 1m in 10m view), labels relative -->
+    <g fill="#9CA0A8" font-size="10">
+      <line x1="312" y1="0" x2="312" y2="6" stroke="#34353A"/>
+      <text x="312" y="18" text-anchor="middle">−9m</text>
+      <line x1="397" y1="0" x2="397" y2="6" stroke="#34353A"/>
+      <text x="397" y="18" text-anchor="middle">−8m</text>
+      <line x1="482" y1="0" x2="482" y2="6" stroke="#34353A"/>
+      <text x="482" y="18" text-anchor="middle">−7m</text>
+      <line x1="567" y1="0" x2="567" y2="6" stroke="#34353A"/>
+      <text x="567" y="18" text-anchor="middle">−6m</text>
+      <line x1="652" y1="0" x2="652" y2="6" stroke="#34353A"/>
+      <text x="652" y="18" text-anchor="middle">−5m</text>
+      <line x1="737" y1="0" x2="737" y2="6" stroke="#34353A"/>
+      <text x="737" y="18" text-anchor="middle">−4m</text>
+      <line x1="822" y1="0" x2="822" y2="6" stroke="#34353A"/>
+      <text x="822" y="18" text-anchor="middle">−3m</text>
+      <line x1="907" y1="0" x2="907" y2="6" stroke="#34353A"/>
+      <text x="907" y="18" text-anchor="middle">−2m</text>
+      <line x1="992" y1="0" x2="992" y2="6" stroke="#34353A"/>
+      <text x="992" y="18" text-anchor="middle">−1m</text>
+      <text x="1080" y="18" text-anchor="end" fill="#30D158" font-weight="600" letter-spacing="0.04em">NOW</text>
+    </g>
+  </g>
+
+  <!-- ─── ANNOTATION CALLOUTS ─── -->
+  <g font-size="10" fill="#FF9F0A">
+    <text x="0" y="296">[A] LaneHeader · 224 px · state dot + title + source chip · branch · spans · relative-time</text>
+    <text x="0" y="312">[B] Plot area · grid 40 px = 10 s · midline dot row · live edge hairline at right (--state-live)</text>
+    <text x="0" y="328">[C] Bracketed sub-lane · 24 px · opens on subagent_dispatch · orange bracket joins parent dispatch dot to sub-lane left edge</text>
+    <text x="0" y="344">[D] Burst-cluster capsule · 22×12 px · "·N" label · hover expands to vertical inline strip</text>
+  </g>
+</svg>

@@ -1,0 +1,224 @@
+/* Swimlane — implements docs/features/swimlane-live-view/02-design.md.
+ * Three-pane host: SessionList (left) | Swimlane (centre) | RightPane (right).
+ * Centre pane is a vertical stack: toolbar | lane-stack (scroll) | time-ruler.
+ */
+
+.swimlane-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-app);
+}
+
+.swimlane-empty {
+  padding: var(--space-5);
+  text-align: center;
+}
+
+/* —— Toolbar —— */
+.swimlane-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+  flex-shrink: 0;
+}
+.toolbar-spacer { flex: 1; }
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-app);
+}
+.seg-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--border-hairline);
+  padding: 4px 10px;
+  font: 500 11px/14px var(--font-sans);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--motion-micro) var(--easing),
+              color var(--motion-micro) var(--easing);
+}
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover { background: var(--bg-row-hover); color: var(--text-body); }
+.seg-btn.seg-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.filter-chips {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.filter-chip {
+  appearance: none;
+  background: var(--bg-app);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px 2px 6px;
+  font: 500 11px/14px var(--font-sans);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background var(--motion-micro) var(--easing);
+}
+.filter-chip:hover { background: var(--bg-row-hover); }
+.filter-chip.chip-active {
+  background: var(--bg-row-selected);
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.live-pill {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  background: var(--bg-app);
+  color: var(--text-secondary);
+  font: 600 11px/14px var(--font-sans);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.live-pill-on {
+  background: var(--state-live);
+  border-color: var(--state-live);
+  color: white;
+}
+.live-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.live-pill-on .live-pill-dot {
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
+
+/* —— Lane stack —— */
+.lane-stack {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+}
+
+.lane {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border-hairline);
+  position: relative;
+  outline: none;
+  transition: background var(--motion-micro) var(--easing);
+}
+.lane:hover { background: var(--bg-row-hover); }
+.lane.lane-focused {
+  background: var(--bg-row-selected);
+  box-shadow: inset 2px 0 0 0 var(--accent);
+}
+.lane:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.lane-overlay-ended { opacity: 0.6; }
+.lane-overlay-idle { background: rgba(255, 189, 46, 0.04); }
+
+.lane-header {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-right: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+  min-width: 0;
+}
+.lane-state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.lane-state-dot.pulse {
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
+.lane-header-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.lane-title {
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lane-meta {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lane-anchor {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.lane-rel-time { color: var(--text-tertiary); }
+.lane-state-label {
+  font: 500 9px/12px var(--font-sans);
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+}
+.lane-state-label-live {
+  background: var(--state-live);
+  color: white;
+}
+.lane-state-label-idle, .lane-state-label-waiting {
+  background: var(--state-idle);
+  color: var(--gray-8);
+}
+.lane-state-label-ended {
+  background: transparent;
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-hairline);
+}
+
+.dot-trail {
+  background: var(--bg-app);
+}
+
+/* —— Time ruler —— */
+.time-ruler {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+  padding-top: 2px;
+}

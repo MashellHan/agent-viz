@@ -18,35 +18,31 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 
 ## Now (P0 — actively building)
 
-### session-foundation — v0.2 foundation
-- **Why**: every later view (Swimlane, Replay, Catalog, Insights) consumes the
-  same Session list and the same `AgentAction` event stream. Building those
-  views before the data plane forces five incompatible parsers.
-- **Owner-ish hint**: cross-cutting (Rust file watcher + jsonl parser, TS IPC
-  client, minimal two-pane UI to validate end-to-end).
-- **Complexity**: M.
-- **Source**: PRD §3 (data model) + landscape gap analysis (only agents-observe
-  unifies live+ended; nobody has first-class Skills/MCP variants).
-- **Spec**: `docs/features/session-foundation/00-spec.md`
+### swimlane-live-view — v0.2 hero
+- **Why**: PRD F1 + US-1. session-foundation gave us the typed event stream;
+  the swimlane is the user-visible visualization that turns 5+ parallel
+  Claude Code terminals into a single glanceable wall-clock dot-flow. Without
+  this view, v0.2 ships only "a list" — which `claude-code-log` and
+  `Stargx/claude-code-dashboard` already give for free.
+- **Owner-ish hint**: UI-heavy. Dev consumes existing IPC
+  (`listSessions` / `getSessionSpans` / `onSessionUpdated`) — no new Tauri
+  commands. Performance cliff to watch: 30 lanes × 60-min span @ 30 fps.
+- **Complexity**: L.
+- **Source**: PRD F1 (US-1) + agents-observe as visual reference (and
+  competitive target — we differ on time axis and dot typing; see
+  `docs/features/swimlane-live-view/01-competitors.md`).
+- **Spec**: `docs/features/swimlane-live-view/00-spec.md`
 
 ---
 
 ## Next (P1 — queued)
 
-### swimlane-live-view — v0.2 user-facing
-- **Why**: PRD F1. Once the foundation lands, the swimlane is the v0.2 hero
-  view: per-session lane, dots flowing in real time, Live↔Rewind toggle. Maps
-  to PRD US-1 ("5 terminals, who's busy?"). Reference: agents-observe (P2).
-- **Owner-ish hint**: UI-heavy (DotContainer perf is a known cliff per P2's
-  notes). Backend reuses session-foundation IPC subscriptions.
-- **Complexity**: L.
-- **Source**: PRD F1 + agents-observe demo gif as north star.
-
 ### replay-node-graph — v0.3 hero
 - **Why**: PRD F2. Single-session deep replay with React Flow + step/pause/speed.
   Maps to US-2 ("40-min session, what happened?"). Reference: claude-trace-replay (P1).
 - **Owner-ish hint**: UI-heavy + animation. Reuses `Span.parentId` tree from
-  session-foundation.
+  session-foundation; swimlane Rewind is *not* a substitute (multi-lane
+  scrubbing vs. single-session step-debugging).
 - **Complexity**: L.
 - **Source**: PRD F2.
 
@@ -57,23 +53,28 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 - **catalog-skills-mcp** (v0.4 ⚡ killer) — PRD F4. The differentiation point.
   Frequency / success-rate views over Skills, MCP servers, built-in tools, and
   sub-agents. **Strongly enabled by** session-foundation's first-class
-  `mcp_tool_call` / `skill_invoke` / `subagent_dispatch` variants.
+  `mcp_tool_call` / `skill_invoke` / `subagent_dispatch` variants and by the
+  swimlane's typed dot vocabulary.
 - **anomaly-detector** (v0.5 ⚡ killer) — PRD F5. Loop / token-spike / stale /
-  approval-pending detection + macOS notifications. Requires hook-bridge
-  ingestion (PRD F8.2) for sub-second latency.
+  approval-pending detection + macOS notifications. Will re-color swimlane
+  dots; the visual slot is reserved (see `swimlane-live-view` Q4).
 - **menubar-notifications** (v0.5) — PRD F7.1, F7.2. Tauri-native menubar +
-  desktop notifications. Independent of data-plane work; can parallel anomaly.
+  desktop notifications. Hooks the swimlane's derived live-lane count into
+  a menubar number.
 - **insights-usage** (v0.6) — PRD F3. Token / cost / cache / model breakdown.
   Adopts ccusage's pricing math.
 - **session-compare** (v1.0) — PRD F6. Side-by-side A/B + AI retrospective.
 - **codex-cursor-adapters** (post-v1.0) — `source: 'codex-cli' | 'cursor-agent'`
-  adapters using the same `AgentAction` schema. Enabled, not blocked by, the
-  schema choice in session-foundation.
+  adapters using the same `AgentAction` schema. The swimlane's source filter
+  chip already accommodates these from day one.
 
 ---
 
 ## Recently added
 
+- **2026-04-27** — `swimlane-live-view` promoted to Now/P0 (was Next/P1) as
+  the v0.2 hero ship. session-foundation moved to Recently shipped. No items
+  bumped from Now (session-foundation completed and freed the slot).
 - **2026-04-27** — `session-foundation` inserted as Now/P0; queued
   `swimlane-live-view` (P1) and `replay-node-graph` (P1); seeded `Later` from
   PRD §2.2–2.7 to make sequencing legible. Nothing bumped (roadmap was empty).
@@ -82,7 +83,14 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 
 ## Recently shipped
 
-_(empty)_
+- **2026-04-27** — `session-foundation` (v0.2 foundation). Rust file watcher,
+  19-variant typed `AgentAction` parser (0.00% unknown rate on 777-session
+  real corpus), in-memory `SessionIndex`, Tauri IPC surface
+  (`list_sessions` / `get_session_spans` / `subscribe_*`), TS schema mirror,
+  minimal two-pane UI to validate the data plane end-to-end. Iter-2 fixed a
+  Sev1 white-screen on lucide-react icon rename + null-unsafe `summarize`.
+  53→74 tests, real-shell launch verified. See
+  `docs/features/session-foundation/03-tech.md`.
 
 ---
 

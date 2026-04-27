@@ -38,6 +38,18 @@ fn get_session_spans(
     state.index.get_spans(&session_id, since)
 }
 
+/// Batch primer used by the swimlane: one IPC fetches recent spans for N
+/// lanes. Returns sessionId → Vec<Span>; sessions with no spans newer than
+/// `since_ms` are omitted from the map.
+#[tauri::command]
+fn get_recent_spans(
+    state: tauri::State<AppState>,
+    session_ids: Vec<String>,
+    since_ms: i64,
+) -> std::collections::HashMap<String, Vec<Span>> {
+    state.index.get_recent_spans(&session_ids, since_ms)
+}
+
 /// Force a full re-scan of the projects root. Returns (files, sessions).
 #[tauri::command]
 fn rescan(state: tauri::State<AppState>) -> Result<(usize, usize), String> {
@@ -74,6 +86,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             list_sessions,
             get_session_spans,
+            get_recent_spans,
             rescan
         ])
         .run(tauri::generate_context!())
