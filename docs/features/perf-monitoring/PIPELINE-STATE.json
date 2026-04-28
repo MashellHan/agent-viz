@@ -3,9 +3,9 @@
   "slug": "perf-monitoring",
   "brief": "下一个feature就是监控和优化perf,检测启动和切换page perf,还有如何优化,后续如何防止regression等等. 你持续安排和优化 (Build perf monitoring + optimization + regression-prevention. Cover cold-start + page/mode switch perf. Land both observability and a guard so future regressions are caught.)",
   "started_at": "2026-04-28T07:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "current_iteration": 1,
-  "current_phase": "dev",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "doc": "00-spec.md",
@@ -37,15 +37,25 @@
     },
     "dev": {
       "doc": "03-tech.md",
-      "iterations": []
+      "iterations": [
+        {"n": 1, "status": "done", "summary": "Layers 1+2 landed (recordPhase TS + perf.rs Rust + PerfHud + ⌘⇧P + Cargo dev-profiling). Layer-3 partial (perf-budgets.json + tests/perf.budget.test.ts unit only).", "retry_count": 0, "max_retries": 3},
+        {"n": 2, "status": "done", "summary": "Layer-3 catch-up: tests/perf/{cold-start,mode-switch,session-switch}.bench.ts + scripts/synthesize-corpus.ts + bun run perf + .github/workflows/perf-guard.yml. AC6 retightened to 0.05ms median-of-7. AC11 routed to milestone-gate (jsdom noise floor).", "retry_count": 1, "max_retries": 3},
+        {"n": 3, "status": "done", "summary": "4× #[tracing::instrument] decorators on session_index.scan_root, parser.parse_line, ipc.list_sessions, ipc.get_session_spans (caught by Reviewer iter-2).", "retry_count": 2, "max_retries": 3}
+      ]
     },
     "qa": {
       "doc": "04-qa-report.md",
-      "iterations": []
+      "iterations": [
+        {"n": 1, "status": "done", "summary": "PARTIAL — CRITICAL B-1 Layer-3 unshipped; Layers 1+2 PASS.", "retry_count": 0, "max_retries": 3},
+        {"n": 2, "status": "done", "summary": "PASS — 33/33; Layer-3 CI guard real (bun run perf 13/13 deterministic).", "retry_count": 0, "max_retries": 3}
+      ]
     },
     "reviewer": {
       "doc": "05-review.md",
-      "iterations": []
+      "iterations": [
+        {"n": 2, "status": "done", "verdict": "REQUEST_CHANGES", "summary": "B-Reviewer-1: AC2 instrument decorators missing; QA marked PASS by inference.", "retry_count": 0, "max_retries": 3},
+        {"n": 3, "status": "done", "verdict": "APPROVE_WITH_NITS", "summary": "All 4 decorators verified; N-Reviewer-3 (get_recent_spans also hot path) deferred.", "retry_count": 0, "max_retries": 3}
+      ]
     }
   },
   "lead_decisions": [
@@ -115,5 +125,13 @@
       "handoff_logged": true
     }
   ],
-  "ships": []
+  "ships": [
+    {
+      "iteration": 1,
+      "shipped_at": "2026-04-28T16:00:00Z",
+      "commit_sha": "b7b874a",
+      "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/perf-monitoring.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md"
+    }
+  ]
 }
