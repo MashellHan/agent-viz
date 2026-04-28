@@ -5,9 +5,9 @@
   "started_at": "2026-04-27T18:30:00Z",
   "status": "iterating",
   "_status_values": "in_progress | shipped | iterating | aborted | blocked",
-  "_status_meaning": "iterating = iter-1 shipped 2026-04-28T01:09Z, iter-2 in flight (animated Flow mode)",
+  "_status_meaning": "iterating = iter-1 shipped 2026-04-28T01:09Z, iter-2 shipped 2026-04-28T06:55Z, iter-3 backlog (11 Sev3 follow-ups)",
   "current_iteration": 2,
-  "current_phase": "designer",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -119,6 +119,15 @@
           "verdict": "APPROVE_WITH_NITS",
           "summary": "Zero Sev1/Sev2. Replay surface renders real session in real Tauri shell. Sev1 dagre stack-overflow fixed via try/catch + MAX_NODES_HARD=1500 fallback. 6 Sev3 nits captured; none block v0.3 hero ship.",
           "retry_count": 0
+        },
+        {
+          "n": 2,
+          "status": "done",
+          "started_at": "2026-04-28T06:43:00Z",
+          "completed_at": "2026-04-28T06:50:00Z",
+          "verdict": "APPROVE_WITH_NITS",
+          "summary": "iter-2.1 review. 0 Sev1/Sev2; AC51 alt-impl (paint-time pinning at canvas-y=200) ACCEPTED over spec'd animated <600ms pan — strictly-better latency, prefers-reduced-motion compliant. 11 Sev3 follow-ups queued for iter-3 (sub-agent bands, ActivePulse mount, useFlowCamera→gesture, Framer Motion lazy chunk, \\\\ and R keys, mini-strip tooltip + bookmark overlay, frame-rate instrumentation, lane CSS tokens, ROW_HEIGHT dedup, shot:replay helper, ARCHITECTURE.md windowed-paint canon).",
+          "retry_count": 0
         }
       ]
     }
@@ -153,6 +162,13 @@
       "shipped_at": "2026-04-28T01:09:00Z",
       "commit_sha": "3231c2e56741448577d13a3df655ad71e74bc879",
       "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph.md",
+      "milestone_entry": "docs/milestones/2026-04-28.md"
+    },
+    {
+      "iteration": 2,
+      "shipped_at": "2026-04-28T06:55:00Z",
+      "commit_sha": "f508010",
+      "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph-iter2.md",
       "milestone_entry": "docs/milestones/2026-04-28.md"
     }
   ]
