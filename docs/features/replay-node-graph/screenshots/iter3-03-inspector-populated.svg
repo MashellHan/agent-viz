@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif">
+<defs><style>
+.bg{fill:#0E1115}.panel{fill:#151A20}.hair{stroke:#222932;stroke-width:1;fill:none}
+.txt{fill:#E5E9F0}.sec{fill:#9AA3AF}.ter{fill:#5C6573}
+.micro{font-size:11px;letter-spacing:0.08em;text-transform:uppercase}
+.meta{font-size:12px}.body{font-size:14px}.title{font-size:14px;font-weight:600}
+.mono{font-family:'SF Mono',Menlo,monospace}
+.k-edit{fill:#60A5FA}.k-bash{fill:#FCA5A5}.k-think{fill:#C4B5FD}.k-asst{fill:#A5B4FC}
+</style></defs>
+<rect class="bg" width="800" height="900"/>
+<text class="micro ter" x="40" y="32">ITER-3 MOCKUP 03  STEP INSPECTOR (zoomed, populated, FILE_EDIT)</text>
+<g transform="translate(40,60)">
+<rect width="720" height="800" rx="10" fill="#151A20" stroke="#222932"/>
+
+<rect width="720" height="44" fill="#181E26"/>
+<line class="hair" x1="0" y1="44" x2="720" y2="44"/>
+<text class="micro sec" x="20" y="28">STEP INSPECTOR</text>
+<g transform="translate(660,16)">
+<rect width="20" height="14" rx="3" fill="none" stroke="#5C6573"/>
+<text class="meta ter" x="4" y="11">CMD</text>
+<rect x="26" width="14" height="14" rx="3" fill="none" stroke="#5C6573"/>
+<text class="meta ter" x="29" y="11">\</text>
+</g>
+
+<g transform="translate(20,60)">
+<rect width="680" height="120" rx="6" fill="#60A5FA" fill-opacity="0.08"/>
+<rect width="3" height="120" fill="#60A5FA"/>
+<g transform="translate(20,22)">
+<rect width="20" height="20" rx="3" class="k-edit"/>
+<text class="title" x="30" y="16" fill="#60A5FA">FILE EDIT</text>
+<text class="meta sec" x="640" y="16" text-anchor="end">step 412 / 6,318  +14:23</text>
+</g>
+<text class="body mono txt" x="20" y="78">src/replay/flow/FlowCanvas.tsx</text>
+<text class="meta sec" x="20" y="100">142 ms . ok . +18 -12</text>
+</g>
+
+<g transform="translate(20,196)">
+<text class="meta sec" x="0" y="14">unified diff</text>
+<rect y="22" width="680" height="280" fill="#10151B" stroke="#1F2630" rx="4"/>
+<text class="body mono ter" x="14" y="44" font-size="11">@@ -184,8 +184,8 @@ function drawFlowNode(ctx, x, y, w, h, kind) {</text>
+<text class="body mono txt" x="14" y="64" font-size="11" fill="#FCA5A5">-  ctx.fillStyle = `var(--kind-${kind})`;</text>
+<text class="body mono txt" x="14" y="82" font-size="11" fill="#86EFAC">+  ctx.fillStyle = KIND_META_HEX[kind];</text>
+<text class="body mono txt" x="14" y="100" font-size="11" fill="#5C6573">   ctx.fillRect(x, y, w, h);</text>
+<text class="body mono txt" x="14" y="118" font-size="11" fill="#5C6573">   ctx.strokeStyle = isActive</text>
+<text class="body mono txt" x="14" y="136" font-size="11" fill="#FCA5A5">-    ? "var(--accent)"</text>
+<text class="body mono txt" x="14" y="154" font-size="11" fill="#86EFAC">+    ? KIND_META_HEX[kind]</text>
+<text class="body mono txt" x="14" y="172" font-size="11" fill="#5C6573">     : "transparent";</text>
+<text class="body mono txt" x="14" y="200" font-size="11" fill="#5C6573">   ctx.lineWidth = isActive ? 2 : 1;</text>
+<text class="body mono txt" x="14" y="218" font-size="11" fill="#5C6573">   ctx.strokeRect(x, y, w, h);</text>
+<text class="body mono ter" x="14" y="246" font-size="11">// CSS vars don't resolve in Canvas2D - use literal hex</text>
+</g>
+<line class="hair" x1="20" y1="520" x2="700" y2="520"/>
+<text class="micro ter" x="20" y="544">ACTIONS</text>
+<g transform="translate(20,558)">
+<rect width="160" height="32" rx="6" fill="#1E2530" stroke="#222932"/>
+<text class="micro" x="14" y="20" fill="#7CC4FF">^</text>
+<text class="micro txt" x="32" y="20">OPEN IN FINDER</text>
+</g>
+<g transform="translate(190,558)">
+<rect width="130" height="32" rx="6" fill="#1E2530" stroke="#222932"/>
+<text class="micro" x="14" y="20" fill="#60A5FA">[c]</text>
+<text class="micro txt" x="38" y="20">COPY PATH</text>
+</g>
+<g transform="translate(620,558)">
+<rect width="32" height="32" rx="6" fill="none" stroke="#222932"/>
+<text x="11" y="22" fill="#9AA3AF" font-size="16">&lt;</text>
+<rect x="40" width="32" height="32" rx="6" fill="none" stroke="#222932"/>
+<text x="51" y="22" fill="#9AA3AF" font-size="16">&gt;</text>
+</g>
+
+<line class="hair" x1="20" y1="610" x2="700" y2="610"/>
+<text class="micro ter" x="20" y="634">CONTEXT</text>
+
+<g transform="translate(20,650)">
+<text class="meta sec" x="0" y="12">MAIN</text>
+<text class="meta ter" x="38" y="12">&gt;</text>
+<text class="meta sec" x="50" y="12">pm</text>
+<text class="meta ter" x="74" y="12">&gt;</text>
+<text class="meta sec" x="86" y="12">dev</text>
+</g>
+
+<g transform="translate(20,672)">
+<rect width="680" height="24" rx="3" fill="#10151B"/>
+<text class="meta sec" x="8" y="16">&lt;</text>
+<text class="micro" x="24" y="16" fill="#C4B5FD">THINK</text>
+<text class="meta sec" x="80" y="16">verify lane bands fit canvas width</text>
+<text class="meta ter" x="670" y="16" text-anchor="end">N-1 . 24 ms</text>
+</g>
+
+<g transform="translate(20,704)">
+<rect width="680" height="24" rx="3" fill="#10151B"/>
+<text class="meta sec" x="8" y="16">&gt;</text>
+<text class="micro" x="24" y="16" fill="#FCA5A5">BASH</text>
+<text class="meta sec" x="80" y="16">bun typecheck</text>
+<text class="meta ter" x="670" y="16" text-anchor="end">N+1 . exit 1</text>
+</g>
+
+<g transform="translate(20,750)">
+<text class="meta ter" x="0" y="12">arrow keys . prev/next . SPACE play . CMD\ collapse</text>
+</g>
+</g>
+
+</svg>

@@ -337,3 +337,52 @@ that), on diff library (we use the same one), or on raw Bloom prettiness
   trace-replay's production use).
 - **Toned down** the Bloom glow spec to a single 2 px ring + 12 px alpha
   (vs trace-replay's multi-pass), justified by performance acceptance criteria.
+
+---
+
+## Iter-3 competitor refresh (2026-04-28)
+
+Re-fetched the three named references with a focus on (a) how they render node interiors and (b) what their right-side panel shows. Iter-1's deep landscape (C1–C7) still stands; this is a targeted top-up.
+
+### R1 — claude-trace-replay / Agent Flow (the original visual reference)
+
+- **URL**: https://github.com/patoles/agent-flow (the iter-1 doc named harrylettering/claude-trace-replay; on re-search the active named "Agent Flow" project users compare us against is patoles/agent-flow, a VS Code extension with the same visual language)
+- **Show HN**: https://news.ycombinator.com/item?id=47528814
+- **Reddit thread**: https://www.reddit.com/r/ClaudeAI/comments/1s286nb/agent_flow_a_beautiful_way_to_visualize_what/
+- **Node interior**: their README screenshot caption is just "Agent Flow visualization" — the README does not describe the interior. From the public screenshot (HN/Reddit thread): rounded rect with **agent name** + **tool icon** + **status dot**, kind-tinted background, connector lines between consecutive nodes. They render labels and icons inside nodes — we currently do not. **Their floor is our ceiling for iter-3.**
+- **Right panel**: per Show HN comments, "click into any agent or tool call to inspect it" — a side panel with the tool name, args, and result. Generic two-pane layout. They do **not** label the panel as having a name; users discover its purpose by clicking. **This is exactly the discoverability hole the user complained about. Iter-3 § 3 explicitly fixes this with a titled bar.**
+- **What they do well**: clean visual idiom, smooth interactions, popular VS Code home (low setup friction), multi-session view.
+- **What they do badly / miss**: VSCode-only (no native macOS shell), no labeled panel purpose, no typed-action depth (generic tool-call rendering), live-mode story unclear from public artifacts.
+
+### R2 — Datadog APM Trace View (industry-standard inspector layout)
+
+- **URL**: https://docs.datadoghq.com/tracing/trace_explorer/trace_view/
+- **Service map URL**: https://docs.datadoghq.com/tracing/services/services_map/
+- **Node interior** (flame graph spans): each span = a colored bar with the **service + operation + resource name** rendered inline at left-justify, latency at right. Color = service. Spans without text are unreadable; Datadog never ships a flame-graph with empty bars. **Validates our iter-3 § 4 decision: text + icon must live inside the node.**
+- **Detail panel**: docs explicitly enumerate **8 tabs** in the panel (Span Info / Infrastructure / Logs / Processes / Network / Security / Profiles / Span Links) — the panel is *unmistakably* an inspector because it has a tabbed header with named purposes. We adopt the *spirit* (a labeled, action-rich inspector) but not the surface (we don't need 8 tabs; one well-titled inspector is enough at our scope).
+- **Layout note**: Datadog's panel is a **height-adjustable bottom panel**, not a right-side. We considered this for iter-3 but rejected: bottom panels eat the canvas's vertical real estate, and our canvas is already vertically scarce (4 lanes × 64px row height). Right-side is the better fit for a 4-lane vertical-flow layout. We keep the right-side placement and borrow the *label-the-purpose* discipline.
+- **What they do well**: every visible UI zone has a name; tabs make affordances obvious; flame-graph color discipline.
+- **What they do badly / miss**: deeply specialized for HTTP traces; LLM/agent semantics absent.
+
+### R3 — Langfuse / W&B Weave / LangSmith (LLM observability cluster)
+
+- **URLs**: https://langfuse.com/blog/2024-07-ai-agent-observability-with-langfuse · https://www.langchain.com/articles/agent-observability · https://wandb.ai/onlineinference/genai-research/reports/A-guide-to-LLM-debugging-tracing-and-monitoring--VmlldzoxMzk1MjAyOQ
+- **Node interior**: all three render trace nodes as text rows in a tree (LangSmith "execution tree" view) — they do **not** ship an animated topology canvas. The visualization is sufficient for debugging but not for the "watch a session" elevator pitch our users want. We inherit nothing visually from them.
+- **Right panel**: LangSmith's right-side detail panel shows raw input/output JSON + cost + latency + a "Polly" AI assistant pane. The panel is **labeled** at top ("Run details") and tabbed (Input / Output / Metadata / Feedback). Same lesson as Datadog: name the panel.
+- **What they do well**: typed metadata, cost/latency surfacing, AI explainer (Polly).
+- **What they do badly / miss**: no animated topology — text-only, which is exactly the iter-1 critique the user leveled at us. They are not a hero-canvas competitor.
+
+### Iter-3 takeaways
+
+| Capability | Agent Flow (patoles) | Datadog APM | Langfuse/LangSmith | agent-viz iter-2 (today) | agent-viz iter-3 (target) |
+|---|---|---|---|---|---|
+| Node interior shows icon + label + summary | ✅ | ✅ | ✅ (text rows) | ❌ (empty rects) | ✅ |
+| Per-kind color visible | ✅ | ✅ | n/a | ❌ (CSS-var bug) | ✅ |
+| Bezier edges between consecutive nodes | ✅ | flame-graph implies via stacking | n/a | ❌ (single edge) | ✅ |
+| Right panel has a labeled title/purpose | ⚠️ (no title) | ✅ (8 tabs) | ✅ ("Run details") | ❌ | ✅ |
+| Right panel has verb actions | ⚠️ (limited) | ✅ (jump to logs etc.) | ✅ | ❌ | ✅ |
+| Live mode | unclear | ✅ | ⚠️ | ✅ | ✅ |
+| Native desktop | ❌ (VSCode only) | ❌ (web) | ❌ (web) | ✅ Tauri | ✅ Tauri |
+| Typed-action depth (19 kinds) | ❌ | ❌ (HTTP-centric) | ⚠️ (generic) | ✅ (NodeBody iter-1) | ✅ |
+
+**Differentiation statement (iter-3)**: agent-viz is the only Claude-Code-native, real-desktop replay surface that combines (a) an animated topology canvas with proper iconified labeled colored nodes, (b) typed-action depth across all 19 AgentAction kinds, and (c) a *labeled, action-rich* Step Inspector panel that beats Agent Flow's untitled detail pane on discoverability. iter-2 forfeited (a) accidentally; iter-3 reclaims it and uses the panel-discoverability gap to leapfrog the field.

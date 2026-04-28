@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif">
+<defs><style>
+.bg{fill:#0E1115}.panel{fill:#151A20}.hair{stroke:#222932;stroke-width:1;fill:none}
+.txt{fill:#E5E9F0}.sec{fill:#9AA3AF}.ter{fill:#5C6573}
+.micro{font-size:10px;letter-spacing:0.08em;text-transform:uppercase}
+.meta{font-size:11px}.body{font-size:13px}.title{font-size:13px;font-weight:600}
+.mono{font-family:'SF Mono',Menlo,monospace}
+.lane-user{fill:#1B2F33}.lane-main{fill:#182B30}.lane-reason{fill:#1A2D31}.lane-tool{fill:#16282D}
+.k-user{fill:#7DD3FC}.k-asst{fill:#A5B4FC}.k-think{fill:#C4B5FD}.k-read{fill:#86EFAC}.k-bash{fill:#FCA5A5}
+.node{fill:#1A2128;stroke:#2A323D;stroke-width:1}
+</style></defs>
+<rect class="bg" width="1440" height="900"/>
+<rect class="panel" x="0" y="0" width="240" height="900"/>
+<line class="hair" x1="240" y1="0" x2="240" y2="900"/>
+<text class="micro sec" x="16" y="22">SESSIONS</text>
+<rect x="8" y="40" width="224" height="52" rx="6" fill="#1E2530"/>
+<text class="body txt" x="16" y="60">cargo refactor sweep</text>
+<text class="meta ter" x="16" y="78">6,318 frames · 14m ago</text>
+<rect x="8" y="100" width="224" height="44" rx="6" fill="none" stroke="#222932"/>
+<text class="body sec" x="16" y="118">design system audit</text>
+<text class="meta ter" x="16" y="134">2,104 frames · 1h</text>
+<rect x="8" y="152" width="224" height="44" rx="6" fill="none" stroke="#222932"/>
+<text class="body sec" x="16" y="170">tauri permissions fix</text>
+<text class="meta ter" x="16" y="186">812 frames · 3h</text>
+
+<g transform="translate(240,0)">
+<rect class="panel" width="1200" height="36"/>
+<line class="hair" x1="0" y1="36" x2="1200" y2="36"/>
+<g transform="translate(440,8)">
+<rect width="64" height="22" rx="11" fill="#7CC4FF"/><text class="meta" x="22" y="15" fill="#0E1115" font-weight="600">REPLAY</text>
+<text class="meta sec" x="80" y="15">LIVE</text>
+</g></g>
+
+<g transform="translate(240,36)">
+<rect class="panel" width="1200" height="40"/>
+<line class="hair" x1="0" y1="40" x2="1200" y2="40"/>
+<g transform="translate(20,12)">
+<circle cx="8" cy="8" r="8" fill="#7CC4FF"/><polygon points="5,4 5,12 12,8" fill="#0E1115"/>
+<text class="meta sec" x="28" y="12">||</text><text class="meta sec" x="50" y="12">R</text><text class="meta sec" x="72" y="12">+</text>
+<line class="hair" x1="92" y1="-2" x2="92" y2="18"/>
+<text class="meta sec" x="106" y="12">0.25x</text><text class="meta sec" x="138" y="12">0.5x</text>
+<text class="meta" x="170" y="12" fill="#7CC4FF" font-weight="600">1x</text>
+<text class="meta sec" x="190" y="12">2x</text><text class="meta sec" x="212" y="12">4x</text><text class="meta sec" x="234" y="12">8x</text>
+<line class="hair" x1="262" y1="-2" x2="262" y2="18"/>
+<text class="meta" x="276" y="12" fill="#7CC4FF" font-weight="600">F</text>
+<text class="meta sec" x="294" y="12">T</text><text class="meta sec" x="312" y="12">G</text>
+</g></g>
+<g transform="translate(264,84)">
+<rect width="1152" height="40" rx="6" fill="#12171D" stroke="#222932"/>
+<text class="micro ter" x="10" y="14">SCRUB MAP · 6,318 frames</text>
+<g opacity="0.7">
+<rect x="10" y="22" width="2" height="10" class="k-user"/>
+<rect x="40" y="22" width="2" height="10" class="k-asst"/>
+<rect x="80" y="22" width="2" height="10" class="k-think"/>
+<rect x="130" y="22" width="2" height="10" class="k-read"/>
+<rect x="180" y="22" width="2" height="10" class="k-bash"/>
+<rect x="230" y="22" width="2" height="10" class="k-asst"/>
+<rect x="280" y="22" width="2" height="10" class="k-read"/>
+<rect x="340" y="22" width="2" height="10" class="k-bash"/>
+<rect x="400" y="22" width="2" height="10" class="k-asst"/>
+<rect x="460" y="22" width="2" height="10" class="k-think"/>
+<rect x="520" y="22" width="2" height="10" class="k-read"/>
+<rect x="580" y="22" width="2" height="10" class="k-bash"/>
+<rect x="640" y="22" width="2" height="10" class="k-asst"/>
+<rect x="700" y="22" width="2" height="10" class="k-read"/>
+<rect x="760" y="22" width="2" height="10" class="k-think"/>
+<rect x="820" y="22" width="2" height="10" class="k-asst"/>
+<rect x="880" y="22" width="2" height="10" class="k-bash"/>
+<rect x="940" y="22" width="2" height="10" class="k-read"/>
+<rect x="1000" y="22" width="2" height="10" class="k-asst"/>
+<rect x="1080" y="22" width="2" height="10" class="k-think"/>
+</g>
+<line x1="14" y1="2" x2="14" y2="38" stroke="#7CC4FF" stroke-width="2"/>
+</g>
+<line x1="278" y1="124" x2="278" y2="130" stroke="#7CC4FF" stroke-width="1" opacity="0.5"/>
+<line x1="1416" y1="124" x2="1416" y2="130" stroke="#7CC4FF" stroke-width="1" opacity="0.5"/>
+
+<g transform="translate(264,138)">
+<rect width="772" height="710" rx="8" fill="#0F1318" stroke="#222932"/>
+<rect x="0" y="0" width="772" height="28" fill="#141A21"/>
+<line class="hair" x1="0" y1="28" x2="772" y2="28"/>
+<text class="micro ter" x="16" y="18">USER INPUT</text>
+<text class="micro ter" x="208" y="18">MAIN AGENT</text>
+<text class="micro ter" x="400" y="18">REASONING</text>
+<text class="micro ter" x="592" y="18">TOOLING</text>
+<line x1="193" y1="0" x2="193" y2="710" stroke="#1F2630"/>
+<line x1="386" y1="0" x2="386" y2="710" stroke="#1F2630"/>
+<line x1="579" y1="0" x2="579" y2="710" stroke="#1F2630"/>
+<rect x="1" y="29" width="192" height="680" class="lane-user" opacity="0.3"/>
+<rect x="194" y="29" width="192" height="680" class="lane-main" opacity="0.3"/>
+<rect x="387" y="29" width="192" height="680" class="lane-reason" opacity="0.3"/>
+<rect x="580" y="29" width="191" height="680" class="lane-tool" opacity="0.3"/>
+
+<g transform="translate(26,180)">
+<rect class="node" width="140" height="56" rx="6" stroke="#7DD3FC" stroke-width="2"/>
+<rect width="6" height="56" rx="3" class="k-user"/>
+<g transform="translate(14,12)"><rect width="14" height="14" rx="2" class="k-user"/>
+<text class="micro" x="20" y="11" fill="#7DD3FC">USER</text></g>
+<text class="body txt" x="14" y="38">refactor flow rendering</text>
+<text class="meta sec" x="14" y="52">prompt 412 chars</text>
+</g>
+<g transform="translate(220,260)" opacity="0.45">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-asst"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-asst"/><text class="micro" x="20" y="11" fill="#A5B4FC">ASSISTANT</text></g>
+<text class="body txt" x="12" y="38">I will inspect the</text>
+<text class="meta sec" x="12" y="52">86 tokens</text>
+</g>
+<g transform="translate(412,340)" opacity="0.4">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-think"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-think"/><text class="micro" x="20" y="11" fill="#C4B5FD">THINK</text></g>
+<text class="body txt" x="12" y="38">DOM vs canvas</text>
+<text class="meta sec" x="12" y="52">reasoning</text>
+</g>
+<g transform="translate(605,420)" opacity="0.6">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-read"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-read"/><text class="micro" x="20" y="11" fill="#86EFAC">READ</text></g>
+<text class="body mono txt" x="12" y="38" font-size="11">FlowCanvas.tsx</text>
+<text class="meta sec" x="12" y="52">412 lines</text>
+</g>
+<g transform="translate(605,500)" opacity="0.4">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-bash"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-bash"/><text class="micro" x="20" y="11" fill="#FCA5A5">BASH</text></g>
+<text class="body mono txt" x="12" y="38" font-size="11">bun typecheck</text>
+<text class="meta sec" x="12" y="52">pending</text>
+</g>
+
+<path d="M 166 208 C 200 220, 200 280, 220 280" stroke="#A5B4FC" stroke-width="1.5" fill="none" opacity="0.9"/>
+<path d="M 360 280 C 380 290, 392 340, 412 360" stroke="#C4B5FD" stroke-width="1" stroke-dasharray="4 2" fill="none" opacity="0.5"/>
+<path d="M 552 360 C 580 380, 600 420, 605 440" stroke="#86EFAC" stroke-width="1" stroke-dasharray="4 2" fill="none" opacity="0.4"/>
+<path d="M 675 476 C 680 488, 680 500, 675 520" stroke="#FCA5A5" stroke-width="1" stroke-dasharray="4 2" fill="none" opacity="0.3"/>
+</g>
+<g transform="translate(1052,138)">
+<rect width="364" height="710" rx="8" fill="#151A20" stroke="#222932"/>
+<rect width="364" height="32" fill="#181E26"/>
+<line class="hair" x1="0" y1="32" x2="364" y2="32"/>
+<text class="micro sec" x="14" y="20">STEP INSPECTOR</text>
+<text class="micro ter" x="320" y="20">CMD\</text>
+
+<g transform="translate(12,44)">
+<rect width="340" height="88" rx="6" fill="#7DD3FC" fill-opacity="0.08"/>
+<rect width="2" height="88" fill="#7DD3FC"/>
+<g transform="translate(14,14)">
+<rect width="16" height="16" rx="3" class="k-user"/>
+<text class="title" x="24" y="13" fill="#7DD3FC">USER</text>
+<text class="meta sec" x="280" y="13" text-anchor="end">step 1 / 6,318</text>
+</g>
+<text class="body mono txt" x="14" y="56">refactor flow rendering pipeline</text>
+<text class="meta sec" x="14" y="74">ok</text>
+</g>
+
+<g transform="translate(12,148)">
+<text class="meta sec" x="0" y="14">prompt</text>
+<rect y="22" width="340" height="320" fill="#10151B" stroke="#1F2630" rx="4"/>
+<text class="body mono txt" x="12" y="42" font-size="11">Refactor flow canvas to render</text>
+<text class="body mono txt" x="12" y="58" font-size="11">DOM nodes over Canvas2D bands.</text>
+<text class="body mono txt" x="12" y="74" font-size="11">Keep windowed paint, RO, SVG</text>
+<text class="body mono txt" x="12" y="90" font-size="11">particle layer intact.</text>
+<text class="body mono sec" x="12" y="118" font-size="11">Resolve Q-DESIGN-3-1, 3-2, 3-3.</text>
+</g>
+
+<line class="hair" x1="0" y1="510" x2="364" y2="510"/>
+<text class="micro ter" x="14" y="528">ACTIONS</text>
+<g transform="translate(14,538)">
+<rect width="120" height="28" rx="6" fill="#1E2530" stroke="#222932"/>
+<text class="micro" x="12" y="18" fill="#7CC4FF">[copy]</text>
+<text class="micro txt" x="48" y="18">COPY TEXT</text>
+</g>
+<g transform="translate(284,538)">
+<rect width="28" height="28" rx="6" fill="none" stroke="#222932"/>
+<text x="10" y="20" fill="#9AA3AF" font-size="14">&lt;</text>
+<rect x="36" width="28" height="28" rx="6" fill="none" stroke="#222932"/>
+<text x="46" y="20" fill="#9AA3AF" font-size="14">&gt;</text>
+</g>
+
+<line class="hair" x1="0" y1="588" x2="364" y2="588"/>
+<text class="micro ter" x="14" y="606">CONTEXT</text>
+<text class="meta sec" x="14" y="626">MAIN</text>
+<g transform="translate(14,640)">
+<text class="meta ter" x="0" y="12">&lt; start of session</text>
+</g>
+<g transform="translate(14,664)">
+<text class="meta sec" x="0" y="12">&gt;</text>
+<text class="micro" x="16" y="12" fill="#A5B4FC">ASST</text>
+<text class="meta sec" x="64" y="12">I will inspect the</text>
+<text class="meta ter" x="320" y="12" text-anchor="end">86 tok</text>
+</g>
+</g>
+
+<g transform="translate(264,872)">
+<text class="micro ter" x="0" y="12">SPACE play  arrow step  F flow  \ inspector  / search</text>
+</g>
+
+</svg>

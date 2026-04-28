@@ -156,3 +156,19 @@ optimization.
 | `react-diff-viewer-continued` bundle bloat | Low | Medium | Lazy-load on first drawer open |
 | User confused by selection ≠ playhead distinction | Medium | Medium | Designer ensures playhead and selection have *visually distinct* treatments (horizontal line vs row background); footer hint bar surfaces "Click to inspect, space to play" |
 | Demo session doesn't exercise enough sub-agent depth | Low | Medium | Lead pre-screens 3 candidate sessions before the demo |
+
+---
+
+## Iter-3 open questions (2026-04-28)
+
+Items below were specced (PM judgment) but flagged for Designer/Dev to challenge.
+
+1. **Q-DEV-3-1 (DOM vs Canvas2D for nodes)** — iter-3 § 4 recommends DOM-rendered nodes layered over a Canvas2D lane background (escapes the CSS-variable trap and the icon-overlay coordination problem in one move). Dev to validate this hits the iter-1 perf ACs (1000-span replay at 4× without dropping frames). Fallback: stay Canvas2D + add `KIND_META_HEX` literal-hex table.
+
+2. **Q-DESIGN-3-1 (Panel title wording)** — "STEP INSPECTOR" is PM's placeholder. Designer to pick the final string (≤ 18 chars, all-caps, plain English, no jargon). Candidates considered: STEP INSPECTOR / CURRENT STEP / NOW PLAYING / WHAT'S HAPPENING. Whichever Designer picks must score on the 3-second discoverability AC (#88 in 00-spec.md).
+
+3. **Q-DESIGN-3-2 (Actions row visual treatment)** — Buttons inside a 380px panel can stack 2 wide. Designer to choose chip vs full-width button vs icon-row. Constraint: room for 4 buttons in the worst case (mcp_tool_call: copy args, copy result, prev step, next step).
+
+4. **Q-DEV-3-2 (Particle stability)** — Verify that switching the SVG path id from `useId()` to a deterministic hash of `(prevFrameIdx, currentFrameIdx)` actually keeps `<animateMotion>` from resetting on every render. If WebKit still remounts on `d` attribute change, switch to a Canvas2D particle pass driven by `requestAnimationFrame`.
+
+5. **Q-DESIGN-3-3 (Scrub map at top of layout)** — Moving the strip above the canvas (iter-3 § 4) is a strong inversion of the iter-2 placement. Designer to validate this does not collide visually with the toolbar/breadcrumb stack already at the top of the shell. Alternative if conflict: keep strip at bottom but extend it full-width across canvas + panel zones, and add a 2px playhead pin that crosses both as the unifying element.

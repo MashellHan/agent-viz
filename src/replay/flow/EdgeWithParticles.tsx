@@ -26,6 +26,19 @@ export interface EdgeWithParticlesProps {
   showParticles?: boolean;
   /** Stroke dash pattern for non-active states. */
   dashed?: boolean;
+  /** Stroke width override (default 1.5 active / 1 dashed). */
+  strokeWidth?: number;
+  /** Opacity override. */
+  opacity?: number;
+  /**
+   * Optional **stable** path id. When provided, replaces the per-instance
+   * `useId()` so that React reconciliation does not remount the path —
+   * crucial for `<animateMotion>` not to cold-start on every render at 1×
+   * (iter-3 § 4.3 / Q-DEV-3-2). Pass a deterministic string like
+   * `"active-edge"` or `"edge-active-{currentFrame}"` rather than a random
+   * value.
+   */
+  pathId?: string;
 }
 
 export function bezierPath(from: Point, to: Point, curvature = 0.25): string {
@@ -57,20 +70,26 @@ export function EdgeWithParticles({
   curvature = 0.25,
   showParticles = true,
   dashed = false,
+  strokeWidth,
+  opacity,
+  pathId: pathIdProp,
 }: EdgeWithParticlesProps) {
-  const pathId = useId();
+  const fallbackId = useId();
+  const pathId = pathIdProp ?? fallbackId;
   const d = bezierPath(from, to, curvature);
   const dur = `${particleDurSeconds(speed)}s`;
+  const finalStrokeWidth = strokeWidth ?? (dashed ? 1 : 1.5);
+  const finalOpacity = opacity ?? (showParticles ? 1 : 0.6);
   return (
-    <g data-testid="edge-with-particles">
+    <g data-testid="edge-with-particles" data-path-id={pathId}>
       <path
         id={pathId}
         d={d}
         fill="none"
         stroke={stroke}
-        strokeWidth={dashed ? 1 : 1.5}
+        strokeWidth={finalStrokeWidth}
         strokeDasharray={dashed ? '4 4' : undefined}
-        opacity={showParticles ? 1 : 0.6}
+        opacity={finalOpacity}
       />
       {showParticles && (
         <>

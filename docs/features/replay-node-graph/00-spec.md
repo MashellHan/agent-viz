@@ -1,6 +1,269 @@
 # replay-node-graph
 
-**Status**: DRAFT (PM, iteration 2) · **Priority**: P0 · **Target version**: v0.4 core (was v0.3 hero in iter-1)
+**Status**: DRAFT (PM, iteration 3 — re-open after real-shell dogfood failure) · **Priority**: P0 (Sev1 visual regression) · **Target version**: v0.4.1
+
+---
+
+## Iteration 3 — "你这页面 你能交付?" — fix the empty rectangles, redesign the layout, give the right panel a reason to exist
+
+**Date**: 2026-04-28 · **Author**: PM subagent (dispatched by Lead) · **Trigger**: real-Tauri-shell test on a ~6,318-span session showed the iter-2 hero canvas as empty colored rectangles with no icon, no label, no edges, no particles, and a right panel whose purpose the user could not infer. Verbatim user reaction: "**你这页面 你能交付?**" (Translation: "*You can deliver this page?*"). QA + Reviewer both shipped iter-2 on Playwright/jsdom fixtures that masked all five gaps simultaneously — the worst kind of false-green. Iter-3 exists to (a) fix the rendering, (b) redesign the layout end-to-end, (c) give the right panel a discoverable purpose, and (d) **bind QA to real-shell evidence so this class of false-green can't recur**.
+
+> Note for Reviewer / QA: the QA-rule update ("primary evidence is a Tauri-window screenshot of the real session, Playwright-with-mocks is supplementary") is already pinned in `MEMORY.md`. Iter-3 ACs operationalize it.
+
+---
+
+### 1. Problem statement (what the user actually saw)
+
+On Tauri shell launch against the real `agent-jobs` session (~6,318 spans), the Replay → Flow surface presented:
+
+| Symptom | What's painted today | What the spec promised | Severity |
+|---|---|---|---|
+| **Empty rectangles** | Solid rounded rect, no icon, no label, no badge, no summary | KindIcon + uppercase label + 1-line summary + optional secondary line per § iter-2.3 | **Sev1** — defeats the entire purpose of the view |
+| **Same-color rectangles** | Most nodes paint the same dim/transparent fill | Per-kind canonical color from `KIND_META` | **Sev1** |
+| **No Bezier edges** | At most one tiny edge from prev→current; usually invisible | Curved Bezier spine connecting consecutive painted nodes per § iter-2.4 | **Sev1** |
+| **No traveling particles** | Particles only render conditionally on `activeEdge` and re-mount per render | Triple-tail comet on the active edge per § iter-2.4 | **Sev1** |
+| **Right panel purpose unclear** | A small icon, kind label, frame counter, then a sparse `<NodeBody/>` that for many kinds (e.g. `assistant_text`) is just a blob of text with no header context. Empty-state copy says "Click any frame to inspect its node" — but the panel auto-tracks the playhead, so clicking does nothing visible | A discoverable, labeled "Current Step Inspector" with header chrome, a typed body, and a footer that telegraphs progression | **Sev1** for usability |
+| **Layout feels accidental** | Lane labels, canvas, mini-strip stack vertically; right panel sits in dead silence beside them with no visual rhythm or hierarchy | A composed page where the canvas is unmistakably primary, the panel is an unmistakable inspector, and the strip is unmistakably a navigation aid | **Sev2** for first-impression |
+
+This is the front door of the app. The user said in iter-2: "**第一个页面 至少有应该是一个拓扑结构或者树形结构**" — first impressions are the entire elevator pitch. We currently fail the elevator pitch.
+
+---
+
+### 2. Root-cause investigation (read the code, do not guess)
+
+#### 2.1 Why nodes are empty — `drawFlowNode()` is intentionally minimal
+
+`src/replay/flow/FlowNode.tsx:37-66`:
+
+```ts
+ctx.fillStyle = input.accent;     // fill the rounded rect
+ctx.fill();
+ctx.lineWidth = state === 'active' ? 2 : 1;
+ctx.strokeStyle = …;              // outline
+ctx.stroke();
+```
+
+That's the entire body. **There is no `ctx.fillText`, no icon raster, no badge.** A header comment on lines 2–6 even confesses the design: "*per-kind icon glyphs are layered as absolutely-positioned `<KindIcon/>` overlays in FlowCanvas*". But `FlowCanvas.tsx` (lines 148–175) returns **only** a `<canvas>` plus an SVG overlay for the single active edge — no `<KindIcon>` overlays anywhere. The icon overlay pass was specced in iter-2 § 3 but **never implemented**. Iter-3 must close this gap.
+
+#### 2.2 Why colors look wrong — Canvas2D does not resolve CSS variables
+
+`KIND_META` in `src/components/KindIcon.tsx:36-56` stores colors as `var(--kind-mcp)`, `var(--text-body)`, `var(--accent)`, etc. — designed for CSS consumers. `FlowCanvas.tsx:81` reads `KIND_META[kind].color || '#888'` and passes it to `drawFlowNode`, which assigns it to `ctx.fillStyle`. **`ctx.fillStyle = 'var(--text-body)'` silently fails**: Canvas2D parses it as an invalid color and either keeps the previous fillStyle or paints `#000000` depending on the engine. The only kinds whose color is a literal hex (`#888` fallback for unknown) actually paint with a visible accent. **All other kinds collapse to the same dim color.** This is why the screenshot looks monochrome.
+
+The fix is one of: (a) resolve CSS variables to RGB at module init via `getComputedStyle(document.documentElement)`, (b) add a parallel `KIND_META_RGB` table with literal hexes for canvas consumers, or (c) draw nodes via DOM (CSS handles `var()` natively) instead of Canvas2D. Option (c) also kills the icon-overlay coordination problem from § 2.1. Designer + Dev to weigh in § 6.
+
+#### 2.3 Why edges are missing — only one edge ever computed
+
+`FlowCanvas.tsx:136-146`: `activeEdge` is a single previous→current pair. The user expected **a chain of curved edges between every painted-window neighbor** (the iter-2 § 4 "main thread spine"). Iter-2 spec said it; iter-2 code shipped one edge. Particles inherit the same single-edge constraint.
+
+#### 2.4 Why particles never visibly travel — animateMotion + key churn
+
+`EdgeWithParticles.tsx:61` uses `useId()` for the path id and recomputes `d` on every render. When `currentFrame` advances during play, the entire SVG remounts (key changes via the `from`/`to` props on a new pathId). `<animateMotion>` resets to `begin="0s"` each remount. At 1× = 8 fps, particles are perpetually mid-cold-start and never visibly traverse. (Even when present, they sit on the single active edge that often is not visible.)
+
+#### 2.5 Why the right panel feels purposeless
+
+`CurrentStepPanel.tsx:32-58` renders:
+- a 16-px header with `KindIcon · KIND_LABEL · step N / M` — small, low-contrast, no title
+- the iter-1 `<NodeBody/>` body — but `NodeBody` itself often returns minimal markup (e.g. a single markdown blob for `assistant_text`)
+- a 11-px monospace footer with `t = +Ns · Nms · Ntok`
+
+There is **no panel title** ("CURRENT STEP" / "INSPECTOR" / "WHAT JUST HAPPENED"). There is no progression affordance (no jump-to-source, no "previous step", no "expand"). The header looks like a status bar, not the title of a primary surface. The empty-state copy actively misleads.
+
+User cannot answer in 3 seconds: **What is this thing? What can I do here? Why is it here?**
+
+---
+
+### 3. Right-panel purpose decision — "Step Inspector" with action affordances
+
+The panel is the textual narration of the canvas. The canvas shows *where* in the topology you are; the panel shows *what just happened* and lets you act on it. Of the four candidate purposes (live current-step inspector / step queue preview / sub-agent context tree / properties panel), we pick **current-step inspector with embedded actions**, because:
+
+1. The canvas already shows topology; duplicating it as a step-queue is redundant.
+2. Sub-agent context tree is valuable but belongs in the canvas as bands (already specced iter-2 § 1, deferred iter-2.x).
+3. "Properties" is a too-generic framing that hides utility.
+4. **What's missing is the verb-rich version of inspection**: open this file, jump to source, copy this command, expand the diff, jump to dispatch parent.
+
+#### Panel anatomy (top → bottom)
+
+```
+┌─ STEP INSPECTOR ──────────────────── [ ⌘\ collapse ] ─┐  ← 32px title bar w/ purpose
+│                                                       │
+│  ┌─ KindIcon ┬ KIND label  · step 412 / 6318 ──┐     │  ← 56px header card (kind-tinted)
+│  │ ▣ EDIT   ·  src/replay/flow/FlowCanvas.tsx  │     │     primary identity line
+│  │ +14:23 from start · 142 ms · 8.2k tok       │     │     metadata line
+│  └─────────────────────────────────────────────┘     │
+│                                                       │
+│  ── BODY ──────────────────────────────────────────── │  ← typed body (NodeBody as today)
+│  [ unified diff / bash output / mcp pane / md ]      │
+│                                                       │
+│  ── ACTIONS ───────────────────────────────────────── │  ← NEW: verb row, kind-aware
+│  [ ↗ Open in Finder ]  [ ⏎ Jump to Step ]            │     for file_*: Open in Finder
+│  [ ◀ Prev step ]  [ Next ▶ ]                         │     for bash: Copy command
+│                                                       │     for subagent: Open child session
+│  ── CONTEXT ───────────────────────────────────────── │  ← NEW: breadcrumb + neighbor peek
+│  MAIN ▸ pm ▸ dev                                      │     sub-agent breadcrumb (iter-2 §5)
+│  ◀ prev: BASH cargo test (24ms · ✓)                   │     1-line peek at adjacent steps
+│  ▶ next: READ src/lib.rs                              │
+└───────────────────────────────────────────────────────┘
+```
+
+Why this works in <3 seconds:
+
+- The **bar title "STEP INSPECTOR"** is the panel's identity statement. Today there is no title at all.
+- The **header card** is kind-tinted (background = `kind-color @ 8%`, left border = `kind-color`), so the panel visibly *responds* to the canvas. Today the panel chrome is identical regardless of kind.
+- The **ACTIONS row** is a verb list. The user immediately sees what they can DO here, which is the strongest discoverability signal. Today there are no actions.
+- The **CONTEXT row** previews ◀ prev / ▶ next — telegraphs that this is the *current* of a sequence, makes the relationship to the canvas explicit, and gives a one-keystroke way to step.
+
+#### Empty state (no frame loaded)
+
+Replace today's "Click any frame to inspect its node" (which mis-implies clicking is required) with:
+
+```
+STEP INSPECTOR
+
+This panel narrates whatever step the playhead is on.
+Hit ▶ to start replay, or use ← / → to step manually.
+```
+
+Direct, action-prompting, removes the lie.
+
+---
+
+### 4. Holistic layout redesign
+
+Today's layout (FlowView.tsx + replay.css):
+
+```
+┌─ ModeTabs (36px) ──────────────────────────────────────────────────┐
+│─ ReplayToolbar (40px) ────────────────────────────────────────────│
+├─────────────────────────────────────────┬──────────────────────────┤
+│  LaneLabelStrip (28px)                  │                          │
+│  ─────────────────────────────────────  │                          │
+│                                         │                          │
+│  FlowCanvas (flex)                      │  CurrentStepPanel        │
+│  empty rounded rects, no edges          │  380px, untitled,        │
+│                                         │  sparse, purpose unclear │
+│                                         │                          │
+│  ─────────────────────────────────────  │                          │
+│  MiniTimelineStrip (40px)               │                          │
+└─────────────────────────────────────────┴──────────────────────────┘
+```
+
+Three problems: (a) lane labels float orphaned above only the canvas, (b) the panel has no titled chrome to anchor it as a primary zone, (c) the mini-timeline-strip lives under just the canvas and feels like an afterthought instead of the global navigation aid it is.
+
+#### Iter-3 layout
+
+```
+┌─ ModeTabs ────────────────────────────────────────────────────────────┐
+│─ ReplayToolbar ──────────────────────────────────────────────────────│
+├──────────────────────────────────────────────────┬───────────────────┤
+│  ╔═ SCRUB MAP (mini-timeline) ═══════════════╗  │  ╔ STEP INSPECTOR╗ │   ← strip moves
+│  ║ all frames as colored ticks (full width   ║  │  ║                ║ │     to TOP, full
+│  ║ across canvas + panel)                    ║  │  ║                ║ │     width — it's
+│  ╚═══════════════════════════════════════════╝  │  ║   header card  ║ │     the global
+│                                                  │  ║                ║ │     scrub aid
+│  ┌─ LANES: USER · MAIN · REASON · TOOL ─────┐   │  ║   typed body   ║ │
+│  │                                           │   │  ║                ║ │
+│  │   FlowCanvas (flex)                       │   │  ║   actions row  ║ │
+│  │   nodes WITH icon + color + label         │   │  ║                ║ │
+│  │   chained Bezier edges                    │   │  ║   context row  ║ │
+│  │   particles on every visible edge         │   │  ║                ║ │
+│  └───────────────────────────────────────────┘   │  ╚════════════════╝ │
+│                                                  │                     │
+└──────────────────────────────────────────────────┴─────────────────────┘
+        ~ 65–70% width                                  380px
+```
+
+Key changes:
+
+1. **Mini-timeline (renamed visually as "SCRUB MAP")** moves to the **top, full canvas+panel width**. It's the global progress indicator; today it lives only under the canvas and reads as a footer. In Datadog Trace View, the equivalent compressed-overview-strip is the *primary* navigation aid. In Apple's Logic Pro, the mini-map sits above the timeline. We follow the same convention.
+2. **Lane label strip is absorbed into the canvas frame**, not floating above it. Visually, the canvas becomes a single composed unit with its labels as a header, like a grouped sequencer track.
+3. **Panel gets a titled bar** ("STEP INSPECTOR") and **a kind-tinted header card** so its role is stated, not inferred.
+4. **Panel width stays 380px** (consistent with iter-1 NodeDetailDrawer convention; user has muscle memory). Density toggle for narrow screens deferred.
+5. **Visual hierarchy via color ramp**: canvas background = darkest (`#0a1f24`), panel background = mid (`#0E1B1F`), lane bands stay slightly varied per § iter-2.2. The panel header card uses `kind-color @ 8%` background + `kind-color` 2px left border so it pulses with the canvas state. Today the panel is uniformly dark and could be from any app.
+6. **Fix the rendering primitives** (the actual Sev1):
+   - **Drop Canvas2D for nodes; render nodes as absolutely-positioned DOM inside an SVG-overlaid layer.** This kills the CSS-variable-resolution problem at the root, lets KindIcon ride along as a real `<svg>`, and lets text/labels use real CSS without baking bitmaps. Lane bands stay Canvas2D (cheap, no text). Edges + particles live in a single SVG layer over both. — *Designer + Dev to validate this is the fastest path to a correct hero render. Alternative: keep Canvas2D + resolve CSS vars + draw text/icons via canvas paths (more work, more pitfalls, higher GPU cost on transitions).*
+   - Multi-edge chain: render a Bezier between every consecutive pair of painted-window nodes, not just current↔current-1.
+   - Particles: stable path id (compute from frame index, not `useId()`); particle layer mounts once and only `<path d=...>` updates per frame.
+   - Defensive AC: ship with **literal hex per kind** (parallel `KIND_META_HEX` table) so even if DOM-rendering is rejected by Designer, the canvas path still produces visible color. This is belt-and-suspenders.
+
+---
+
+### 5. Acceptance criteria (numbered 72+ continuing iter-2)
+
+#### Real-shell verification (the bar that iter-2 missed)
+
+72. **Lead** (manually, scripted) launches the Tauri shell against the user's actual `~/.claude/projects/` corpus, opens the longest session (≥ 5,000 spans), and captures a real-window screenshot at 1× zoom showing: ≥ 6 visible nodes, each with (a) a recognizable KindIcon glyph, (b) a per-kind background color distinguishable from neighbors, (c) a 1-line label readable at 100% zoom. Screenshot stored at `docs/features/replay-node-graph/screenshots/iter3-real-shell-hero.png` and embedded in `04-qa-report.md`. **Playwright-with-mocks alone does not satisfy this AC.**
+73. Same screenshot must show ≥ 3 visible Bezier edges between consecutive nodes.
+74. A 5-second screen recording captured at 1× playback shows particles **visibly traveling** along the active edge (not stuck at start). Stored at `screenshots/iter3-particles.mov`.
+75. Right panel in the same screenshot shows: a clearly-labeled title bar "STEP INSPECTOR", a kind-tinted header card with KindIcon + label + step ordinal, a non-empty body, an Actions row with at least one verb-button, and a Context row with prev/next peek.
+
+#### Node interior
+
+76. Every painted node renders an inline KindIcon glyph (≥ 14×14 logical px) using the canonical icon from `KIND_META`.
+77. Every painted node renders a 1-line label (uppercase kind shorthand from `KIND_META.label`) at 11px, white-on-tint with ≥ 4.5:1 contrast.
+78. Every painted node renders a 1-line summary (truncated to ~24 chars) for kinds with informative text (`bash` → command head; `file_*` → path tail; `mcp_tool_call` → server/tool; `assistant_text` → first 24 chars; etc.). Kinds without summary text fall back to label-only.
+79. Per-kind background color visibly distinct between adjacent kinds (verified by sampling pixel colors in the iter3 hero screenshot at the center of 4 different-kind nodes; pairwise ΔE ≥ 12 in CIE76).
+
+#### Edges + particles
+
+80. The painted-window contains a chain of curved Bezier edges connecting every consecutive pair of visible nodes (not just current↔current-1).
+81. Each edge has stroke ≥ 1px, opacity ≥ 0.4, color = `var(--edge-call)` for main spine and `var(--kind-subagent)` dashed for sub-agent fork/join (deferred to iter-2.x band feature still applies).
+82. The active edge (current↔current-1) renders the triple-tail particle group, and during a 5-second 1× playback a single particle is observed completing ≥ 3 traversals (verified by the iter3-particles recording at 60 fps decode; not-stuck-at-start is the failure signature to watch for).
+
+#### Right-panel layout + purpose
+
+83. Panel renders a top title bar with text "STEP INSPECTOR" (or designer-approved equivalent ≤ 18 chars), 32px tall, uppercase tracking, against `--bg-panel` with a 1px hairline below.
+84. Panel renders a header card whose background = current-kind-color at 8% alpha, with a 2px left border at 100% alpha; updates within 200ms of `currentFrame` change.
+85. Panel renders an Actions row containing at least one button. The button set is kind-aware:
+    - `file_*` → "Open in Finder" (uses Tauri `dialog`/`shell` plugin)
+    - `bash` → "Copy command"
+    - `subagent_dispatch` → "Open child session" (when `childSessionId` resolves)
+    - `mcp_tool_call` → "Copy args" + "Copy result"
+    - all kinds → "Prev step" + "Next step" always present
+86. Panel renders a Context row with sub-agent breadcrumb (when applicable) + 1-line peek of frame N-1 and N+1 (kind icon + label + first 16 chars of summary).
+87. Empty-state copy reads "This panel narrates whatever step the playhead is on. Hit ▶ to start replay, or use ← / → to step manually." (or designer-approved rewrite of the same message). The string "Click any frame to inspect its node" is removed.
+88. **3-second discoverability test**: in user testing (Lead manually + 1 colleague if reachable), test subject opens the app cold and within 3 seconds can correctly answer "what is the right-side panel for?". Pass = both subjects answer "the inspector for the current step / what the agent is doing right now" or equivalent.
+
+#### Layout
+
+89. SCRUB MAP (mini-timeline) spans full width across canvas + panel zones (was: only under canvas).
+90. Lane label strip is visually contained inside the canvas frame (a hairline border + matching background unifies the label strip and canvas as one composite block; not orphaned above the canvas with mismatched chrome).
+91. Right panel width is 380px at viewport widths ≥ 1280px; collapses to 320px at 1024–1279px; collapses to a slide-in drawer at < 1024px (rare on desktop; future-proof).
+
+#### No regression
+
+92. Iter-2.1 windowed-paint Sev1 fix (canvas height ≤ MAX_CANVAS_HEIGHT_PX) remains intact; FlowCanvas still warns if the cap is breached.
+93. Iter-2 ACs 42–71 remain green where they were green; any iter-3 change that breaks one is called out and re-justified in `03-tech.md`.
+94. Three-view toggle (`F` / `T` / `G`) still preserves playhead and selection.
+
+#### QA discipline (preventive)
+
+95. QA must produce, as the *primary* deliverable in `04-qa-report.md`, a Tauri-shell screenshot of the real session with ≥ 5,000 spans. Playwright-with-mocks evidence is allowed only as supplementary. (Codifies the MEMORY note `feedback_real_app_launch_qa.md`.)
+96. QA must produce a screen recording (≥ 5 s, ≥ 30 fps) of live playback at 1× showing nodes, edges, and particles together; stored alongside the screenshot.
+
+---
+
+### 6. Open questions for Designer / Dev (logged in OPEN-QUESTIONS.md too)
+
+1. **Q-DEV-3-1 (DOM vs Canvas2D for nodes)**: Iter-3 § 4 recommends DOM-rendered nodes layered over a Canvas2D lane background to escape the CSS-variable trap and the icon-overlay coordination problem. Dev to validate this hits the iter-1 perf ACs (1000-span replay at 4× without dropping frames). Fallback: stay Canvas2D + add `KIND_META_HEX`.
+2. **Q-DESIGN-3-1 (Panel title wording)**: "STEP INSPECTOR" is PM's placeholder. Designer to pick the final string (≤ 18 chars, all-caps, plain English, no jargon). Candidates: STEP INSPECTOR / CURRENT STEP / NOW PLAYING / WHAT'S HAPPENING. Whichever Designer picks must score on the 3-sec discoverability AC #88.
+3. **Q-DESIGN-3-2 (Actions row visual)**: Buttons inside a 380px panel can stack 2 wide. Designer to choose chip vs full-width button vs icon-row. Constraint: room for 4 buttons in worst case (mcp_tool_call: copy args, copy result, prev, next).
+4. **Q-DEV-3-2 (Particle stability)**: Verify that switching path id from `useId()` to a deterministic hash of `(prevFrameIdx, currentFrameIdx)` actually keeps `<animateMotion>` from resetting on every render. If WebKit still remounts on `d` attribute change, switch to a Canvas2D particle pass driven by `requestAnimationFrame`.
+5. **Q-DESIGN-3-3 (Scrub map at top)**: Moving the strip above the canvas is a strong inversion of the iter-2 placement. Designer to validate this does not collide visually with the toolbar/breadcrumb stack already at the top. If conflict, alternative: keep strip at bottom but extend it full-width, and add a 2px playhead pin that crosses both canvas and panel as the unifying element.
+
+---
+
+### 7. Out of scope for iter-3 (preserve focus)
+
+- Sub-agent indented bands inside MAIN AGENT (iter-2 § 1, scoped to iter-2.x) — still deferred. Iter-3 is about correctness + layout + panel, not new structural depth.
+- Camera manual pan / zoom (iter-2 § 4) — `useFlowCamera` seam stays, no UI exposed in iter-3.
+- Density toggle (`[` / `]` Compact / Spacious) — iter-2 § 1, deferred.
+- A live A/B redesign session (multiple Designer variants compared) — out of harness scope this round; if iter-3 ships and still misses, we shotgun in iter-4.
+
+---
+
+### 8. Priority + iteration framing
+
+**P0 · v0.4.1 — Sev1 visual regression hotfix.** Iter-2 cannot stand as the shipped state of the front-door surface; iter-3 is the corrective ship. The bar to clear is no longer "match claude-trace-replay's aesthetic" — that was iter-2's bar — but **"a first-time viewer opens the app, sees a coherent animated topology with labeled colored nodes, and within 3 seconds can name the purpose of every visible zone."**
 
 ---
 

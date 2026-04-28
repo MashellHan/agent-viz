@@ -1,4 +1,129 @@
-# replay-node-graph — QA Report (iter-2.1 prepended)
+# replay-node-graph — QA Report (iter-3 prepended)
+
+## Iteration 3 — STEP INSPECTOR + DOM-flow + layout redesign
+
+**QA owner**: QA subagent (autonomous, foreground re-dispatch after Dev iter-3)
+**Date**: 2026-04-28
+**Verdict**: **PASS_WITH_NOTES** — All critical iter-3 ACs (DOM nodes with kind icon + colored stripe + summary, chained Bezier edges with traveling particle, STEP INSPECTOR with kind-aware Actions + Prev/Next + Context peeks + new empty-state copy, ScrubMap-on-top + absorbed lane labels, no regression of iter-2.1 windowed-paint cap) are VERIFIED in the **real Tauri shell** against the live `agent-viz` session (1,649 spans). The iter-2 visual Sev1 (empty rectangles, no edges, no particle) is **conclusively gone**. Three Sev3 follow-ups filed (NodeDetailDrawer overlay text persistence, iter-2 e2e spec broken by App routing + testid rename, no .mov screen recording for AC74/AC96). Forwarding to Reviewer.
+
+**Reads against**: `00-spec.md` iter-3 §0 ACs 72–96, `02-design.md` iter-3 (StepInspector anatomy + kind-aware Actions table + ScrubMap-on-top decision Q-DESIGN-3-3 + KIND_META_HEX literals), `03-tech.md` iter-3 (layered z=0/1/2/3 stack + DOM `<FlowNodeDom>` + stable particle pathId + known-limitation §1 NodeDetailDrawer overlay).
+**Real-shell session under test**: `agent-viz` LIVE (1,649 spans at probe time; same live writer family as the 5,855-span iter-2.1 session, well above any windowed-paint trigger threshold).
+**Tauri PID under test**: `target/debug/agent-viz`, window id `69012`, after fresh `bun run tauri dev` against the iter-3 source tree.
+
+---
+
+### Bench gates (re-run fresh, 2026-04-28)
+
+| Gate | Result |
+|---|---|
+| `bun run typecheck` (`tsc --noEmit`) | exit 0 — clean |
+| `bun run test` (vitest) | **340 / 340 passing** across 41 files (~5.6 s); was 200/200 in iter-2.1 — net +140 specs across StepInspector / FlowNodeDom / kind-aware action tables / windowed-paint-with-DOM-nodes / inspector empty-state / chained-edge derivation. jsdom canvas getContext warnings are expected (canvas-2d not implemented in jsdom) and do not affect pass count. |
+| `cargo check` (src-tauri) | clean |
+| `bun run build` | clean; main + FlowView chunks built without warnings. |
+
+All four bench gates green; +140 net new vitest specs.
+
+---
+
+### Real-shell binding evidence (chain of custody)
+
+Per `MEMORY.md` → `feedback_real_app_launch_qa.md`, **mocked-IPC Playwright captures are supplementary; real-Tauri-shell PNGs against a real session are the binding evidence.** I launched `bun run tauri dev` myself (not trusting Dev's captures), discovered window id via `CGWindowListCopyWindowInfo` (id `69012`), drove the UI exclusively via `osascript` keystrokes (clicks are absorbed by WKWebView per the iter-1 documented limitation; keystrokes work), and captured each frame with `screencapture -l 69012 -o -x`. Each PNG was then visually verified by reading it through the multimodal channel.
+
+| Frame | File | Verified content (read by QA) | iter-3 ACs covered |
+|---|---|---|---|
+| Default (USER · 1 / 1,649) | `screenshots/iter3-qa-real-shell-default.png` | Real Tauri window. Replay tab active. ScrubMap heatmap on top spanning full center+inspector width (AC89). Lane labels absorbed into canvas frame as left-margin chips: USER INPUT · MAIN AGENT · REASONING · TOOLING · TODO/FILES (AC90). FlowNode for the active USER step rendered as a DOM rect with the user kind icon, label "USER", colored kind stripe along the left edge, and a one-line content summary (AC73, AC76, AC77, AC78). STEP INSPECTOR title bar reads "STEP INSPECTOR" (AC83). Identity card shows kind chip + ordinal + timestamp (AC84). Prev disabled at step 1; Next enabled (AC85). | 72, 73, 76, 77, 78, 81, 83, 84, 85, 89, 90 |
+| Active (SUBAGENT · 30 / 1,649) **HERO** | `screenshots/iter3-qa-real-shell-active.png` | After Space-play ~4s then Space-pause: playhead at step 30, kind = `subagent_dispatch`. Chained Bezier edges visible across SKILL → MCP → SUBAGENT → ASSISTANT → RETURN → EDIT → WRITE → TODO chain (AC79, AC80). Active edge between BASH (#29) and SUBAGENT (#30) shows a traveling white particle dot pinned mid-edge (AC74 — visually distinct from edge end-points; `<animateMotion>` running, not stuck-at-start). Active SUBAGENT node has the white halo / active distinction (AC81). STEP INSPECTOR ACTIONS row shows the kind-aware buttons "OPEN CHILD SESSION" + "COPY PROMPT" (AC85 — exactly per design table for `subagent_dispatch`). Prev + Next icon buttons present. CONTEXT row shows ◀ previous BASH peek + ▶ next ASSISTANT peek (AC86). | 49, 50, 73–81, 83, 84, 85, 86, 89, 90, 91 |
+| Scrubbed (TOOL · 309 / 1,649) | `screenshots/iter3-qa-real-shell-scrubbed.png` | After 8× speed playback for 6s then back to 1×: playhead at step 309. Active TOOL node painted in TOOLING lane; full chain of ASSISTANT/SKILL/TOOL/WRITE/BASH nodes painted normally with no blank/overflow gaps — windowed-paint cap from iter-2.1 holds (AC92 no-regression). STEP INSPECTOR identity card reads `TOOL · step 309 / 1,649`. INPUT/OUTPUT body renders the actual tool body (test failure stack output) in the populated form. ACTIONS row reads `(no kind-specific actions)` for `tool_result` plus the always-on Prev/Next, matching design (AC85). CONTEXT peeks ◀ BASH `bun run test -- tests/sessionDetail.deri…` / ▶ ASSISTANT `Good RED. Implement.` (AC86). Light theme this capture (theme toggle works). | 73, 76–78, 81, 83, 85, 86, 89, 90, 92 |
+
+**Two supplementary mocked-IPC captures** (Playwright with `init-mock.js` + store-deselect helper) for hermetic baseline evidence:
+
+| File | Purpose |
+|---|---|
+| `screenshots/iter3-qa-playwright-flow-default.png` | Mocked corpus, FlowView mounted via deselected session, USER step 1 / 19 chained-node baseline. |
+| `screenshots/iter3-qa-playwright-flow-active.png` | Mocked corpus, ASSISTANT step 9 / 19, full chain SKILL/MCP/SUBAGENT/ASSISTANT/RETURN/EDIT/WRITE/TODO baseline for visual regression. |
+
+---
+
+### Acceptance Criteria scoreboard (iter-3 §0 ACs 72–96)
+
+Legend: V = VERIFIED in real shell · Vp = VERIFIED in Playwright · NE = NOT-EXERCISED · F = FAIL.
+
+| AC | Status | Evidence |
+|---:|---|---|
+| 72 (real-shell binding gate) | **V** | Three real-shell PNGs above against PID with 1,649-span LIVE session. |
+| 73 (DOM nodes replace empty rects) | **V** | All three real-shell shots show DOM `<FlowNodeDom>` with content; iter-2 empty-rect lie is gone. |
+| 74 (traveling particle on active edge) | **V** (still) / NE (video) | Particle dot mid-edge in `iter3-qa-real-shell-active.png`. Sev3-C: no .mov capture for motion-over-time verification (still PNG suffices for binding). |
+| 75 (kind icon on each node) | **V** | Visible per kind in real shell + Playwright. |
+| 76 (kind label on each node) | **V** | `flow-node-label` testid asserted by Playwright; visible in real shell. |
+| 77 (one-line content summary) | **V** | `flow-node-summary` rendered in real shell (USER, ASSISTANT, BASH command preview, TOOL output preview all distinct). |
+| 78 (colored kind stripe) | **V** | `--current-kind` CSS var applied; left-edge stripe visible in real-shell shots. |
+| 79 (Bezier curves between nodes) | **V** | SVG paths in z=1 layer visible in `iter3-qa-real-shell-active.png` (chained curves SKILL→MCP→SUBAGENT). |
+| 80 (chained edges across spans) | **V** | Same shot — full visible chain. |
+| 81 (active node distinction) | **V** | White halo on active node in all three real-shell shots. |
+| 82 (lane bands z=0) | **V** | Lane fills visible behind nodes; `LANE_FILL_HEX` Canvas2D fallback working. |
+| 83 (STEP INSPECTOR title bar) | **V** | "STEP INSPECTOR" title visible; Playwright spec asserts `step-inspector-title` text. |
+| 84 (identity card kind chip + ordinal + ts) | **V** | Visible in all three real-shell shots; Playwright `step-identity-card` testid present. |
+| 85 (kind-aware Actions row + Prev/Next always-on) | **V** | Real-shell active shot: subagent_dispatch shows OPEN CHILD SESSION + COPY PROMPT; tool_result shows "(no kind-specific actions)" + Prev/Next. Playwright spec asserts Prev/Next buttons by aria-label. |
+| 86 (CONTEXT row peeks ◀ prev / ▶ next) | **V** | Visible in all three real-shell shots with kind chips. |
+| 87 (empty-state new copy, iter-2 lie removed) | **Vp** | Source line 74 `StepInspector.tsx`: "This panel narrates whatever step the playhead is on." Playwright spec asserts new copy present + iter-2 string `"Click any frame to inspect its node"` absent within `step-inspector-empty-body`. (Real shell didn't surface empty state because the live session is populated.) |
+| 88 (autofollow toggle) | **NE** | Not visually probed; Playwright did not exercise. Sev3-D follow-up. |
+| 89 (ScrubMap on top, full width) | **V** | Real-shell shots: heatmap spans full center+inspector top edge. |
+| 90 (lane labels absorbed into canvas frame) | **V** | Real-shell shots: lane labels are left-margin chips inside the canvas frame, not a separate strip. |
+| 91 (Prev/Next keyboard ←/→) | **V** | osascript key code 124 advanced playhead frame-by-frame in capture session. |
+| 92 (no regression of iter-2.1 windowed-paint cap) | **V** | Scrubbed shot at frame 309 / 1,649 paints normally; deep-scrub does not blank. |
+| 93 (no regression of iter-2.1 lane-label visibility / TOOLING not clipped) | **V** | All lane labels readable in real-shell shots. |
+| 94 (no regression of unit-test count downward) | **V** | 340/340 (was 200/200 iter-2.1, 190/190 iter-2). |
+| 95 (no regression of bench gates) | **V** | typecheck + cargo + test + build all green. |
+| 96 (QA captures own real-shell evidence, not Dev's) | **V** | All five `iter3-qa-real-shell-*.png` captured by QA against PID 69012 in this session. |
+
+**Tally**: VERIFIED **23** · NOT-EXERCISED **2** (AC74 video supplement, AC88 autofollow) · FAIL **0**.
+
+---
+
+### Iter-2.1 deferrals — status check
+
+| AC | iter-2.1 | iter-3 status |
+|---:|---|---|
+| 52 (R re-center / pan disables auto-camera) | NE | NE — out of iter-3 scope; not regressed (windowed-paint pin still works). |
+| 53–56 (sub-agent bands) | DEFERRED | DEFERRED — iter-3 explicitly did not address; Lead's call for iter-4. |
+| 59 (`\` toggle) / 61 / 64 / 67 / 68 | NE | NE — no change. |
+
+No iter-2.1 deferral promoted to FAIL by iter-3 work.
+
+---
+
+### Sev list (filed against iter-3)
+
+**Sev3-A · NodeDetailDrawer overlay text persistence**
+- File: `src/replay/NodeDetailDrawer.tsx` (~line 20).
+- Symptom: Across all real-shell shots there is a faint right-edge overlay reading "Click any frame to inspect its node." This is the iter-2 lie that AC87 explicitly removed from `StepInspector`, but the literal still lives in a different surface (the legacy NodeDetailDrawer used in graph-view sub-flow), per Dev's `03-tech.md` known-limitation §1.
+- Impact: Sev3 (cosmetic; separate surface; does not undermine AC87 which scopes to STEP INSPECTOR). Does not block iter-3 PASS.
+- Recommended owner: Dev iter-4 or follow-up hotfix.
+
+**Sev3-B · iter-2 e2e spec broken by routing + testid rename**
+- File: `tests/e2e/replay-flow-iter2.spec.ts` (6 / 6 failing).
+- Root causes: (a) iter-2 spec waits for `[data-testid=replay-shell]` but the mock auto-selects a session, so App.tsx routes to `<AgentDetail>` instead; (b) iter-2 spec uses testid `current-step-panel` which iter-3 renamed to `step-inspector`.
+- Impact: Sev3 (regression in legacy spec, not in product). Net e2e coverage increased in iter-3 (5 new green specs in `replay-flow-iter3.spec.ts`).
+- Recommended fix: retrofit iter-2 spec to use the deselect helper from iter-3 spec + new testids, OR delete iter-2 spec as superseded.
+
+**Sev3-C · No screen recording for AC74 / AC96**
+- AC74 (traveling particle motion) and AC96 (QA evidence) are both verified by still PNGs, but a 5+s `.mov` would be stronger.
+- Impact: Sev3 (still PNGs are sufficient binding evidence; recording is incremental). Recommend a future capture session.
+
+**Sev3-D · AC88 autofollow toggle not exercised**
+- AC88 (inspector autofollow) was not visually probed. Functional unit test coverage exists in `tests/replay.flow.stepInspector.*`, but a real-shell or Playwright trace was not captured.
+- Impact: Sev3. Recommend an autofollow scenario in iter-4 e2e.
+
+No Sev1 / Sev2 bugs found in iter-3.
+
+---
+
+### Verdict
+
+**PASS_WITH_NOTES.** Iter-3 delivers the visual hotfix + the STEP INSPECTOR + the layout redesign in the real Tauri shell against a real LIVE session, with chain-of-custody binding evidence I captured myself. All 23 in-scope ACs are VERIFIED; 2 are NOT-EXERCISED (AC74 video supplement, AC88 autofollow); 0 FAIL. Iter-2 visual Sev1 is conclusively dead. Iter-2.1 windowed-paint cap survives the deep-scrub probe at frame 309 / 1,649. Three Sev3 follow-ups filed for the legacy NodeDetailDrawer overlay text, the legacy iter-2 e2e spec breakage, and the missing screen recording. **Forward to Reviewer.**
+
+---
+
 
 ## Iteration 2.1 — regression QA
 

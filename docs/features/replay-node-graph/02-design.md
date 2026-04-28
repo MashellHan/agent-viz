@@ -1,5 +1,384 @@
 # replay-node-graph — Design
 
+**Status**: DRAFT (Designer, iteration 3 — visual hotfix + STEP INSPECTOR + layout redesign) · **Owner**: Designer · **Date**: 2026-04-28
+**Reads against**: `00-spec.md` iter-3 (ACs 72–96), `OPEN-QUESTIONS.md` Q-DESIGN-3-1/3-2/3-3, real code at `src/replay/flow/{FlowNode,FlowCanvas,CurrentStepPanel,EdgeWithParticles}.tsx`
+
+---
+
+## Iteration 3 — Visual hotfix + STEP INSPECTOR + layout redesign
+
+> Iter-2 painted empty rectangles because (a) `drawFlowNode` writes solid kind-color fills with no icon / no text and (b) most `KIND_META[k].color` values are CSS `var(...)` strings that Canvas2D silently rejects, collapsing nodes to default fill. Iter-2's right panel (`CurrentStepPanel`) has a faint header strip with no title, no actions, no neighbor context. Iter-2 also stacks the lane-label strip orphaned above the canvas and parks the mini-timeline as a footer.
+>
+> Iter-3 keeps iter-2's data plane and the windowed-paint Sev1 fix. It changes how the *visible* surface is drawn:
+>
+> 1. Nodes become **DOM elements absolutely positioned over a Canvas2D lane-band layer**. CSS resolves `var(--kind-*)` natively; KindIcon renders as real SVG; truncation, line-clamp, contrast all standard CSS. Edges + particles stay in a single SVG layer over the same coordinate space.
+> 2. The right panel becomes a real **STEP INSPECTOR** with titled bar, kind-tinted identity card, Actions row of verbs, Context row that previews neighbors.
+> 3. The page recomposes around three honest zones: **scrub map at top (full width)**, lane canvas in the middle (lane-labels absorbed), inspector docked right.
+
+### 0. Decisions (resolves PM open questions)
+
+| ID | Question | Decision |
+|---|---|---|
+| Q-DESIGN-3-1 | Panel title wording | **STEP INSPECTOR**. Beats CURRENT STEP (vague), NOW PLAYING (music-app-coded), WHAT'S HAPPENING (verbose). 14 chars, all-caps; names noun ("step") and verb ("inspect"). |
+| Q-DESIGN-3-2 | Actions row visual | **Icon + label chip row, 1 row that wraps to 2 in worst case**. Chips 28px tall (icon 14px + uppercase `--type-micro` label). Prev/Next are always-visible 28×28 icon-only buttons docked right. Avoids full-width buttons (eats vertical room) and pure-icon rows (kills verb discoverability). |
+| Q-DESIGN-3-3 | Scrub strip placement | **Top, full-width across canvas + inspector zones, 24px outer margin**. Toolbar collision resolved by *removing* the redundant inline ScrubBar; new top strip (`SCRUB MAP`) is sole scrub surface. Toolbar shrinks to transport + speed + view-toggle + chips. **Fallback rejected**: bottom strip + 2px playhead pin reads as footer (Logic Pro and Datadog Trace View both place overview map on top). |
+
+### 1. DOM-node-over-Canvas2D anatomy (the visual hotfix)
+
+#### 1.1 Layer stack (z-order, bottom → top)
+
+```
+┌─ FlowCanvas stage (fixed-height, ResizeObserver-driven) ───────────┐
+│  z=0  <canvas>  Lane band fills (4 vertical washes) + lane         │
+│                  divider hairlines. Cheap. No text, no var() needed│
+│  z=1  <svg>     Edge spine (chained Bezier prev↔curr↔next) +       │
+│                  particle group on the active edge. ONE svg root,  │
+│                  not re-mounted per frame.                         │
+│  z=2  <div>     Absolutely-positioned FlowNode DOM elements,       │
+│                  one per painted-window span. CSS owns color,      │
+│                  KindIcon SVG, label, summary, state classes.      │
+│  z=3  <div>     Hover/focus halo, selected outline (CSS only).     │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+Why this stack: lane bands are cheap colored rects with no text → Canvas2D fine. Nodes need crisp text + icons + truthful colors → DOM. Edges need a single shared SVG root so particles don't remount per frame (resolves Q-DEV-3-2 at the design level: stable SVG root → stable `<animateMotion>`).
+
+#### 1.2 FlowNode DOM anatomy
+
+Each node is an absolutely-positioned `<article class="flow-node" data-kind="..." data-state="active|past|future|future-fading">`:
+
+```
+┌────────────────────────────────────────────────┐  ← 156 × 56 default
+│ ▣  EDIT · 412               12:48:03 +14:23   │  ← badge row (--type-micro)
+│ src/replay/flow/FlowCanvas.tsx                 │  ← primary line  (--type-body)
+│ 14 changes · 142 ms                            │  ← secondary    (--type-meta, optional)
+└────────────────────────────────────────────────┘
+   │  └ 4px left-edge accent stripe in kind-color (always visible — fastest color signal at 1× zoom)
+   └ 12px radius (existing --radius-lg)
+```
+
+Box: `padding: 6px 10px 6px 14px`, `border-radius: var(--radius-lg)`, `background: linear-gradient(135deg, var(--current-kind) 22%, var(--current-kind) 8%)` over `--replay-canvas-bg`, `border: 1px solid var(--current-kind)` at 60%.
+
+Badge row (flex, baseline, gap 6px): KindIcon (14×14, color = kind-color) · uppercase label (`KIND_META[k].label`) · ` · ` · step ordinal `412`. Right-aligned: relative offset `+14:23` in `--text-tertiary`.
+
+Primary line (1-line ellipsis, per-kind summary):
+- `bash` → `command.split('\n')[0]` head, mono font
+- `file_*` → tail of path (last 2 segments), mono font
+- `mcp_tool_call` → `<server>/<tool>`
+- `subagent_dispatch` → `<agentType>`
+- `assistant_text` / `user_message` / `assistant_thinking` → first ~40 chars of content
+- `grep` / `glob` → pattern
+- everything else → `KIND_META[k].label` lowercased
+
+Secondary line (default+ size only, when content adds signal): `file_edit`: "N changes · Nms"; `bash`: "exit N · Nms"; `mcp_tool_call`: "ok · Nms · Ntok"; otherwise hidden.
+
+#### 1.3 State table (5 states, CSS-driven via `data-state`)
+
+| state | opacity | border | left stripe | extras |
+|---|---|---|---|---|
+| `past` | **0.28** | kind @ 28% | kind @ 50% | no glow, no animation |
+| `active` | 1.0 | `--accent` 2px (white-blue) | kind @ 100%, **6px wide** (was 4) | concentric pulse ring, 12px drop-shadow `kind @ 35%` |
+| `future-fading` | 0 → 1 over 400ms (CSS transition on `data-state` flip) | kind @ 60% | kind @ 80% | none |
+| `future` | 0 (display still flex; transition origin) | n/a | n/a | none |
+| `dim` (search-miss while overlay open) | 0.12 | dashed kind @ 20% | none | non-interactive |
+
+Selected (independent of state): `outline: 2px solid var(--focus-ring); outline-offset: 2px`. Coexists with `active` glow.
+
+Hover (mouse-over, not active): `background-image` overlay `var(--bg-row-hover)` at 12% over the kind tint, 120ms (`--motion-micro`).
+
+`prefers-reduced-motion`: pulse → static 2px ring; future-fading transition clamped to 1 frame.
+
+#### 1.4 The CSS-var-on-Canvas2D fallback (`KIND_META_HEX`)
+
+Even with DOM nodes, the lane-band Canvas2D layer needs literal hex (no CSS var resolution). And belt-and-suspenders: any future Canvas2D consumer (debug overlay, minimap) needs literal hex. Add to `src/components/KindIcon.tsx`:
+
+```ts
+// Mirror of KIND_META.color resolved to literal hex (dark-theme palette).
+// Source of truth for any Canvas2D consumer; DOM uses CSS vars.
+export const KIND_META_HEX: Record<AgentActionKind, string> = {
+  user_message:        '#D7D8DC',  // --text-body
+  assistant_text:      '#D7D8DC',
+  assistant_thinking:  '#9CA0A8',  // --text-secondary
+  file_read:           '#D7D8DC',
+  file_edit:           '#0A84FF',  // --accent
+  file_write:          '#0A84FF',
+  bash:                '#F4F5F7',  // --text-primary
+  grep:                '#9CA0A8',
+  glob:                '#9CA0A8',
+  todo_update:         '#D7D8DC',
+  web_fetch:           '#D7D8DC',
+  web_search:          '#D7D8DC',
+  mcp_tool_call:       '#64D2FF',  // --kind-mcp
+  skill_invoke:        '#CB75F4',  // --kind-skill-replay (warmer for dark-teal bg)
+  subagent_dispatch:   '#FF9F0A',  // --kind-subagent
+  subagent_return:     '#FF9F0A',
+  hook_fired:          '#FF375F',  // --kind-hook
+  tool_other:          '#9CA0A8',
+  unknown:             '#6B6C72',  // --text-tertiary
+};
+```
+
+Lane fills also become a literal-hex table (`LANE_FILL_HEX`) — iter-2's `laneFill()` switch already does this; iter-3 names the export.
+
+### 2. STEP INSPECTOR — right panel
+
+Width 380px (≥ 1280px viewport), 320px (1024–1279px), slide-in drawer below 1024px. Collapsible to 0 with `\`.
+
+#### 2.1 Anatomy (top → bottom)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  STEP INSPECTOR                                  ⌘\          │  ← TITLE BAR (32px)
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│  ▌ ▣  EDIT       step 412 / 6,318     +14:23 from start      │  ← IDENTITY CARD (88px)
+│    src/replay/flow/FlowCanvas.tsx                            │     kind-tinted bg @ 8%
+│    142 ms  ·  ok                                             │     2px left border @ 100%
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│   <NodeBody kind={...} />  (existing iter-1 body)            │  ← BODY (flex, scrollable)
+│   ─ unified diff ─                                           │
+│   …                                                          │
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│  ACTIONS                                                     │  ← ACTIONS (auto-height)
+│  ┌──────────────────┐ ┌──────────────────┐                   │
+│  │ ↗ Open in Finder │ │ 📋 Copy command  │       ◀  ▶        │
+│  └──────────────────┘ └──────────────────┘                   │
+├──────────────────────────────────────────────────────────────┤
+│  CONTEXT                                                     │  ← CONTEXT (auto-height)
+│  MAIN ▸ pm ▸ dev                                             │
+│  ◀ prev   BASH    cargo test         24 ms · ✓               │
+│  ▶ next   READ    src/lib.rs                                 │
+└──────────────────────────────────────────────────────────────┘
+```
+
+#### 2.2 Spacing & type ramp
+
+| Region | Height | Padding | Type | Background |
+|---|---|---|---|---|
+| Title bar | 32px | 0 14px | `--type-micro` uppercase, letter-spacing 0.08em, `--text-secondary` | `--inspector-bg` (`--bg-panel`) + 1px hairline below in `--border-hairline` |
+| Identity card | 88px | 12px 14px | header: `--type-title` for label, `--type-meta` for ordinal/offset; primary: `--type-body` mono for paths/cmds, sans otherwise; secondary: `--type-meta` `--text-secondary` | `kind-color @ 8%` over `--inspector-bg`; 4px outer margin (12px inside panel); `border-radius: var(--radius-md)`; **2px left border in kind-color @ 100%** |
+| Body | flex | 12px 14px | inherited from `<NodeBody>` | `--inspector-bg` |
+| ACTIONS section | 44–80 | 8px 14px 12px | section label `--type-micro` `--text-tertiary`; chip label `--type-micro` uppercase `--text-body`; chip icon 14px in `--accent` for primary verbs, kind-color for kind-specific verbs | `--inspector-bg`, 1px hairline above |
+| Action chip | 28px | 0 10px | gap 6px (icon · label) | `--bg-row-hover`, `--radius-md`, 1px `--border-hairline`; hover → `--accent-soft` fill + `--accent` text; focus → `--focus-ring` 2px outset |
+| Prev/Next icon buttons | 28×28, docked right | n/a | icon 16px `--text-secondary` | none until hover (`--bg-row-hover`); 1px `--border-hairline` always |
+| CONTEXT section | ~76 | 8px 14px 14px | breadcrumb `--type-micro` `--text-secondary` (separators in `--text-tertiary`); peek lines `--type-meta` `--text-secondary`, kind label in kind-color | `--inspector-bg`, 1px hairline above |
+| Peek line layout (flex) | 20px each | gap 8px | `[arrow][KIND label width 60px][summary flex ellipsis][meta right-aligned]` | hover → `--bg-row-hover`; click → jump playhead one step |
+
+#### 2.3 Kind-aware Actions table
+
+| Kind | Action chips (left → right) |
+|---|---|
+| `file_read` / `file_edit` / `file_write` | `↗ Open in Finder` (Tauri `shell.open` on file path) · `📋 Copy path` |
+| `bash` | `📋 Copy command` · `📋 Copy stdout` (only if stdout non-empty) |
+| `mcp_tool_call` | `📋 Copy args` · `📋 Copy result` |
+| `subagent_dispatch` | `↪ Open child session` (when `childSessionId` resolves; otherwise dimmed with tooltip "Child session not in index") · `📋 Copy prompt` |
+| `subagent_return` | `↑ Jump to dispatch` (sets currentFrame to matching `subagent_dispatch`) |
+| `assistant_text` / `assistant_thinking` / `user_message` | `📋 Copy text` |
+| `web_fetch` / `web_search` | `↗ Open URL` (when URL present) |
+| `skill_invoke` | `↗ Open skill .md` (when path resolves) |
+| `hook_fired` / `tool_other` / `unknown` | (none — only Prev/Next show) |
+| **All kinds** | Always: `◀` Prev step, `▶` Next step (icon-only, docked right, keyboard `←` / `→`) |
+
+#### 2.4 Empty state — auto-follow narration (resolves "purpose unclear")
+
+When no frame is loadable (`frames.length === 0`), or in any explicit no-selection state:
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  STEP INSPECTOR                                  ⌘\          │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│  This panel narrates whatever step the playhead is on.       │
+│                                                              │
+│  Hit  [Space]  to start replay,                              │
+│  or use  [←]  /  [→]  to step manually.                      │
+│                                                              │
+│  Tip — every step here corresponds to one node on the        │
+│  canvas. The card above will mirror its color and kind.      │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+```
+
+Type: copy in `--type-body` `--text-body`; keyboard hints rendered with the existing `<KbdHint>` component. The string `"Click any frame to inspect its node"` is **deleted** (it lies — clicking does nothing visible because the panel auto-tracks the playhead).
+
+#### 2.5 Identity-card live transitions
+
+When `currentFrame` changes:
+- Identity card cross-fades within 200ms (`--motion-standard`): old kind tint fades out, new kind tint fades in. Left border color animates concurrently. CSS transition on `background-color` + `border-left-color`.
+- Body cross-fades over 120ms (`--motion-micro`).
+- Title bar **never animates** (it's the panel's identity statement; must feel rock-solid).
+
+`prefers-reduced-motion`: cross-fades clamped to 1 frame.
+
+### 3. Page layout redesign
+
+#### 3.1 Iter-3 composition
+
+```
+┌────────────┬───────────────────────────────────────────────────────────────┐
+│ Session    │  ModeTabs                              (36px, full center)    │
+│ List       ├───────────────────────────────────────────────────────────────┤
+│ (240px)    │  AgentFlowToolbar  (40px — slimmer; no inline scrub)          │
+│            │  ▶ ❚❚ ↻ ⊕   |   0.25× 0.5× 1× 2× 4× 8×   |  F T G  /  B  \  │
+│            ├───────────────────────────────────────────────────────────────┤
+│            │  SCRUB MAP    (40px, full width across center + inspector)    │  ← MOVED
+│            │  ▏━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│     to top
+│            │  6,318 frames · ticks colored by kind · click to scrub        │
+│            ├──────────────────────────────────────────┬────────────────────┤
+│            │  ┌─ LANES (absorbed into canvas frame) ─┐│  STEP INSPECTOR    │
+│            │  │ USER · MAIN · REASONING · TOOLING    ││                    │
+│            │  ├──────────────────────────────────────┤│  IDENTITY CARD     │
+│            │  │                                      ││                    │
+│            │  │  FlowCanvas                          ││  BODY              │
+│            │  │  (DOM nodes over Canvas2D bands)     ││                    │
+│            │  │  edges + particles (SVG layer)       ││  ACTIONS           │
+│            │  │                                      ││                    │
+│            │  └──────────────────────────────────────┘│  CONTEXT           │
+│            ├──────────────────────────────────────────┴────────────────────┤
+│            │  Footer hint bar (24px) — contextual KbdHints                 │
+└────────────┴───────────────────────────────────────────────────────────────┘
+```
+
+#### 3.2 Zone proportions and min widths
+
+| Zone | Width rule | Min width | Behavior |
+|---|---|---|---|
+| SessionList | 240px fixed | 240px | unchanged |
+| Center column | flex (= viewport − 240 − inspector) | 640px | shrinks first |
+| Inspector | 380px (≥ 1280px) → 320px (1024–1279px) → drawer (<1024px) | 320px | collapses to 0 with `\` |
+| Lane canvas inside center | full center width (absorbs lane labels into frame) | 640px | canvas height capped at `MAX_CANVAS_HEIGHT_PX` (existing) |
+
+Worked sizes:
+- 1440 × 900: 240 + 820 + 380 = 1440 ✅
+- 1280 × 800: 240 + 720 + 320 = 1280 ✅
+- 1024 × 768: 240 + 784 + 0 (drawer) = 1024 — Inspector becomes a slide-in overlay over the right edge of the canvas, triggered by `\`.
+
+#### 3.3 Lane-label absorption
+
+Today (iter-2): a 28px `LaneLabelStrip` floats above only the canvas, with mismatched chrome — reads as a separate component.
+
+Iter-3: lane labels become the **header row of the canvas frame**:
+- Canvas frame is a single `<section class="flow-canvas-frame">` with `border-radius: var(--radius-lg)`, `border: 1px solid var(--replay-lane-divider)`, `background: var(--replay-canvas-bg)`.
+- First child: `<header class="flow-canvas-lanes-header">` 28px tall, splits into 4 column labels (`USER INPUT · MAIN AGENT · REASONING · TOOLING`) at `LANE_X_FRACTIONS`, with divider hairlines extending down through the canvas body.
+- Second child: `<div class="flow-canvas-stage">` (the existing windowed-paint stage).
+
+One component owns header + body — no orphan. CSS does alignment with a single shared grid template — no JS measurement needed.
+
+#### 3.4 Scrub map at top
+
+`MiniTimelineStrip` becomes `<ScrubMap>` and lives **above** the lane canvas, spanning center + inspector full width with 24px outer margin. Tick rendering tiers from iter-2 (per-frame ticks → bucketed → density heatmap) reused. New behaviors:
+- Playhead vertical line in `--accent` extends the full strip plus a soft 1px hairline that drops 6px below into the canvas + inspector top edges, physically linking the scrub map to both zones it controls. (This is the "unifying element" from Q-DESIGN-3-3's fallback, applied to the *winning* placement.)
+- Bookmarks (★) and search ticks (`--accent` 50%) overlay as today.
+- Hover preview tooltip (280×72) pops **below** the strip (was above).
+
+Toolbar's inline scrubber is **deleted**. The toolbar shrinks to: transport · speed pills · view toggle · search/bookmark/density/collapse glyphs. Kills the iter-2 redundancy where the same scrub action lived in two places.
+
+### 4. Edge + particle visual
+
+#### 4.1 Chained spine, not single edge
+
+Iter-2 renders only `prev → current`. Iter-3 renders **the full painted-window chain**: every consecutive pair of visible nodes gets an edge, drawn into the single SVG layer.
+
+```
+[span N-3] ─curve─ [span N-2] ─curve─ [span N-1] ═══active═══▶ [span N=current] ─dim curve─ [span N+1 (future-fading)] ─ … 
+```
+
+Per-edge styling:
+
+| Edge segment | Stroke color | Width | Opacity | Particles |
+|---|---|---|---|---|
+| Past chain (`i < current - 1` to `i < current`) | kind-color of *target* | 1px solid | 0.35 | none |
+| **Active edge** (`current - 1 → current`) | **kind-color of current** (was hardcoded `--edge-call`) | 1.5px solid | 1.0 | **YES — triple-tail comet** |
+| Look-ahead edge (`current → current + 1`, target future-fading) | kind-color of target | 1px dashed (4-2) | 0.5 | none |
+| Cross-lane edges | same color rules; bezier curvature stays 0.25 | | | |
+
+**Active edge color = current kind**, not a fixed cyan. The particle tail visually inherits the meaning of *what just happened*: red on a bash failure, teal on an MCP call, orange through a sub-agent dispatch. This is "energy flowing" from iter-2 § 4 done right.
+
+#### 4.2 Particle visual
+
+Triple-tail (existing dimensions confirmed): `r=5` lead (opacity 1.0), `r=3` mid (opacity 0.6), `r=2` tail (opacity 0.3). `<animateMotion>` begin offsets `0s / -0.15s / -0.3s`, dur = `0.8s / playbackSpeed`. Fill inherits active-edge stroke color (red bash failures → red comet).
+
+#### 4.3 Stable particle layer (resolves visible-stuck-at-start, PM § 2.4)
+
+Design constraint to Dev: the SVG layer mounts **once per FlowCanvas instance** (not per frame). The path's `d` attribute updates, but the path's `id` is **deterministic** (e.g., `"active-edge"` constant string), and `<animateMotion>` is never re-keyed. Particles are mounted once and re-target by `<mpath xlinkHref="#active-edge">`. Dev owns the implementation (Q-DEV-3-2); the design *depends* on it — a particle that resets every 125ms is invisible at 1×.
+
+Pause behavior: when `isPlaying === false`, particles freeze in place via `animation-play-state: paused` on the wrapping `<g>` (CSS), or `<animateMotion begin="indefinite">`. Either is fine; design only requires that particles visibly stop, not jump back.
+
+### 5. DESIGN-SYSTEM.md additions
+
+Appended to `docs/DESIGN-SYSTEM.md` in a new section "Iteration 3 — Step Inspector & DOM-Flow extensions".
+
+**New tokens** (12):
+- `--inspector-bg` — `--bg-panel` alias for the inspector zone (lets future themes diverge inspector from sidebar).
+- `--inspector-title-h` — `32px`, title bar height.
+- `--inspector-id-card-h` — `88px`, identity card minimum height.
+- `--inspector-id-card-bg` — `<kind-color> @ 8%` (computed per-kind via CSS custom property `--current-kind`).
+- `--inspector-id-card-border` — `<kind-color>` 2px (left border, computed per-kind).
+- `--inspector-section-pad-y` — `8px`.
+- `--inspector-action-chip-h` — `28px`.
+- `--inspector-action-chip-bg` — `--bg-row-hover`.
+- `--inspector-action-chip-bg-hover` — `--accent-soft`.
+- `--scrub-map-h` — `40px`.
+- `--scrub-map-margin-x` — `24px`.
+- `--flow-node-stripe-w` — `4px` (default), `6px` (active).
+
+**New components** (7):
+- `<StepInspector>` — replaces `CurrentStepPanel`. Composes `<StepInspectorHeader>` + `<StepIdentityCard>` + `<NodeBody>` + `<StepActionsRow>` + `<StepContextRow>`.
+- `<StepInspectorHeader>` — 32px title bar with "STEP INSPECTOR" label + `\` collapse hint.
+- `<StepIdentityCard>` — kind-tinted card: KindIcon + label + ordinal + primary/secondary lines.
+- `<StepActionsRow>` — kind-aware verb chip row + always-on Prev/Next icon buttons.
+- `<StepContextRow>` — sub-agent breadcrumb + 1-line peek of N-1 and N+1.
+- `<ScrubMap>` — 40px full-width strip; replaces `<MiniTimelineStrip>` at the top of the page (the iter-2 tick/bucket/heatmap rendering tiers reused).
+- `<FlowNode>` — DOM variant. The `drawFlowNode` Canvas2D function is retained as a fallback / for offscreen-render test fixtures, but the on-screen renderer is the new DOM component.
+
+**New constants** (data, not tokens):
+- `KIND_META_HEX` — literal-hex mirror of `KIND_META.color`. Source of truth for any Canvas2D consumer.
+- `LANE_FILL_HEX` — already implicit in iter-2's `laneFill()` switch; promoted to a named export in `lanes.ts`.
+
+**Component extensions**:
+- `<NodeBody>` — unchanged, reused verbatim inside `<StepInspector>` body.
+
+**Deprecated for Flow view**:
+- `CurrentStepPanel` — replaced by `<StepInspector>`. Kept in tree only if QA needs the old surface for regression diff; otherwise removed.
+
+### 6. Mockups (in `screenshots/`)
+
+| File | Shows |
+|---|---|
+| `iter3-01-default-state.svg` | Cold launch on a real session, playhead at frame 0; scrub map populated; lane canvas with first 6 nodes painted (each with icon + color + label + summary); identity card kind-tinted to USER; actions row showing `📋 Copy text · ◀ ▶`; context row empty (no prev) |
+| `iter3-02-active-edges-particles.svg` | Mid-playback at frame 412 (FILE_EDIT); chained Bezier spine of 5 visible nodes; active edge with red-orange comet tail (next is a failed bash); pulse ring on active node |
+| `iter3-03-inspector-populated.svg` | Inspector zoomed in: STEP INSPECTOR title bar; kind-tinted (blue) identity card for FILE_EDIT; body showing real diff snippet; ACTIONS row `↗ Open in Finder · 📋 Copy path · ◀ ▶`; CONTEXT row with breadcrumb `MAIN ▸ pm ▸ dev` and prev/next peeks |
+| `iter3-04-empty-inspector-autofollow.svg` | Empty-state inspector with the new copy ("This panel narrates whatever step the playhead is on…"), kbd hints inline; canvas behind shows demo loop running |
+
+### 7. Risks Dev should know about
+
+1. **DOM node count at 4× / 8× speed**: at 64 fps on a 1000-span session, ~36 painted-window nodes are mounted. React reconciliation should be fine, but use stable `key={span.id}` (not array index) and `position: absolute` (no layout thrash). If React's per-node DOM cost exceeds budget, fall back to direct imperative DOM via `useLayoutEffect` (single root div, manual `node.style.transform` updates per frame).
+2. **CSS custom property `--current-kind` per node**: each `<article>` sets `style={{ '--current-kind': KIND_META_HEX[kind] }}`. Browsers handle this fine, but verify in real Tauri shell — some webview versions don't propagate inline custom properties through `linear-gradient()`. Fallback: pre-build the gradient string in JS and set `background` directly.
+3. **Stable SVG path `id` collision**: if multiple FlowCanvas instances ever co-exist (they shouldn't, but guard), use a hashed instance id prefix. Otherwise the literal `"active-edge"` is fine.
+
+### 8. Accessibility
+
+- `<StepInspector>` root has `role="complementary"` `aria-label="Step inspector — narrates the current playback step"`.
+- Title bar is `<h2>` providing screen-reader outline.
+- Identity card kind label has `aria-live="polite"` throttled to 800ms during play (announces kind changes only, not every meta refresh).
+- Actions chip row uses real `<button>` elements with explicit `aria-label` (the visible word is the label, but icon buttons get explicit `aria-label="Previous step"` / `"Next step"`).
+- Context-row peek lines are `<button>` (clickable to jump one step).
+- All chips reachable via Tab; focus order is title-bar → body → actions left-to-right → Prev → Next → context-prev → context-next.
+
+(End of iter-3 section. Iter-2 and iter-1 design preserved verbatim below.)
+
+---
+
+
+
+
+
+
+
+
 **Status**: DRAFT (Designer, iteration 2) · **Owner**: Designer · **Date**: 2026-04-27
 **Reads against**: `00-spec.md` (iter-2 § 1–10), `01-competitors.md`, iter-1 design (preserved below from line ~292), `docs/DESIGN-SYSTEM.md`
 

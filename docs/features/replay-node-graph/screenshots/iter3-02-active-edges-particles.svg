@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif">
+<defs><style>
+.bg{fill:#0E1115}.panel{fill:#151A20}.hair{stroke:#222932;stroke-width:1;fill:none}
+.txt{fill:#E5E9F0}.sec{fill:#9AA3AF}.ter{fill:#5C6573}
+.micro{font-size:10px;letter-spacing:0.08em;text-transform:uppercase}
+.meta{font-size:11px}.body{font-size:13px}.title{font-size:13px;font-weight:600}
+.mono{font-family:'SF Mono',Menlo,monospace}
+.lane-user{fill:#1B2F33}.lane-main{fill:#182B30}.lane-reason{fill:#1A2D31}.lane-tool{fill:#16282D}
+.k-asst{fill:#A5B4FC}.k-think{fill:#C4B5FD}.k-edit{fill:#60A5FA}.k-bash{fill:#FCA5A5}.k-read{fill:#86EFAC}
+.node{fill:#1A2128;stroke:#2A323D;stroke-width:1}
+</style></defs>
+<rect class="bg" width="1440" height="900"/>
+<rect class="panel" x="0" y="0" width="240" height="900"/>
+<line class="hair" x1="240" y1="0" x2="240" y2="900"/>
+<text class="micro sec" x="16" y="22">SESSIONS</text>
+<rect x="8" y="40" width="224" height="52" rx="6" fill="#1E2530"/>
+<text class="body txt" x="16" y="60">cargo refactor sweep</text>
+<text class="meta ter" x="16" y="78">PLAYING  frame 412</text>
+
+<g transform="translate(240,0)">
+<rect class="panel" width="1200" height="36"/>
+<line class="hair" x1="0" y1="36" x2="1200" y2="36"/>
+<g transform="translate(440,8)">
+<rect width="64" height="22" rx="11" fill="#7CC4FF"/><text class="meta" x="22" y="15" fill="#0E1115" font-weight="600">REPLAY</text>
+</g></g>
+<g transform="translate(240,36)">
+<rect class="panel" width="1200" height="40"/>
+<line class="hair" x1="0" y1="40" x2="1200" y2="40"/>
+<g transform="translate(20,12)">
+<rect width="16" height="16" rx="2" fill="#7CC4FF"/>
+<rect x="3" y="3" width="3" height="10" fill="#0E1115"/>
+<rect x="10" y="3" width="3" height="10" fill="#0E1115"/>
+<text class="meta sec" x="28" y="12">R</text><text class="meta sec" x="50" y="12">+</text>
+<text class="meta" x="170" y="12" fill="#7CC4FF" font-weight="600">2x</text>
+<text class="meta" x="276" y="12" fill="#7CC4FF" font-weight="600">F</text>
+</g>
+<text class="meta sec" x="1100" y="24">frame 412 / 6,318  +14:23</text>
+</g>
+
+<g transform="translate(264,84)">
+<rect width="1152" height="40" rx="6" fill="#12171D" stroke="#222932"/>
+<text class="micro ter" x="10" y="14">SCRUB MAP</text>
+<g opacity="0.7">
+<rect x="40" y="22" width="2" height="10" class="k-asst"/>
+<rect x="120" y="22" width="2" height="10" class="k-think"/>
+<rect x="180" y="22" width="2" height="10" class="k-read"/>
+<rect x="240" y="22" width="2" height="10" class="k-bash"/>
+<rect x="320" y="22" width="2" height="10" class="k-asst"/>
+<rect x="400" y="22" width="2" height="10" class="k-edit"/>
+<rect x="460" y="22" width="2" height="10" class="k-bash"/>
+<rect x="520" y="22" width="2" height="10" class="k-asst"/>
+<rect x="600" y="22" width="2" height="10" class="k-read"/>
+<rect x="680" y="22" width="2" height="10" class="k-think"/>
+<rect x="760" y="22" width="2" height="10" class="k-bash"/>
+<rect x="840" y="22" width="2" height="10" class="k-asst"/>
+<rect x="920" y="22" width="2" height="10" class="k-read"/>
+<rect x="1000" y="22" width="2" height="10" class="k-edit"/>
+</g>
+<line x1="404" y1="2" x2="404" y2="38" stroke="#7CC4FF" stroke-width="2"/>
+<g transform="translate(280,-66)">
+<rect width="280" height="60" rx="6" fill="#1E2530" stroke="#7CC4FF"/>
+<text class="micro" x="12" y="16" fill="#60A5FA">FILE_EDIT</text>
+<text class="meta sec" x="120" y="16">step 412 / 6,318</text>
+<text class="body mono txt" x="12" y="34" font-size="11">src/replay/flow/FlowCanvas.tsx</text>
+<text class="meta sec" x="12" y="50">142 ms . ok</text>
+</g>
+</g>
+<g transform="translate(264,138)">
+<rect width="772" height="710" rx="8" fill="#0F1318" stroke="#222932"/>
+<rect x="0" y="0" width="772" height="28" fill="#141A21"/>
+<line class="hair" x1="0" y1="28" x2="772" y2="28"/>
+<text class="micro ter" x="16" y="18">USER INPUT</text>
+<text class="micro ter" x="208" y="18">MAIN AGENT</text>
+<text class="micro ter" x="400" y="18">REASONING</text>
+<text class="micro ter" x="592" y="18">TOOLING</text>
+<line x1="193" y1="0" x2="193" y2="710" stroke="#1F2630"/>
+<line x1="386" y1="0" x2="386" y2="710" stroke="#1F2630"/>
+<line x1="579" y1="0" x2="579" y2="710" stroke="#1F2630"/>
+<rect x="1" y="29" width="192" height="680" class="lane-user" opacity="0.3"/>
+<rect x="194" y="29" width="192" height="680" class="lane-main" opacity="0.3"/>
+<rect x="387" y="29" width="192" height="680" class="lane-reason" opacity="0.3"/>
+<rect x="580" y="29" width="191" height="680" class="lane-tool" opacity="0.3"/>
+
+<g transform="translate(220,90)" opacity="0.45">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-asst"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-asst"/><text class="micro" x="20" y="11" fill="#A5B4FC">ASSISTANT</text></g>
+<text class="body txt" x="12" y="38">apply patch to canvas</text>
+<text class="meta sec" x="12" y="52">N-2</text>
+</g>
+
+<g transform="translate(412,170)" opacity="0.5">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-think"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-think"/><text class="micro" x="20" y="11" fill="#C4B5FD">THINK</text></g>
+<text class="body txt" x="12" y="38">verify lane bands fit</text>
+<text class="meta sec" x="12" y="52">N-1</text>
+</g>
+
+<g transform="translate(605,250)">
+<rect class="node" width="160" height="60" rx="6" stroke="#60A5FA" stroke-width="2"/>
+<rect width="6" height="60" rx="3" class="k-edit"/>
+<g transform="translate(14,12)"><rect width="14" height="14" rx="2" class="k-edit"/><text class="micro" x="20" y="11" fill="#60A5FA">FILE EDIT</text>
+<text class="meta sec" x="116" y="11">412</text></g>
+<text class="body mono txt" x="14" y="38" font-size="11">FlowCanvas.tsx</text>
+<text class="meta sec" x="14" y="54">142 ms . ok</text>
+</g>
+<circle cx="685" cy="280" r="36" fill="none" stroke="#60A5FA" stroke-width="1" opacity="0.4"/>
+<circle cx="685" cy="280" r="44" fill="none" stroke="#60A5FA" stroke-width="1" opacity="0.2"/>
+
+<g transform="translate(605,340)" opacity="0.6">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-bash"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-bash"/><text class="micro" x="20" y="11" fill="#FCA5A5">BASH FAIL</text></g>
+<text class="body mono txt" x="12" y="38" font-size="11">bun typecheck</text>
+<text class="meta sec" x="12" y="52">N+1 . exit 1</text>
+</g>
+
+<g transform="translate(412,420)" opacity="0.4">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-asst"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-asst"/><text class="micro" x="20" y="11" fill="#A5B4FC">ASSISTANT</text></g>
+<text class="body txt" x="12" y="38">repair the type</text>
+<text class="meta sec" x="12" y="52">N+2 future-fading</text>
+</g>
+
+<path d="M 360 118 C 386 130, 400 180, 412 198" stroke="#C4B5FD" stroke-width="1" fill="none" opacity="0.35"/>
+<path id="active-edge" d="M 552 198 C 580 220, 600 260, 605 280" stroke="#60A5FA" stroke-width="1.5" fill="none"/>
+<circle r="5" fill="#60A5FA" opacity="1"><animateMotion dur="0.4s" repeatCount="indefinite"><mpath xlink:href="#active-edge"/></animateMotion></circle>
+<circle r="3" fill="#60A5FA" opacity="0.6"><animateMotion dur="0.4s" begin="-0.075s" repeatCount="indefinite"><mpath xlink:href="#active-edge"/></animateMotion></circle>
+<circle r="2" fill="#60A5FA" opacity="0.3"><animateMotion dur="0.4s" begin="-0.15s" repeatCount="indefinite"><mpath xlink:href="#active-edge"/></animateMotion></circle>
+<path d="M 685 310 C 685 320, 685 340, 675 360" stroke="#FCA5A5" stroke-width="1" stroke-dasharray="4 2" fill="none" opacity="0.5"/>
+<path d="M 605 388 C 580 400, 552 420, 552 440" stroke="#A5B4FC" stroke-width="1" stroke-dasharray="4 2" fill="none" opacity="0.4"/>
+</g>
+<g transform="translate(1052,138)">
+<rect width="364" height="710" rx="8" fill="#151A20" stroke="#222932"/>
+<rect width="364" height="32" fill="#181E26"/>
+<line class="hair" x1="0" y1="32" x2="364" y2="32"/>
+<text class="micro sec" x="14" y="20">STEP INSPECTOR</text>
+<g transform="translate(12,44)">
+<rect width="340" height="88" rx="6" fill="#60A5FA" fill-opacity="0.08"/>
+<rect width="2" height="88" fill="#60A5FA"/>
+<g transform="translate(14,14)">
+<rect width="16" height="16" rx="3" class="k-edit"/>
+<text class="title" x="24" y="13" fill="#60A5FA">FILE EDIT</text>
+<text class="meta sec" x="280" y="13" text-anchor="end">412 / 6,318</text>
+</g>
+<text class="body mono txt" x="14" y="56">FlowCanvas.tsx</text>
+<text class="meta sec" x="14" y="74">142 ms . ok</text>
+</g>
+<g transform="translate(12,148)">
+<text class="meta sec" x="0" y="14">unified diff</text>
+<rect y="22" width="340" height="320" fill="#10151B" stroke="#1F2630" rx="4"/>
+<text class="body mono txt" x="12" y="42" font-size="11" fill="#FCA5A5">- ctx.fillStyle = "var(--kind)";</text>
+<text class="body mono txt" x="12" y="60" font-size="11" fill="#86EFAC">+ ctx.fillStyle = KIND_HEX[k];</text>
+<text class="body mono txt" x="12" y="80" font-size="11" fill="#5C6573">  ctx.fillRect(x, y, w, h);</text>
+<text class="body mono txt" x="12" y="108" font-size="11" fill="#FCA5A5">- // CSS vars fail in canvas</text>
+<text class="body mono txt" x="12" y="126" font-size="11" fill="#86EFAC">+ // literal hex source of truth</text>
+</g>
+<line class="hair" x1="0" y1="510" x2="364" y2="510"/>
+<text class="micro ter" x="14" y="528">ACTIONS</text>
+<g transform="translate(14,538)">
+<rect width="120" height="28" rx="6" fill="#1E2530" stroke="#222932"/>
+<text class="micro txt" x="12" y="18">OPEN IN FINDER</text>
+</g>
+<g transform="translate(140,538)">
+<rect width="100" height="28" rx="6" fill="#1E2530" stroke="#222932"/>
+<text class="micro txt" x="12" y="18">COPY PATH</text>
+</g>
+<g transform="translate(284,538)">
+<rect width="28" height="28" rx="6" fill="none" stroke="#222932"/><text x="10" y="20" fill="#9AA3AF" font-size="14">&lt;</text>
+<rect x="36" width="28" height="28" rx="6" fill="none" stroke="#222932"/><text x="46" y="20" fill="#9AA3AF" font-size="14">&gt;</text>
+</g>
+<line class="hair" x1="0" y1="588" x2="364" y2="588"/>
+<text class="micro ter" x="14" y="606">CONTEXT</text>
+<text class="meta sec" x="14" y="624">MAIN  &gt;  pm  &gt;  dev</text>
+<g transform="translate(14,640)">
+<text class="meta sec" x="0" y="12">&lt;</text>
+<text class="micro" x="16" y="12" fill="#C4B5FD">THINK</text>
+<text class="meta sec" x="64" y="12">verify lane bands fit</text>
+<text class="meta ter" x="320" y="12" text-anchor="end">N-1</text>
+</g>
+<g transform="translate(14,664)">
+<text class="meta sec" x="0" y="12">&gt;</text>
+<text class="micro" x="16" y="12" fill="#FCA5A5">BASH</text>
+<text class="meta sec" x="64" y="12">bun typecheck</text>
+<text class="meta ter" x="320" y="12" text-anchor="end">exit 1</text>
+</g>
+</g>
+
+<g transform="translate(264,872)">
+<text class="micro ter" x="0" y="12">2x  PLAYING  active edge inherits FILE_EDIT blue  particles flow into next failed bash</text>
+</g>
+
+</svg>

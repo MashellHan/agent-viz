@@ -6,8 +6,8 @@
   "status": "iterating",
   "_status_values": "in_progress | shipped | iterating | aborted | blocked",
   "_status_meaning": "iterating = iter-1 shipped 2026-04-28T01:09Z, iter-2 shipped 2026-04-28T06:55Z, iter-3 backlog (11 Sev3 follow-ups)",
-  "current_iteration": 2,
-  "current_phase": "shipped",
+  "current_iteration": 3,
+  "current_phase": "reviewer",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -27,6 +27,14 @@
           "started_at": "2026-04-28T12:55:00Z",
           "completed_at": "2026-04-28T13:13:00Z",
           "summary": "iter-2 spec prepended: animated Flow mode as the hero replay surface (claude-trace-replay-style topology with particles flowing along edges).",
+          "retry_count": 0
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "started_at": "2026-04-28T07:09:09Z",
+          "completed_at": "2026-04-28T07:21:00Z",
+          "summary": "iter-3 Sev1 visual hotfix spec. Root causes traced: drawFlowNode paints colored rect only, KindIcon+label overlay never implemented; Canvas2D silently drops CSS-var fillStyles collapsing kinds to dim color; activeEdge computes only one edge instead of chain; EdgeWithParticles uses useId() causing animateMotion cold-start each render. Prescribes DOM nodes layered over Canvas2D lane bands + chained spine + stable particle layer + KIND_META_HEX fallback. Right panel gets identity: 'STEP INSPECTOR' label + kind-tinted header + verb-rich Actions row + Context row. Layout: scrub-strip moves to top full-width. 25 new ACs (72-96) with hard real-Tauri-shell screenshot AC at #72.",
           "retry_count": 0
         }
       ]
@@ -49,6 +57,14 @@
           "completed_at": null,
           "summary": "ATTEMPTED TWICE, BOTH STALLED. Agent a7a1c740acfa9d7c8 stalled 13:24 after cp backup (planned 80KB Write); agent ae61ac01448722c6c stalled 13:54 same point; user interrupted 13:55. Root cause: Vertex/proxy idle timeout on long pre-Write reasoning. Fixed via cap-write-size hook (HARNESS-BACKLOG H-002). Awaiting redispatch.",
           "retry_count": 2
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "started_at": "2026-04-28T07:21:00Z",
+          "completed_at": "2026-04-28T07:40:00Z",
+          "summary": "iter-3 design: DOM-nodes-over-Canvas2D-lane-bands (fixes ctx.fillStyle var() silent fail). 12 new tokens + 7 new components + KIND_META_HEX/LANE_FILL_HEX literals. STEP INSPECTOR (titled bar + kind-tinted identity card + ActionChip row + Prev/Next docked + Context row); empty state shows KbdHints not 'click any frame'. ScrubMap moved to top spanning center+inspector with hairline drop. Chained edge spine + stable SVG path id so particles don't reset each frame. 4 SVG mockups (iter3-01..04).",
+          "retry_count": 0
         }
       ]
     },
@@ -88,6 +104,14 @@
           "completed_at": "2026-04-28T06:41:41Z",
           "summary": "Dispatched agent a9fcd5028753466b5; per HANDOFFS.md tail it implemented Tasks 11a-11g (FlowCanvas, EdgeWithParticles, MiniTimelineStrip, ActivePulse, FlowNode, LaneLabelStrip, CurrentStepPanel, FlowView), 190 tests pass (+19 net new), production build green, framer-motion lazy chunk 9.54KB. Real-shell screenshots deferred to QA per memory.",
           "retry_count": 0
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "started_at": "2026-04-28T07:40:00Z",
+          "completed_at": "2026-04-28T08:05:00Z",
+          "summary": "iter-3 visual hotfix shipped. Root cause confirmed: Canvas2D silently rejects var(--kind-*) strings. 3-layer render stack (Canvas2D lane bands → SVG edges/particles → DOM FlowNode articles); KIND_META_HEX/LANE_FILL_HEX literal tables; STEP INSPECTOR replaces CurrentStepPanel with titled bar+identity card+ActionChips+Prev/Next+Context+KbdHint empty state; ScrubMap moved top full-width. 328/328 vitest, typecheck+build clean. 5 real-shell PNGs captured on live ~7,500-span session — nodes show kind icons + colored stripes + summaries; edges + inspector verified. Known limitation: NodeDetailDrawer iter-2 copy 'Click any frame...' still overlays on a separate surface (non-blocking).",
+          "retry_count": 0
         }
       ]
     },
@@ -104,6 +128,18 @@
           "tests_failing": 0,
           "screenshots": 10,
           "videos": 8,
+          "retry_count": 0
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "started_at": "2026-04-28T08:05:30Z",
+          "completed_at": "2026-04-28T08:30:00Z",
+          "summary": "PASS_WITH_NOTES. 340/340 vitest, 5/5 iter-3 Playwright, cargo+typecheck+build clean. 23/25 iter-3 ACs VERIFIED via QA-captured real-Tauri-shell PNGs against live agent-viz session (1,649 spans). Iter-2 Sev1 conclusively dead — DOM nodes show kind icon+stripe+summary; chained Bezier + traveling particle confirmed; STEP INSPECTOR shows kind-aware actions (OPEN CHILD SESSION/COPY PROMPT for subagent_dispatch). 4 Sev3 (NodeDetailDrawer overlay, legacy iter-2 e2e broken, no .mov, AC88 autofollow not visually probed). 0 Sev1/Sev2.",
+          "tests_passing": 340,
+          "tests_failing": 0,
+          "screenshots": 5,
+          "videos": 0,
           "retry_count": 0
         }
       ]
@@ -153,6 +189,26 @@
     {
       "agent": "qa",
       "at": "2026-04-28T06:48:15Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "dev",
+      "at": "2026-04-28T07:13:37Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "dev",
+      "at": "2026-04-28T07:25:09Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "dev",
+      "at": "2026-04-28T08:07:59Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "reviewer",
+      "at": "2026-04-28T08:40:33Z",
       "handoff_logged": true
     }
   ],

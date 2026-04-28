@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif">
+<defs><style>
+.bg{fill:#0E1115}.panel{fill:#151A20}.hair{stroke:#222932;stroke-width:1;fill:none}
+.txt{fill:#E5E9F0}.sec{fill:#9AA3AF}.ter{fill:#5C6573}
+.micro{font-size:10px;letter-spacing:0.08em;text-transform:uppercase}
+.meta{font-size:11px}.body{font-size:13px}.title{font-size:13px;font-weight:600}
+.mono{font-family:'SF Mono',Menlo,monospace}
+.lane-user{fill:#1B2F33}.lane-main{fill:#182B30}.lane-reason{fill:#1A2D31}.lane-tool{fill:#16282D}
+.k-asst{fill:#A5B4FC}.k-think{fill:#C4B5FD}.k-read{fill:#86EFAC}
+.node{fill:#1A2128;stroke:#2A323D;stroke-width:1}
+.kbd{fill:#1E2530;stroke:#2A323D}
+</style></defs>
+<rect class="bg" width="1440" height="900"/>
+<rect class="panel" x="0" y="0" width="240" height="900"/>
+<line class="hair" x1="240" y1="0" x2="240" y2="900"/>
+<text class="micro sec" x="16" y="22">SESSIONS</text>
+<rect x="8" y="40" width="224" height="52" rx="6" fill="#1E2530"/>
+<text class="body txt" x="16" y="60">demo loop session</text>
+<text class="meta ter" x="16" y="78">240 frames . autoplay</text>
+
+<g transform="translate(240,0)">
+<rect class="panel" width="1200" height="36"/>
+<line class="hair" x1="0" y1="36" x2="1200" y2="36"/>
+<g transform="translate(440,8)">
+<rect width="64" height="22" rx="11" fill="#7CC4FF"/><text class="meta" x="22" y="15" fill="#0E1115" font-weight="600">REPLAY</text>
+</g></g>
+
+<g transform="translate(240,36)">
+<rect class="panel" width="1200" height="40"/>
+<line class="hair" x1="0" y1="40" x2="1200" y2="40"/>
+<g transform="translate(20,12)">
+<circle cx="8" cy="8" r="8" fill="#7CC4FF"/><polygon points="5,4 5,12 12,8" fill="#0E1115"/>
+<text class="meta" x="170" y="12" fill="#7CC4FF" font-weight="600">1x</text>
+<text class="meta" x="276" y="12" fill="#7CC4FF" font-weight="600">F</text>
+</g>
+</g>
+
+<g transform="translate(264,84)">
+<rect width="1152" height="40" rx="6" fill="#12171D" stroke="#222932"/>
+<text class="micro ter" x="10" y="14">SCRUB MAP . demo</text>
+<g opacity="0.7">
+<rect x="40" y="22" width="2" height="10" class="k-asst"/>
+<rect x="120" y="22" width="2" height="10" class="k-think"/>
+<rect x="200" y="22" width="2" height="10" class="k-read"/>
+<rect x="280" y="22" width="2" height="10" class="k-asst"/>
+<rect x="360" y="22" width="2" height="10" class="k-think"/>
+<rect x="440" y="22" width="2" height="10" class="k-read"/>
+<rect x="520" y="22" width="2" height="10" class="k-asst"/>
+<rect x="600" y="22" width="2" height="10" class="k-think"/>
+</g>
+<line x1="200" y1="2" x2="200" y2="38" stroke="#7CC4FF" stroke-width="2"/>
+</g>
+
+<g transform="translate(264,138)">
+<rect width="772" height="710" rx="8" fill="#0F1318" stroke="#222932"/>
+<rect x="0" y="0" width="772" height="28" fill="#141A21"/>
+<line class="hair" x1="0" y1="28" x2="772" y2="28"/>
+<text class="micro ter" x="16" y="18">USER INPUT</text>
+<text class="micro ter" x="208" y="18">MAIN AGENT</text>
+<text class="micro ter" x="400" y="18">REASONING</text>
+<text class="micro ter" x="592" y="18">TOOLING</text>
+<line x1="193" y1="0" x2="193" y2="710" stroke="#1F2630"/>
+<line x1="386" y1="0" x2="386" y2="710" stroke="#1F2630"/>
+<line x1="579" y1="0" x2="579" y2="710" stroke="#1F2630"/>
+<rect x="1" y="29" width="192" height="680" class="lane-user" opacity="0.3"/>
+<rect x="194" y="29" width="192" height="680" class="lane-main" opacity="0.3"/>
+<rect x="387" y="29" width="192" height="680" class="lane-reason" opacity="0.3"/>
+<rect x="580" y="29" width="191" height="680" class="lane-tool" opacity="0.3"/>
+
+<g transform="translate(220,200)" opacity="0.6">
+<rect class="node" width="140" height="56" rx="6"/>
+<rect width="4" height="56" rx="2" class="k-asst"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-asst"/><text class="micro" x="20" y="11" fill="#A5B4FC">ASSISTANT</text></g>
+<text class="body txt" x="12" y="38">demo response</text>
+</g>
+<g transform="translate(412,260)">
+<rect class="node" width="140" height="56" rx="6" stroke="#C4B5FD" stroke-width="2"/>
+<rect width="4" height="56" rx="2" class="k-think"/>
+<g transform="translate(12,12)"><rect width="14" height="14" rx="2" class="k-think"/><text class="micro" x="20" y="11" fill="#C4B5FD">THINK</text></g>
+<text class="body txt" x="12" y="38">demo reasoning . . .</text>
+</g>
+</g>
+<g transform="translate(1052,138)">
+<rect width="364" height="710" rx="8" fill="#151A20" stroke="#222932"/>
+<rect width="364" height="32" fill="#181E26"/>
+<line class="hair" x1="0" y1="32" x2="364" y2="32"/>
+<text class="micro sec" x="14" y="20">STEP INSPECTOR</text>
+<text class="micro ter" x="320" y="20">CMD\</text>
+
+<g transform="translate(24,80)">
+<text class="body txt" x="0" y="0">This panel narrates whatever step</text>
+<text class="body txt" x="0" y="20">the playhead is on.</text>
+
+<text class="body sec" x="0" y="68">Hit</text>
+<rect class="kbd" x="30" y="54" width="56" height="22" rx="4"/>
+<text class="micro txt" x="45" y="69">SPACE</text>
+<text class="body sec" x="92" y="68">to start replay,</text>
+
+<text class="body sec" x="0" y="104">or use</text>
+<rect class="kbd" x="44" y="90" width="22" height="22" rx="4"/>
+<text class="micro txt" x="51" y="105">&lt;</text>
+<text class="body sec" x="72" y="104">/</text>
+<rect class="kbd" x="80" y="90" width="22" height="22" rx="4"/>
+<text class="micro txt" x="87" y="105">&gt;</text>
+<text class="body sec" x="108" y="104">to step manually.</text>
+
+<line class="hair" x1="0" y1="140" x2="316" y2="140"/>
+
+<text class="body sec" x="0" y="174">Tip - every step here</text>
+<text class="body sec" x="0" y="194">corresponds to one node on the</text>
+<text class="body sec" x="0" y="214">canvas. The card above will</text>
+<text class="body sec" x="0" y="234">mirror its color and kind.</text>
+</g>
+
+<g transform="translate(24,400)" opacity="0.5">
+<rect width="316" height="88" rx="6" fill="#9AA3AF" fill-opacity="0.05" stroke="#222932" stroke-dasharray="4 3"/>
+<text class="micro ter" x="14" y="22">IDENTITY CARD</text>
+<text class="meta ter" x="14" y="44">(empty - waiting for first frame)</text>
+</g>
+</g>
+
+<g transform="translate(264,872)">
+<text class="micro ter" x="0" y="12">Demo loop running on canvas; inspector waits for user to take control</text>
+</g>
+
+</svg>

@@ -64,3 +64,60 @@ Pre-compact Lead, write here BEFORE compaction proceeds:
 - Tests: 150 passing. Typecheck clean. Cargo check clean.
 - 03-tech.md updated with full root cause + fix narrative under "Iter1 follow-up: GraphView real-shell fix".
 - New tests added: `tests/replay.layout.large.test.ts`, `tests/replay.graphView.test.tsx`, `tests/e2e/probe-graph.spec.ts`, `tests/e2e/capture-diff-drawer.spec.ts`.
+
+---
+
+## Compact event @ 2026-04-28T05:56:10Z
+
+Pre-compact Lead, write here BEFORE compaction proceeds:
+- Subagent currently dispatched (if any) and what you expect back:
+- Decisions you've made but not yet written to PIPELINE-STATE.json:
+- Assumptions you've been operating under that aren't in OPEN-QUESTIONS.md:
+- User instructions from this session that haven't been acted on yet:
+
+(If nothing relevant, write `(no volatile state)` and proceed.)
+
+---
+
+## Compact event @ 2026-04-28T05:56:46Z
+
+**In-flight subagents**: none. Designer iter-2 (`a7a1c740acfa9d7c8`) returned with full deliverables before compact. Backup designer (`ae61ac01448722c6c`) was killed via TaskStop.
+
+**Decisions not yet in PIPELINE-STATE.json**:
+- designer iter-2 → status=done. Summary: 1353-line 02-design.md prepended, 28 new tokens + 10 components added to DESIGN-SYSTEM.md (now 861 lines), 6 SVG mockups (`iter2-08..13-flow-*.svg`). All 5 open Qs resolved: stacked sub-bands inside MAIN AGENT with hue-shifted parent paths (cap depth 3 + ↳+N chip), 30s baked synthetic loop with 9 beats for empty-corpus demo, `--kind-skill-replay #CB75F4` to fix AA, pan-only no-zoom on band open, three-tier mini-timeline (ticks ≤400 / bucketing 400-1200 / heatmap ≥1200).
+- current_phase → dev.
+
+**Open assumptions**:
+- Dev iter-2 reuses iter-1 store/playhead/drawer; adds FlowCanvas (Canvas 2D + SVG particle overlay, lazy-imported, +40KB Framer Motion budget), LaneColumn, FlowNode, ActivePulse, EdgeWithParticles, MiniTimelineStrip, AgentFlowToolbar, CurrentStepPanel.
+- Replay becomes default mode `⌘1`; Swimlane demoted to `⌘2`.
+- Real-shell screenshot acceptance gate per binding policy.
+
+**User instructions not yet acted on**:
+- "watch dog应该只有一个就够了 那就是lead, 剩下的持续性应该让lead去监控 包括现在是谁卡在那个步骤 原因是什么 如何resume" — codify as feedback memory + refine single cron `082b62bf` to do PIPELINE-STATE introspection. Re-register cron as durable so it survives this compact.
+- Dispatch Dev iter-2 with ship-bar gate 7 (shared store invariant across F/T/G).
+
+**Watchdog state**: cron `082b62bf` every 12 min, session-only — needs durable re-registration after compact.
+
+---
+
+## Compact event @ 2026-04-28T06:03:36Z
+
+Pre-compact Lead, write here BEFORE compaction proceeds:
+- Subagent currently dispatched (if any) and what you expect back:
+- Decisions you've made but not yet written to PIPELINE-STATE.json:
+- Assumptions you've been operating under that aren't in OPEN-QUESTIONS.md:
+- User instructions from this session that haven't been acted on yet:
+
+(If nothing relevant, write `(no volatile state)` and proceed.)
+
+---
+
+## Compact event @ 2026-04-28T06:31:07Z
+
+Pre-compact Lead, write here BEFORE compaction proceeds:
+- Subagent currently dispatched (if any) and what you expect back:
+- Decisions you've made but not yet written to PIPELINE-STATE.json:
+- Assumptions you've been operating under that aren't in OPEN-QUESTIONS.md:
+- User instructions from this session that haven't been acted on yet:
+
+(If nothing relevant, write `(no volatile state)` and proceed.)

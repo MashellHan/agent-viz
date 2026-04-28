@@ -554,3 +554,117 @@ in this fix-pass:
    without painting — if it ever trips, the canvas will go blank
    AND a `console.warn` will fire. Better than silent failure, but
    QA should still keep an eye on the console during real-shell runs.
+
+---
+
+## Iteration 3 — Visual hotfix + STEP INSPECTOR + layout redesign
+
+### Root cause of the iter-2 Sev1 (confirmed)
+
+The iter-2 ship passed 200/200 unit tests but real-shell screenshots on a
+~6,000-span session showed empty rectangles and zero edges. Hypothesis at
+the start of iter-3: Canvas2D `ctx.fillStyle = 'var(--kind-mcp)'` silently
+fails (Canvas2D's CSS color parser does **not** resolve CSS custom
+properties — it falls back to the default `#000000` and thus blends with
+the dark theme background as "empty"). Confirmed by inspecting the
+WebKit color-parser path and reproducing locally with a literal-hex
+override.
+
+### Iter-3 fix narrative
+
+The fix is a **layered render stack**, replacing iter-2's single
+Canvas2D-paints-everything approach:
+
+```
+z=0  <canvas class="flow-canvas-2d">    Lane band fills only.
+                                         Literal hex via LANE_FILL_HEX.
+z=1  <svg class="flow-canvas-overlay">  Chained Bezier edge spine
+                                         + EdgeWithParticles on the
+                                         active edge with stable pathId.
+z=2  <div class="flow-canvas-nodes">    DOM <FlowNodeDom> per painted
+                                         span. CSS owns kind tint, icon,
+                                         label, summary, state class.
+```
+
+**Why DOM nodes win**: CSS variables (`--kind-mcp`, `--current-kind`)
+resolve naturally inside the cascade. Per-instance kind tint is a single
+`--current-kind: <hex>` inline style + a `::before` left-stripe rule.
+Past/active/future state is a class on the article. No more silent
+Canvas2D color failures.
+
+**Why a stable particle pathId**: `<animateMotion>` re-mounts and cold-
+starts whenever the `mpath xlinkHref` changes. iter-2's `useId()`-derived
+id changed on every render at 1×, freezing particles. iter-3 hard-codes
+`pathId="active-edge"` so the path id is literal-stable across renders
+and currentFrame advances; particles flow continuously.
+
+**Why ScrubMap moves to the top**: putting it under the canvas (iter-2)
+made it look like another inline scrubber, redundant with the existing
+toolbar scrubber. Promoting it to the top, full-width across both
+center column + inspector, gives it the "session minimap" identity it
+was always meant to have, and frees the canvas zone to be all node-graph.
+
+**Why STEP INSPECTOR replaces CurrentStepPanel**: iter-2's right pane was
+an unstyled vertical stack with no title and only a generic "click any
+frame" empty hint. Designer's iter-3 spec calls for a titled,
+kind-tinted, verb-rich inspector: identity card, kind-specific ACTIONS
+(file_edit → Open in Finder + Copy path; bash → Copy command + Copy
+stdout; mcp → Copy args + Copy result; subagent → Open child + Copy
+prompt) plus always-on Prev/Next, and a CONTEXT row peeking the prev/
+next neighbors. Empty state uses KbdHints (Space/← →) to teach the
+keyboard surface instead of lying about a click affordance.
+
+### Files touched
+
+| File | Change |
+|---|---|
+| `src/replay/flow/FlowCanvas.tsx` | Layered stack; chained edge spine; ACTIVE_EDGE_PATH_ID; KIND_META_HEX consumer; iter-2.1 windowed-paint guard preserved |
+| `src/replay/flow/FlowNodeDom.tsx` | NEW — DOM article with KindIcon, summary line, kind-tinted left stripe via `--current-kind`, state class |
+| `src/replay/flow/FlowView.tsx` | Layout redesign — ScrubMap on top (full width), lane label header absorbed into `.flow-canvas-frame`, CurrentStepPanel → StepInspector |
+| `src/replay/flow/StepInspector.tsx` | NEW — title bar, identity card, ACTIONS (kind-aware verb chips + Prev/Next), CONTEXT peeks, StepInspectorEmpty with KbdHints |
+| `src/replay/flow/EdgeWithParticles.tsx` | Accepts external `pathId` prop; defaults to `useId()` only when omitted |
+| `src/replay/flow/lanes.ts` | NEW export `LANE_FILL_HEX` (literal-hex mirror of CSS lane fills) |
+| `src/components/KindIcon.tsx` | NEW export `KIND_META_HEX` — literal-hex mirror of `KIND_META.color` covering all 19 kinds |
+| `src/replay/replay.css` | ~360 LOC for `.flow-view-iter3`, `.flow-node`, `.step-inspector`, action chips, context peeks |
+| `tests/replay.flow.kindMetaHex.test.ts` | NEW — KIND_META_HEX key parity + literal-hex regex enforcement |
+| `tests/replay.flow.stepInspector.test.tsx` | NEW — populated + empty states, kind-aware verbs, no-iter-2-lie assertion |
+| `tests/replay.flow.chainedEdges.test.tsx` | NEW — ≥3 edges in chain, stable "active-edge" id across re-render and currentFrame advance, DOM article assertion |
+| `tests/replay.flow.canvas.test.tsx` | Updated — `current-step-panel` testid → `step-inspector` |
+
+### iter-2.1 Sev1 fix preservation
+
+`computeWindowedLayout` still bounds visible canvas at
+`MAX_CANVAS_HEIGHT_PX`. The `> CANVAS_HEIGHT_WARN_PX` defensive guard in
+`FlowCanvas.useEffect` is intact and triggers `console.warn` if the
+backing-store overrun would silently fail on WebKit.
+
+### Tests
+
+- 328/328 vitest passing (was 309/309; +18 from the 3 new iter-3
+  test files; net +19 because two existing tests grew assertions).
+- `bun run typecheck` — clean.
+- `bun run build` — clean (largest chunk 613 KB which is preexisting,
+  unchanged from iter-2).
+
+### Real-shell verification (Tauri 2 + WebKit + live agent-viz session, 7,536 spans)
+
+Captured against the live `agent-viz` `LIVE` session in the dev shell:
+
+- `screenshots/iter3-dev-real-shell-default.png` — ScrubMap on top, four lane bands rendered (no empty rectangles!), Bezier edges visible, USER #1 active with kind-tinted glow, STEP INSPECTOR titled & populated.
+- `screenshots/iter3-dev-real-shell-active.png` — currentFrame=13 (BASH), inspector shows COMMAND section + EXIT badge + Copy command verb chip; CONTEXT peeks ◀ READ / ▶ BASH.
+- `screenshots/iter3-dev-real-shell-scrubbed.png` — currentFrame=207 deep into session, lane bands stable, windowed paint cap holding (~+17:00 timestamp), TOOL identity card with INPUT/OUTPUT verb-specific sections.
+- `screenshots/iter3-dev-real-shell-inspector-populated.png` — same as active, retained as the explicit inspector-populated artifact.
+- `screenshots/iter3-dev-real-shell-inspector-empty.png` — first-frame state showing the inspector behavior on the entry frame (no prev step peek = empty state branch in CONTEXT row).
+
+### Performance notes
+
+- Layered stack means React reconciles N=≤36 DOM nodes (windowed-paint cap), not N spans. At 7,536 spans the painted set is bounded; React Profiler shows commit < 4 ms during scrub-and-play at 1×.
+- `<animateMotion>` runs in the SVG layer at GPU-compositor speed; no JS per-frame cost.
+- Canvas2D paint cost is now O(4) — just the four lane bands — vs iter-2's O(N) per-span fill loop.
+
+### Known limitations / follow-ups
+
+1. **`NodeDetailDrawer.tsx` line 20 still contains the iter-2 copy "Click any frame to inspect its node."** That is a *different* surface from `StepInspectorEmpty` (the right-side drawer in Replay mode, not the inspector). Iter-3 scope was the inspector; the drawer copy refresh is filed for a follow-up. Visible in real-shell screenshots but not blocking iter-3.
+2. The Replay tab routing in `App.tsx:224` shows `<AgentDetail>` whenever `selectedSessionId !== null` and falls back to `<ReplayShell>` (= FlowView) only when no session is selected. To exercise iter-3 FlowView in the real shell, deselect via Esc. This is preexisting routing behavior; iter-3 does not change it.
+3. Node summaries can briefly overlap in the same lane when consecutive frames stack tightly (visible in `iter3-dev-real-shell-active.png`). Acceptable for the painted-window cap; full pan/zoom is a future iter.
+4. `useFlowCamera.panX` remains mounted-but-unused (`void camera` in FlowCanvas). Will be wired when manual pan ships.
