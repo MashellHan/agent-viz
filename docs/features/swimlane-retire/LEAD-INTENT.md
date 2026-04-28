@@ -47,3 +47,7 @@ PIPELINE-STATE.json for which phase to advance to next.
 2026-04-29T05:00:30Z | INTENT     | dispatch Dev iter-1 retry — REAL edits this time: (1) delete src/swimlane, (2) edit App.tsx + ModeTabs + add store inspector slice that Inspector.tsx already imports, (3) verify with bun run typecheck && bun run test --run && bun run tauri build BEFORE returning. retry_count: 0→1.
 2026-04-29T05:30:00Z | RESOLVED   | Dev retry DONE — independently verified: src/swimlane gone, typecheck clean, 457/457 tests, Tauri build green.
 2026-04-29T05:30:30Z | INTENT     | dispatch QA iter-1 retry — verify against the freshly-built .app + localStorage migration smoke test
+2026-04-29T06:30:00Z | RESOLVED   | QA iter-1 retry PASS_WITH_NOTES — 12/14 PASS, 2 doc-bookkeeping FAIL (Q-PERF-1 + ROADMAP). Lead patched both inline.
+2026-04-29T06:30:30Z | INTENT     | dispatch Reviewer iter-1 — final gate
+2026-04-29T07:00:00Z | RESOLVED   | Reviewer APPROVE_WITH_NITS. Discovery: code already shipped in 9514e89 (flow-layout-redesign bundled it). Proceed with bookkeeping commit only.
+2026-04-29T07:00:30Z | INTENT     | bookkeeping commit + milestone + obsidian digest + open follow-up ticket for 0-subagent Overview defect

@@ -18,20 +18,16 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 
 ## Now (P0 — actively building)
 
-### swimlane-live-view — v0.2 hero
-- **Why**: PRD F1 + US-1. session-foundation gave us the typed event stream;
-  the swimlane is the user-visible visualization that turns 5+ parallel
-  Claude Code terminals into a single glanceable wall-clock dot-flow. Without
-  this view, v0.2 ships only "a list" — which `claude-code-log` and
-  `Stargx/claude-code-dashboard` already give for free.
-- **Owner-ish hint**: UI-heavy. Dev consumes existing IPC
-  (`listSessions` / `getSessionSpans` / `onSessionUpdated`) — no new Tauri
-  commands. Performance cliff to watch: 30 lanes × 60-min span @ 30 fps.
-- **Complexity**: L.
-- **Source**: PRD F1 (US-1) + agents-observe as visual reference (and
-  competitive target — we differ on time axis and dot typing; see
-  `docs/features/swimlane-live-view/01-competitors.md`).
-- **Spec**: `docs/features/swimlane-live-view/00-spec.md`
+### swimlane-live-view — RETIRED 2026-04-29 (was v0.2 hero)
+- **Status**: removed in `swimlane-retire` (commit pending). After 3 iterations of
+  polish the user's "still cluttered" complaint persisted. Competitive scan
+  (LangSmith / Datadog APM / Temporal UI / Langfuse) confirmed nobody ships a
+  multi-session aerial timeline; all converge on list + drilldown + topology.
+  Jobs now covered by sidebar Active/Idle/Ended tabs (triage), ⌘3 Overview
+  (live topology), ⌘1 Flow ScrubMap (forensic replay).
+- **Resurrection**: `git show e8a6295`. Working artifacts preserved at
+  `docs/features/swimlane-live-view/` as historical record.
+- **Spec**: `docs/features/swimlane-retire/00-spec.md` (removal spec, 14 ACs)
 
 ### replay-node-graph — v0.4 core / app-default (REPOSITIONED 2026-04-27 iter-2)
 - **Why**: PRD F2 + US-2. Single-session deep replay — pick one session, hit
@@ -107,12 +103,53 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 - **Competitors**: `docs/features/session-agent-detail/01-competitors.md`
 - **Open questions**: `docs/features/session-agent-detail/OPEN-QUESTIONS.md`
 
-> **Sequencing note**: All three Now items are P0 and may run in parallel.
+### perf-monitoring — v0.4.2 cross-cutting (ADDED 2026-04-28)
+- **Why**: Today the app has effectively zero structured perf telemetry.
+  `tracing = "0.1"` is in `Cargo.toml` but no `tracing-subscriber` is
+  configured, so all `tracing::` calls write to /dev/null. The frontend
+  has 3 lone `performance.now()` sites and zero aggregation. The user
+  reports lag verbatim in: session switching, mode toggling (⌘1/⌘2/⌘3),
+  swimlane scroll, large-corpus hydrate. `ARCHITECTURE.md` line 79
+  already warns the cold-start scan headroom is thin (~2.0 s on 776
+  sessions). Without instrumentation we are guessing; without a CI
+  budget guard the next feature regresses cold-start and we won't know
+  until a user complains. Lands three layers: (1) always-on coarse
+  phase markers (`perf::emit_phase` Rust + `perf.recordPhase` TS) on
+  4 cold-start phases + every mode/page switch; (2) on-demand fine-
+  grain Tracy spans gated behind a `dev-profiling` Cargo feature +
+  in-app `?perf=hud` overlay; (3) checked-in `perf-budgets.json` +
+  Vitest harness that fails CI when p95 exceeds budget by >10%.
+- **Owner-ish hint**: cross-cutting (Rust + TS + CI). Touches
+  `src-tauri/src/lib.rs`, new `src-tauri/src/perf/` module, new
+  `src/perf/` module, `src/App.tsx` instrumentation hooks, new
+  `tests/perf/` Vitest harness, new `perf-budgets.json` at repo root,
+  new `.github/workflows/perf.yml`. Minimal file overlap with the
+  in-flight P0 trio (replay-node-graph iter-3 / session-agent-detail
+  / swimlane-retire) — runs in parallel.
+- **Complexity**: M.
+- **Source**: User dogfood lag complaints (2026-04-28 brief) +
+  `ARCHITECTURE.md` headroom warning + the three already-shipped P0s
+  having zero perf guard.
+- **Spec**: `docs/features/perf-monitoring/00-spec.md` (21 ACs across
+  3 layers + cross-cutting; mandatory iter-1 baselining task at AC18)
+- **Competitors**: `docs/features/perf-monitoring/01-competitors.md`
+  (5 deeply analyzed: VS Code, Sentry Performance, CodSpeed,
+  Lighthouse CI, Tauri+tracing-tracy; tail of 5 noted-not-deep)
+- **Open questions**: `docs/features/perf-monitoring/OPEN-QUESTIONS.md`
+  (5 Q-DEV + 2 Q-DESIGN)
+
+> **Sequencing note**: All four Now items are P0 and may run in parallel.
 > session-agent-detail is a v0.4.1 hotfix layered on top of the shipped
-> replay-node-graph v0.4; it reuses the same data plane and design system. They share the data plane (session-foundation
-> IPC) and the design system (canonical kind→color table); no architectural
-> conflict. Dev can start replay-node-graph as soon as Designer hands off
-> 02-design.md, even while swimlane is still iterating.
+> replay-node-graph v0.4; it reuses the same data plane and design system.
+> perf-monitoring is a v0.4.2 cross-cutting feature whose touched files
+> (`lib.rs`, new `src/perf/` + `src-tauri/src/perf/` + `tests/perf/`,
+> instrumentation hooks in `App.tsx`) overlap minimally with the other
+> three; landing it concurrently means each in-flight feature inherits
+> the budget guard from day one rather than baselining against a moving
+> target later. They share the data plane (session-foundation IPC) and
+> the design system (canonical kind→color table); no architectural
+> conflict. Dev can start replay-node-graph as soon as Designer hands
+> off 02-design.md, even while swimlane is still iterating.
 
 ---
 
@@ -151,6 +188,24 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 ---
 
 ## Recently added
+
+- **2026-04-28 (perf-monitoring)** — `perf-monitoring` inserted as Now/P0
+  v0.4.2 cross-cutting. Three-layer design: (1) always-on coarse phase
+  markers on 4 cold-start phases + mode/page switches; (2) on-demand
+  Tracy spans gated behind `dev-profiling` Cargo feature + in-app
+  `?perf=hud` overlay; (3) checked-in `perf-budgets.json` + Vitest
+  harness that fails CI on >10% p95 regression. 21 ACs including a
+  mandatory iter-1 baselining task (AC18) — refused to ship arbitrary
+  budget numbers. CI guard requires `[perf-budget-bump]` in PR
+  description AND `# baseline_commit_rationale: <text>` line in the
+  budget JSON to allow loosening. 5 deep competitors (VS Code, Sentry,
+  CodSpeed, Lighthouse CI, Tauri+tracing-tracy); tail of 5 noted.
+  Differentiation: local-first (no SaaS) + Tauri-IPC-tuned regression
+  guard + per-feature attribution from day one (avoids VS Code's
+  "self-report or we don't measure" trap). Nothing bumped — runs
+  parallel with the existing P0 trio because file overlap is minimal
+  and landing concurrently lets each in-flight feature inherit the
+  budget guard rather than baselining against a moving target.
 
 - **2026-04-28** — `session-agent-detail` inserted as Now/P0 v0.4.1
   hotfix. After v0.4 Replay shipped, first real dogfood pass exposed 5

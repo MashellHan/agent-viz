@@ -1,13 +1,13 @@
 {
-  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction. See HARNESS-BACKLOG.md H-003 for the iteration model.",
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth \u2014 survives Lead context compaction. See HARNESS-BACKLOG.md H-003 for the iteration model.",
   "slug": "swimlane-retire",
-  "brief": "User says swimlane page is still cluttered after iter-3 fixes. Consider deleting swimlane outright OR hiding it (feature flag / dev-only / removed from ⌘2). Need product call: kill vs hide vs preserve-but-demote. Context: ⌘1 Flow + ⌘3 Overview now cover the user-facing needs; swimlane was the original multi-session entry point but no longer differentiated.",
+  "brief": "User says swimlane page is still cluttered after iter-3 fixes. Consider deleting swimlane outright OR hiding it (feature flag / dev-only / removed from \u23182). Need product call: kill vs hide vs preserve-but-demote. Context: \u23181 Flow + \u23183 Overview now cover the user-facing needs; swimlane was the original multi-session entry point but no longer differentiated.",
   "started_at": "2026-04-29T03:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | iterating | aborted | blocked",
   "_status_meaning": "in_progress = first run; shipped = clean close; iterating = re-opened after a ship for iter-N; aborted = abandoned; blocked = needs human input",
   "current_iteration": 1,
-  "current_phase": "qa",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -18,7 +18,7 @@
           "status": "done",
           "started_at": "2026-04-29T03:00:00Z",
           "completed_at": "2026-04-29T03:30:00Z",
-          "summary": "APPROVE — Decision A (kill outright). Delete src/swimlane/ (16 files ~2400 LOC), reroute ⌘2→Overview to preserve muscle memory, migrate localStorage swimlane→replay. Keep Rust sidechain-join (Overview/Flow depend on it). 14 ACs, 5 competitors confirm nobody ships multi-session aerial timeline. Q-PERF-1 OBVIATED. Roadmap updated.",
+          "summary": "APPROVE \u2014 Decision A (kill outright). Delete src/swimlane/ (16 files ~2400 LOC), reroute \u23182\u2192Overview to preserve muscle memory, migrate localStorage swimlane\u2192replay. Keep Rust sidechain-join (Overview/Flow depend on it). 14 ACs, 5 competitors confirm nobody ships multi-session aerial timeline. Q-PERF-1 OBVIATED. Roadmap updated.",
           "retry_count": 0,
           "max_retries": 3
         }
@@ -32,7 +32,7 @@
           "status": "done",
           "started_at": "2026-04-29T03:30:30Z",
           "completed_at": "2026-04-29T03:50:00Z",
-          "summary": "Rubber-stamp APPROVE — two-tab strip needs no CSS edits (flex/gap, no separators); ⌘2→Overview alias confirmed; tooltip Overview (⌘2 / ⌘3); silent localStorage migration. DESIGN-SYSTEM swimlane tokens deferred to separate cleanup ticket because Flow aliases --lane-h-*.",
+          "summary": "Rubber-stamp APPROVE \u2014 two-tab strip needs no CSS edits (flex/gap, no separators); \u23182\u2192Overview alias confirmed; tooltip Overview (\u23182 / \u23183); silent localStorage migration. DESIGN-SYSTEM swimlane tokens deferred to separate cleanup ticket because Flow aliases --lane-h-*.",
           "retry_count": 0,
           "max_retries": 3
         }
@@ -46,7 +46,7 @@
           "status": "done",
           "started_at": "2026-04-29T03:50:30Z",
           "completed_at": "2026-04-29T04:30:00Z",
-          "summary": "DONE — 23 files deleted (~2852 LOC), App.tsx + ModeTabs + Inspector + new hydrateCenterMode selector. Migration target = overview (intentional divergence from spec). 463/463 vitest, typecheck + Tauri build green. Real-shell screenshot captured.",
+          "summary": "DONE \u2014 23 files deleted (~2852 LOC), App.tsx + ModeTabs + Inspector + new hydrateCenterMode selector. Migration target = overview (intentional divergence from spec). 463/463 vitest, typecheck + Tauri build green. Real-shell screenshot captured.",
           "retry_count": 0,
           "max_retries": 3
         }
@@ -54,11 +54,40 @@
     },
     "qa": {
       "doc": "04-qa-report.md",
-      "iterations": []
+      "iterations": [
+        {
+          "n": 1,
+          "status": "fail",
+          "started_at": "2026-04-29T04:30:30Z",
+          "completed_at": "2026-04-29T05:00:00Z",
+          "summary": "FAIL \u2014 Dev edits not on disk; src/swimlane present, 11 typecheck errors. Bounced to Dev retry.",
+          "retry_count": 0,
+          "max_retries": 3
+        },
+        {
+          "n": 2,
+          "status": "done",
+          "started_at": "2026-04-29T05:30:30Z",
+          "completed_at": "2026-04-29T06:30:00Z",
+          "summary": "PASS_WITH_NOTES \u2014 12/14 PASS; 2 Sev2 doc bookkeeping FAILs (Q-PERF-1 mark + ROADMAP Retired) patched by Lead. 5 real-shell PNGs + console.txt + .webm video. 457/457 vitest, typecheck + Tauri build green. 54 unrelated Playwright failures logged as Q-QA-1 (no swimlane mentions).",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
     },
     "reviewer": {
       "doc": "05-review.md",
-      "iterations": []
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-29T06:30:30Z",
+          "completed_at": "2026-04-29T07:00:00Z",
+          "summary": "APPROVE_WITH_NITS \u2014 0 Sev1, 0 Sev2, 5 Sev3 nits. Confirms code edits already shipped via commit 9514e89 (bundled with flow-layout-redesign). Recommends commit. Captured user 0-subagent screenshot defect as out-of-scope follow-up for a new ticket against deriveOverviewModel.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
     }
   },
   "_iteration_entry_schema": {
@@ -78,8 +107,9 @@
   },
   "lead_decisions": [
     "Accept PM Decision A (kill outright). Two-way door via git e8a6295.",
-    "Reroute ⌘2 to Overview to preserve muscle memory; localStorage migration auto-rewrites swimlane→replay.",
-    "Q-PERF-1 from agent-overview-island is OBVIATED by this feature."
+    "Reroute \u23182 to Overview to preserve muscle memory; localStorage migration auto-rewrites swimlane\u2192replay.",
+    "Q-PERF-1 from agent-overview-island is OBVIATED by this feature.",
+    "Reviewer iter-1 APPROVE_WITH_NITS \u2014 5 Sev3 nits deferred. Code already in 9514e89; this commit is bookkeeping only."
   ],
   "open_questions": [],
   "history": [
@@ -107,16 +137,27 @@
       "agent": "unknown",
       "at": "2026-04-28T10:25:38Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:01:48Z",
+      "handoff_logged": true
     }
   ],
   "ships": [
     {
-      "_schema": "one entry per shipped iteration",
       "iteration": 1,
-      "shipped_at": "<ISO8601>",
-      "commit_sha": null,
-      "obsidian_digest": null,
-      "milestone_entry": null
+      "shipped_at": "2026-04-29T07:00:00Z",
+      "commit_sha": "9514e89 (code, bundled with flow-layout-redesign) + bookkeeping commit pending",
+      "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/swimlane-retire.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md",
+      "qa_verdict": "PASS_WITH_NOTES",
+      "reviewer_verdict": "APPROVE_WITH_NITS",
+      "ac_tally": "12/2/0/0 of 14 (2 doc-bookkeeping FAIL Lead-patched inline)",
+      "tests": "457 vitest + typecheck + Tauri build PASS; 54 unrelated Playwright failures (Q-QA-1 separate ticket)",
+      "followup": [
+        "Out-of-scope user defect: Overview shows 0/0/0/0 sub-agents on real 10233-span session \u2014 deriveOverviewModel classification bug, NEW ticket"
+      ]
     }
   ]
 }

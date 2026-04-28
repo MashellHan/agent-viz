@@ -51,7 +51,7 @@
     "Q-DESIGN-2 [Sev2] main-card visually larger vs uniform",
     "Q-DESIGN-3 [Sev2] grandchild handling (+1 pip vs second-tier)",
     "Q-DESIGN-4 [Sev3] reuse Replay edge particle vs new visual",
-    "Q-PERF-1 [Sev2 \u2014 separate ticket] swimlane laggy+unclear \u2192 swimlane-perf-pass"
+    "Q-PERF-1 [OBVIATED 2026-04-29 by swimlane-retire — surface removed]"
   ],
   "history": [
     {
