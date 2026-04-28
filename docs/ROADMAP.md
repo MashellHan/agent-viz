@@ -33,7 +33,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   `docs/features/swimlane-live-view/01-competitors.md`).
 - **Spec**: `docs/features/swimlane-live-view/00-spec.md`
 
-### replay-node-graph — v0.3 hero (PROMOTED 2026-04-27)
+### replay-node-graph — v0.4 core / app-default (REPOSITIONED 2026-04-27 iter-2)
 - **Why**: PRD F2 + US-2. Single-session deep replay — pick one session, hit
   play, watch the agent + sub-agent + tool-call story unfold frame by frame.
   The user explicitly named this as a v0.3 ship-bar alongside swimlane,
@@ -56,9 +56,60 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 - **Spec**: `docs/features/replay-node-graph/00-spec.md`
 - **Competitors**: `docs/features/replay-node-graph/01-competitors.md`
 - **Open questions**: `docs/features/replay-node-graph/OPEN-QUESTIONS.md`
+### replay-node-graph iter-3 — v0.4.1 visual-regression hotfix (RE-OPENED 2026-04-28)
+- **Why**: Real-Tauri-shell test on a ~6,318-span session showed iter-2's
+  Flow canvas painting empty rectangles (no icon, no label, no color
+  differentiation), no chained Bezier edges, no traveling particles, and
+  a right panel whose purpose the user could not infer in 3 seconds. User
+  verbatim: "你这页面 你能交付?". QA + Reviewer signed off iter-2 on
+  Playwright/jsdom fixtures that masked all five gaps. iter-3 fixes the
+  rendering primitives (root cause: Canvas2D can't resolve `var()`
+  colors + `drawFlowNode` never paints icon/text + only one edge ever
+  computed + `<animateMotion>` remounts every frame), redesigns the
+  layout (scrub-strip moves to top full-width, lane labels absorbed into
+  canvas frame), and gives the right panel a labeled "Step Inspector"
+  identity with kind-tinted header card + verb-rich Actions row + prev/
+  next Context peek. Codifies QA discipline: real-Tauri-shell screenshot
+  on a ≥5,000-span session is the primary acceptance evidence.
+- **Owner-ish hint**: UI-heavy. Touches FlowCanvas, FlowNode,
+  CurrentStepPanel, EdgeWithParticles, FlowView, replay.css. No new IPC.
+- **Complexity**: M.
+- **Source**: User dogfood feedback 2026-04-28.
+- **Spec**: `docs/features/replay-node-graph/00-spec.md` (iter-3 section
+  prepended; iter-2 + iter-1 preserved verbatim below)
+- **Competitors**: `docs/features/replay-node-graph/01-competitors.md`
+  (iter-3 refresh appended: Agent Flow patoles, Datadog APM Trace View,
+  LangSmith/Langfuse cluster)
+- **Open questions**: `docs/features/replay-node-graph/OPEN-QUESTIONS.md`
+  (5 new Q-DEV / Q-DESIGN items appended for iter-3)
 
-> **Sequencing note**: Both Now items are P0 and may run in parallel within
-> the same v0.2/v0.3 window. They share the data plane (session-foundation
+
+### session-agent-detail — v0.4.1 hotfix (ADDED 2026-04-28)
+- **Why**: First dogfood of the shipped v0.4 Replay page surfaced 5
+  concrete breakages: sidebar is one flat ever-list (needs Active/Idle/
+  Ended tabs, default Active); center pane shows multiple sessions when
+  the user already picked one (needs single-session scope); no per-
+  session sub-agent status roll-up (active/done/failed/stuck); main
+  timeline overlapping dots unreadable; sessions+sub-agents labelled
+  with opaque ids instead of real titles. Without this, Replay demos
+  but doesn't triage — same UX failure as the structured-log viewers
+  we ship to beat.
+- **Owner-ish hint**: UI-heavy. Reuses existing IPC + parser; introduces
+  a new Agent Detail center-pane component, lifecycle tabs in sidebar,
+  derived-title helper, files-touched aggregator, STUCK heuristic
+  (parent-live + no return + 60s span gap). Adds activity mini-strip
+  (40px) that replaces the over-dense main timeline; full-density
+  inspection moves to ⌘1 Replay tab. Multi-session swimlane preserved
+  unchanged at ⌘2.
+- **Complexity**: M.
+- **Source**: User dogfood feedback 2026-04-28 (5 explicit requests).
+- **Spec**: `docs/features/session-agent-detail/00-spec.md`
+- **Competitors**: `docs/features/session-agent-detail/01-competitors.md`
+- **Open questions**: `docs/features/session-agent-detail/OPEN-QUESTIONS.md`
+
+> **Sequencing note**: All three Now items are P0 and may run in parallel.
+> session-agent-detail is a v0.4.1 hotfix layered on top of the shipped
+> replay-node-graph v0.4; it reuses the same data plane and design system. They share the data plane (session-foundation
 > IPC) and the design system (canonical kind→color table); no architectural
 > conflict. Dev can start replay-node-graph as soon as Designer hands off
 > 02-design.md, even while swimlane is still iterating.
@@ -101,6 +152,57 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 
 ## Recently added
 
+- **2026-04-28** — `session-agent-detail` inserted as Now/P0 v0.4.1
+  hotfix. After v0.4 Replay shipped, first real dogfood pass exposed 5
+  blocking UX gaps (flat sidebar, multi-session center pane, no sub-
+  agent status roll-up, unreadable timeline, opaque ids). Spec defines
+  Active/Idle/Ended sidebar tabs (default Active), single-session Agent
+  Detail center pane, sub-agent status cards with active/done/failed/
+  stuck/idle taxonomy, precise STUCK definition (parent-live + no
+  return + 60s gap), session-wide files-touched aggregation with
+  reveal-in-Finder, and a 40px activity mini-strip that replaces the
+  dense timeline. 47 ACs. 5 competitors analyzed (LangSmith,
+  Braintrust, Phoenix, Cursor, claude-trace-replay). Differentiation:
+  STUCK detection + sub-agent status roll-up + session-wide files-
+  touched are unique across the field. Nothing bumped — runs parallel
+  with swimlane and replay-node-graph; both shipped features are
+  preserved unchanged at ⌘1 (Replay) and ⌘2 (Swimlane).
+- **2026-04-28 (later)** — `replay-node-graph` **iter-3 re-opened as v0.4.1
+  visual-regression hotfix**. Real-Tauri-shell test on a ~6,318-span
+  session showed iter-2's Flow canvas painting empty rectangles (no
+  icon, label, color), missing chained Bezier edges, particles stuck at
+  start, and a right panel whose purpose users could not infer in 3
+  seconds. User verbatim: "你这页面 你能交付?". Root causes traced in
+  spec § 2: Canvas2D silently drops `var(--…)` fillStyles, drawFlowNode
+  never paints icon/text, FlowCanvas computes only one edge, animateMotion
+  remounts every frame. iter-3 § 4 redesigns the layout (scrub-strip
+  full-width on top, lane labels absorbed into canvas frame, panel gets
+  titled "Step Inspector" bar + kind-tinted header card + verb-rich
+  Actions row + prev/next Context peek). 25 new ACs (72–96), 5 new
+  Q-DEV/Q-DESIGN open questions. Codifies QA discipline: real-Tauri-
+  shell screenshot on ≥5,000-span session is the primary acceptance
+  evidence (Playwright/jsdom is supplementary). Nothing bumped —
+  layered on shipped v0.4. Competitor refresh appended: Agent Flow
+  (patoles), Datadog APM Trace View, LangSmith/Langfuse cluster.
+
+
+- **2026-04-27 (iter-2)** — `replay-node-graph` **rewritten as v0.4 core**
+  (was v0.3 hero). User feedback: existing Timeline+Graph reads as a
+  structured log viewer, not a *replay*. New default mode = animated
+  Agent Flow with 4 fixed lanes (USER INPUT / MAIN AGENT / REASONING /
+  TOOLING), glowing rounded-rect nodes, concentric pulse on active,
+  curved edges with traveling light dot, camera auto-pan, right panel
+  reusing iter-1's typed-action 19-kind bodies. **App default tab now
+  Replay (was Swimlane); ⌘1 / ⌘2 toggle.** Sub-agents render as
+  indented sub-lane bands inside MAIN AGENT (#1 visible differentiator
+  vs claude-trace-replay's flat Agent Flow). Iter-1 spec retained
+  verbatim in `00-spec.md` for reference; iter-2 supersedes layout +
+  default-mode decisions but reuses iter-1 components (drawer bodies,
+  diff renderer, search, bookmarks, live mode, frame model). 7 iter-2
+  ship-bar gates added (ACs 42–71). 5 open questions for Designer/Dev.
+  Nothing bumped — Swimlane stays Now/P0; both v0.2 and v0.4 heroes
+  coexist; v0.3 framing dissolves (replay was the v0.3 hero, now is
+  the v0.4 core).
 - **2026-04-27 (later today)** — `replay-node-graph` **promoted from Next/P1
   to Now/P0** as the v0.3 hero ship. Specced with three artifacts
   (`00-spec.md`, `01-competitors.md`, `OPEN-QUESTIONS.md`). Defends the

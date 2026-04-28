@@ -249,3 +249,32 @@ html, body, #root {
   color: var(--text-secondary);
 }
 .footer-spacer { flex: 1; }
+
+/* SidebarTabs (session-agent-detail iter-1, B1 hotpatch) */
+.sidebar-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.sidebar-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border-hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.sidebar-tab:hover { color: var(--text-primary); }
+.sidebar-tab.active {
+  background: var(--surface-elevated, var(--bg-panel));
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.sidebar-tab-count { color: var(--text-tertiary); }

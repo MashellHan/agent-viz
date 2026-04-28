@@ -32,6 +32,15 @@ agent-viz/
 ### State management
 Frontend: per-feature React hooks; no global store yet. Cross-feature data flows via the typed IPC client at `src/ipc/*.ts`. When app-wide state arrives (theme, layout), reach for Zustand before Redux.
 
+### Derived selectors (`src/replay/selectors/`)
+Pure functions over `Session + Span[]` (no React, no I/O). Memoized at call site or via Zustand `useShallow`. Source of truth for derived state used across multiple features (sidebar tabs, sub-agent status, files-touched aggregation, STUCK detection, future Kanban / anomaly views).
+
+Conventions:
+- Each selector is its own file, default-exported.
+- Tests at `tests/sessionDetail.<selectorName>.test.ts`.
+- Time-dependent selectors take `now?: number` for deterministic testing.
+- Selectors must NOT mutate inputs.
+
 ### IPC / Tauri commands
 - All commands return JSON-serializable shapes that mirror `src/types/*.ts`.
 - Rust uses `serde(rename_all = "camelCase")`; discriminated unions use `serde(tag = "kind", rename_all = "snake_case")`.

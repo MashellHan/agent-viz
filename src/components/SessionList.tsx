@@ -2,6 +2,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
 import { deriveState, type Session } from '../types/agent';
+import { deriveTitle, type DerivedTitle } from '../replay/selectors/deriveTitle';
 import { Badge, SourceBadge } from './Badge';
 
 function relTime(ms: number, now = Date.now()): string {
@@ -23,19 +24,37 @@ function midEllipsize(s: string, max = 38): string {
 }
 
 function basename(p: string): string {
+  // Retained for tooltip line-2 ("cwd · branch · spans · relTime"); the title
+  // line itself now uses deriveTitle (session-agent-detail iter-1, Pass A).
   if (!p) return '(no cwd)';
   const parts = p.split('/').filter(Boolean);
   return parts[parts.length - 1] || p;
 }
+void basename;
+
+
+const TITLE_SOURCE_LABEL: Record<DerivedTitle['source'], string> = {
+  'user-message': 'From first user message',
+  cwd: 'From cwd basename',
+  id: 'From session id',
+};
 
 export function SessionList({
   sessions,
   selectedId,
   onSelect,
+  titleFor,
 }: {
   sessions: Session[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /**
+   * Optional: override per-session derived title. When omitted, the list
+   * derives a title from session metadata only (no spans), which falls
+   * through to cwd basename. Pass A wires this from App.tsx; Pass B may
+   * supply preview spans here.
+   */
+  titleFor?: (s: Session) => DerivedTitle;
 }) {
   const parentRef = useRef<HTMLDivElement>(null);
   const v = useVirtualizer({
@@ -57,6 +76,8 @@ export function SessionList({
           const s = sessions[item.index];
           const state = deriveState(s);
           const selected = s.id === selectedId;
+          const derived = titleFor ? titleFor(s) : deriveTitle(s, []);
+          const tooltip = `${derived.title} — ${TITLE_SOURCE_LABEL[derived.source]}`;
           return (
             <div
               key={s.id}
@@ -83,7 +104,13 @@ export function SessionList({
             >
               <div className="session-row-line1">
                 <Badge state={state} />
-                <span className="session-title t-title">{basename(s.cwd)}</span>
+                <span
+                  className="session-title t-title"
+                  data-title-source={derived.source}
+                  title={tooltip}
+                >
+                  {derived.title}
+                </span>
                 <SourceBadge source={s.source} />
                 {s.unparsedCount > 0 && (
                   <span

@@ -33,6 +33,13 @@ export interface ReplaySessionData {
 interface ReplayState {
   /** Active replay session id (null = no replay open). */
   activeSessionId: string | null;
+  /**
+   * Sidebar selection — which session the Agent Detail page is scoped to.
+   * Independent from `activeSessionId` (which tracks the hydrated frame
+   * cache). The Agent Detail shell mounts iff this is non-null.
+   * (session-agent-detail iter-1, Pass A)
+   */
+  selectedSessionId: string | null;
   /** Per-session frame data. Keyed by sessionId. */
   sessions: Map<string, ReplaySessionData>;
 
@@ -105,6 +112,18 @@ interface ReplayState {
   toggleAutoFollow: () => void;
   // Lazy
   markDiffViewerLoaded: () => void;
+  // Sidebar selection (session-agent-detail iter-1, Pass A)
+  setSelectedSessionId: (id: string | null) => void;
+
+  /**
+   * Sub-agent status filter for the AgentDetail rollup pills
+   * (session-agent-detail iter-1, Pass B). When non-null, the SubAgentCardList
+   * only renders cards whose `status` matches. Click same chip twice → null.
+   */
+  subAgentStatusFilter: 'active' | 'done' | 'failed' | 'stuck' | 'idle' | null;
+  setSubAgentStatusFilter: (
+    s: 'active' | 'done' | 'failed' | 'stuck' | 'idle' | null,
+  ) => void;
 }
 
 function loadBookmarks(sessionId: string): Bookmark[] {
@@ -134,6 +153,7 @@ function saveBookmarks(sessionId: string, bookmarks: Bookmark[]): void {
 
 export const useReplayStore = create<ReplayState>((set, get) => ({
   activeSessionId: null,
+  selectedSessionId: null,
   sessions: new Map(),
   currentFrame: 0,
   isPlaying: false,
@@ -299,6 +319,13 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
     if (get().diffViewerLoaded) return;
     set({ diffViewerLoaded: true });
   },
+
+  setSelectedSessionId: (id) =>
+    set((s) => (s.selectedSessionId === id ? {} : { selectedSessionId: id })),
+
+  subAgentStatusFilter: null,
+  setSubAgentStatusFilter: (f) =>
+    set((s) => (s.subAgentStatusFilter === f ? {} : { subAgentStatusFilter: f })),
 }));
 
 function mergeUnique(existing: Span[], newer: Span[]): Span[] {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getSessionSpans,
   listSessions,
@@ -7,11 +7,17 @@ import {
 } from './ipc/sessions';
 import { RightPane } from './components/RightPane';
 import { SessionList } from './components/SessionList';
+import { SidebarTabs } from './components/SidebarTabs';
 import { Swimlane } from './swimlane/Swimlane';
 import { ModeTabs, type CenterMode } from './replay/ModeTabs';
 import { ReplayShell, ReplayDrawerHost } from './replay/ReplayShell';
+import { AgentDetail } from './replay/AgentDetail';
 import { useReplayStore } from './replay/store';
-import type { Session } from './types/agent';
+import {
+  partitionSessionsByTab,
+  type SidebarTab,
+} from './replay/selectors/deriveSidebarTab';
+import type { Session, Span } from './types/agent';
 import './App.css';
 import './swimlane/swimlane.css';
 import './replay/replay.css';
@@ -20,6 +26,24 @@ export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  // session-agent-detail iter-1 (B1 hotpatch): sidebar lifecycle filter.
+  // Default tab = 'active'; persists to localStorage under
+  // `agent-viz.sidebarTab`.
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>(() => {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem('agent-viz.sidebarTab');
+      if (saved === 'active' || saved === 'idle' || saved === 'ended') return saved;
+    }
+    return 'active';
+  });
+  useEffect(() => {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem('agent-viz.sidebarTab', sidebarTab);
+    } catch {
+      /* quota / disabled — ignore */
+    }
+  }, [sidebarTab]);
   // URL param `?mode=replay` lets QA / screenshot tooling boot directly into
   // Replay mode without simulating clicks. No-op when the param is absent.
   // Optional `&view=graph` opens the Graph variant straight away (used by
@@ -54,6 +78,14 @@ export default function App() {
   const enterReplay = useReplayStore((s) => s.enterReplay);
   const exitReplay = useReplayStore((s) => s.exitReplay);
   const replayActiveSessionId = useReplayStore((s) => s.activeSessionId);
+  const setSelectedSessionId = useReplayStore((s) => s.setSelectedSessionId);
+  const selectedSessionId = useReplayStore((s) => s.selectedSessionId);
+  // session-agent-detail iter-1, Pass A: mirror sidebar selection into the
+  // replay store so AgentDetail can scope. Independent from `activeSessionId`
+  // (which tracks the hydrated frame cache).
+  useEffect(() => {
+    setSelectedSessionId(selectedId);
+  }, [selectedId, setSelectedSessionId]);
 
   const refresh = useCallback(async () => {
     try {
@@ -138,6 +170,22 @@ export default function App() {
     };
   }, [centerMode, selectedId, sessions, enterReplay, replayActiveSessionId]);
 
+  // session-agent-detail iter-1 Pass B: surface the active session's spans
+  // to AgentDetail so SubAgentRollup / SubAgentCardList can derive against
+  // the same hydrated frame cache the Replay shell uses. Re-deriving the
+  // Map identity only when the active session's frame array changes keeps
+  // referential stability for AgentDetail's useMemo.
+  const replayFrames = useReplayStore((s) =>
+    s.activeSessionId ? s.sessions.get(s.activeSessionId)?.frames : undefined,
+  );
+  const spansBySession = useMemo(() => {
+    const m = new Map<string, Span[]>();
+    if (replayActiveSessionId && replayFrames) {
+      m.set(replayActiveSessionId, replayFrames);
+    }
+    return m;
+  }, [replayActiveSessionId, replayFrames]);
+
   // When leaving Replay mode, clear replay state so re-entry re-hydrates
   // fresh. (This also stops the rAF play loop.)
   useEffect(() => {
@@ -165,6 +213,18 @@ export default function App() {
 
   const selected = sessions.find((s) => s.id === selectedId) ?? null;
   const liveCount = sessions.filter((s) => Date.now() - s.lastActivityAt < 30_000).length;
+  // B1 hotpatch: bucket sessions by lifecycle tab and feed only the active
+  // bucket into SessionList. Counts also feed SidebarTabs pills.
+  const sidebarBuckets = useMemo(() => partitionSessionsByTab(sessions), [sessions]);
+  const sidebarCounts = useMemo(
+    () => ({
+      active: sidebarBuckets.active.length,
+      idle: sidebarBuckets.idle.length,
+      ended: sidebarBuckets.ended.length,
+    }),
+    [sidebarBuckets],
+  );
+  const visibleSessions = sidebarBuckets[sidebarTab];
 
   return (
     <div className="app">
@@ -179,14 +239,19 @@ export default function App() {
           </div>
           {scanning && <div className="t-meta t-secondary">scanning…</div>}
         </header>
+        <SidebarTabs tab={sidebarTab} counts={sidebarCounts} onChange={setSidebarTab} />
         {sessions.length === 0 ? (
           <div className="left-empty t-body t-secondary">
             No Claude Code sessions found in <code>~/.claude/projects/</code>. Run{' '}
             <code>⌘R</code> to rescan.
           </div>
+        ) : visibleSessions.length === 0 ? (
+          <div className="left-empty t-body t-secondary">
+            No sessions in <strong>{sidebarTab}</strong>.
+          </div>
         ) : (
           <SessionList
-            sessions={sessions}
+            sessions={visibleSessions}
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
@@ -196,6 +261,8 @@ export default function App() {
         <ModeTabs mode={centerMode} onChange={setCenterMode} />
         {centerMode === 'swimlane' ? (
           <Swimlane sessions={sessions} />
+        ) : selectedSessionId ? (
+          <AgentDetail sessions={sessions} spansBySession={spansBySession} />
         ) : (
           <ReplayShell onOpenChildSession={handleOpenChildSession} />
         )}

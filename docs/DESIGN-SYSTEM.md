@@ -859,3 +859,253 @@ for `T` and `G` views.
   family (nodes, not dots) and lives in its own per-kind shape table.
 - No multi-pass bloom. Single-layer drop-shadow + concentric ring is the
   whole glow language. Iter-1's "no multi-pass" gate carries forward.
+
+---
+
+## Session-agent-detail extensions (NEW — session-agent-detail iter-1, 2026-04-28)
+
+The single-session **Agent Detail** page (front door of `⌘1` when a session is
+selected; replaces the multi-session FlowCanvas only for that surface) introduces
+status-bucketed sub-agent cards, a session-wide files-touched panel, and a 40 px
+activity mini-strip that retires the dense per-second timeline from the primary
+view. The Replay (`⌘1` Animated Flow), Timeline `T`, Graph `G`, and Swimlane
+(`⌘2`) surfaces remain unchanged and reachable via `Open in Replay →` actions
+on each card.
+
+### Tokens
+
+| Token | Value (light → dark) | Use |
+|---|---|---|
+| `--state-stuck` | `--kind-subagent` (orange both themes) | STUCK badge dot, sidebar row stripe, card border accent |
+| `--state-failed` | `--state-error` (red, alias) | Failed badge dot, card left-edge stripe |
+| `--border-hairline-stuck` | `--kind-subagent` @ 35% | Card border for STUCK cards |
+| `--border-hairline-failed` | `--state-error` @ 40% | Card border for FAILED cards |
+| `--card-bg-stuck` | `--kind-subagent` @ 4% | Optional subtle wash on STUCK card body |
+| `--detail-card-h-default` | `124px` | Default sub-agent card min-height |
+| `--detail-card-h-compact` | `56px` | Compact variant (< 720 px center) |
+| `--detail-card-radius` | `--radius-lg` (10 px) | Card corner radius |
+| `--detail-card-pad` | `--space-4` (16 px) | Card internal padding |
+| `--detail-card-gap` | `--space-3` (12 px) | Vertical gap between cards |
+| `--rollup-bar-h` | `40px` | Sub-agent rollup bar height |
+| `--rollup-chip-h` | `24px` | Rollup pill chip height |
+| `--header-session-h` | `64px` | Session header height |
+| `--main-agent-strip-h` | `72px` | Main-agent strip height |
+| `--mini-strip-h` | `40px` | Activity mini-strip height (replaces dense timeline) |
+| `--mini-strip-row-h` | `8px` | Per-sub-agent row inside the mini-strip |
+| `--mini-strip-window-s` | `60` | Time window in seconds |
+| `--sidebar-tabs-h` | `36px` | Sidebar lifecycle-tab strip height |
+| `--sidebar-tab-radius` | `--radius-sm` (4 px) | Tab pill radius (square-ish, distinct from rollup pills) |
+| `--files-row-h` | `28px` | Files-touched panel row height |
+| `--files-op-chip-h` | `16px` | Op chip height |
+
+No new color palette entries — all references map to existing palette tokens.
+No new typography. No new motion tokens — reuses `--motion-micro` and
+`--motion-standard`. The `pulse-soft` keyframe is reused for loading skeletons.
+
+### Components — additions
+
+#### `SidebarTabs`
+36 px strip at the top of the 240 px sidebar. Three pill tabs `Active N · Idle N
+· Ended N`, default selection `Active`, persisted in
+`localStorage['agent-viz.sidebar.tab']`. Active tab fills with `--accent-soft` /
+`--accent`; inactive tabs `--bg-panel` / `--text-secondary`. Counts in `--type-
+micro` chips that pulse once on increment. Empty tab shows a 1-line affordance
+(`"No active sessions — run claude in a terminal."`). Tab switch fades the row
+list in 1 frame (≤ 16 ms). Keyboard: `1` / `2` / `3` switch tabs.
+
+#### `AgentDetail`
+Top-level center-pane composition rendered when a session is selected at `⌘1`.
+Replaces `FlowCanvas` (which remains the unselected default). Composes
+`SessionHeader` + `MainAgentStrip` + `SubAgentRollup` + virtualized list of
+`SubAgentCard` + `FilesTouchedPanel` + `ActivityMiniStrip`. Subscribes to
+`useReplayStore.selectedSessionId` (extend, don't fork).
+
+#### `SessionHeader`
+Sticky 64 px. Line 1: derived title (`--type-title`) + status `Badge` + quiet
+`Open in IDE` link (Tauri `shell.open` on cwd). Line 2: cwd · branch · duration
+· model · `12.4k in / 3.1k out` token counts in `--type-mono-sm`. Re-renders
+within 1 frame on `onSessionUpdated`; counter changes pulse the changed numeral
+only via `--motion-micro` opacity step (no width shift — pre-allocate 6-ch slot).
+
+#### `MainAgentStrip`
+72 px panel, `--bg-panel`, `--radius-lg`, 1 px `--border-hairline`. Top-left
+`MAIN AGENT` micro-label + status `Badge`. Body: italic intent (more recent of
+`last user_message` or `last assistant tool_use description`). Counter line
+(spans · files · tokens). Click → deep-link to `⌘1` Animated Flow at frame 0.
+
+#### `SubAgentRollup`
+Sticky 40 px filter bar beneath the header. 4 visible buckets via
+`KindFilterChip` (active / done / stuck / failed). Idle bucket collapsed into
+a `⋯ N idle` overflow link on the right when count > 0. Click chip → cards
+below filter; click again clears (single-bucket only this iter). `aria-live="polite"`
+announces count changes throttled to once per 2 s. Right edge: `N total` sanity
+indicator.
+
+#### `SubAgentCard`
+124 px default min-height. `--bg-panel`, `--radius-lg`, 1 px `--border-hairline`
+(or `--border-hairline-stuck` / `--border-hairline-failed`). Composition:
+- Header row: status `Badge` + `agentType` chip (`--font-mono` `--type-micro`)
+  or `subagent #N` ordinal + elapsed time right-aligned.
+- Title: `--type-body` weight 500, 1 line, ellipsis. Tooltip for full text.
+- Counters: `--type-meta` `--text-secondary`. STUCK appends `· NO ACTIVITY Xm Ys`
+  in `--state-error`.
+- Files mini-list: top 3 paths, left-ellipsised `--type-mono-sm`, op chip,
+  count. `+ N more →` expands `FilesTouchedPanel`.
+- Action row: `Open in Replay →` (always); `Why stuck?` right-aligned (STUCK only).
+
+STUCK transition fires a single-shot 200 ms opacity-+-scale pulse on the card
+border, then settles to `--border-hairline-stuck`. No sustained pulse — the
+red `NO ACTIVITY` ticking text is the sustained signal. FAILED card adds a
+4 px `--state-error` left stripe and an `Exit: <error message>` line below the
+title in `--state-error` `--type-meta`.
+
+#### `SubAgentCardCompact`
+Single-line 56 px variant for center pane width < 720 px.
+`[badge] [title — 1 line ellipsis] [+files chip] [→]`. Inspection happens by
+clicking through to Replay.
+
+#### `FilesTouchedPanel`
+Inline collapsible panel beneath the cards. Default-open ≤ 10 files, collapsed
+default > 10; state persists per session in `sessionStorage`. Header:
+`▾ FILES TOUCHED (N)` + optional `Group by agent` dropdown (default off — flat
+list sorted by `lastAt` desc). Each row: `--type-mono-sm` left-ellipsised path,
+op chip (`--type-micro`, `--bg-code`, color by op), count, `by <agent>`,
+relTime, `↗` reveal-in-Finder icon. Click row → `revealItemInDir`; on
+unsupported, degrade silently to copy-path-to-clipboard with a 1.5 s tooltip.
+
+#### `ActivityMiniStrip`
+40 px pinned-bottom strip; replaces the dense per-second timeline in the
+primary view. Up to 4 horizontal rows: `main` always on top, then up to 3
+sub-agents (one row each). Above 4 sub-agents the sub-agents merge into a
+single `subs` row. 60 s window anchored at `now`. Dot color from canonical
+kind palette; dot size fixed at `--dot-size-sm`. Hover → `Tooltip`; click →
+`Open in Replay → at frame N`. `role="img"` with `aria-label` summarising
+recent activity.
+
+### Component extensions
+
+- **`Badge`** gains two new variants:
+  - `stuck` — `--state-stuck` dot, label color `--state-stuck`, no pulse.
+  - `failed` — `--state-failed` dot, label color `--state-failed`, no pulse.
+  Sustained pulse remains reserved for `live` and `waiting`. The single-shot
+  STUCK transition pulse lives on the *card border*, not the badge.
+
+- **`Row`** (sidebar variant): adds an `agent-viz.row.titleSource` data
+  attribute (`first-message` | `cwd-basename` | `id-short`) so the hover
+  Tooltip can explain which fallback produced the title.
+
+### Keyboard additions
+
+| Key | Action | Mode |
+|---|---|---|
+| `1` / `2` / `3` | Switch sidebar tab Active / Idle / Ended | Sidebar focused |
+| `Enter` | Sidebar → focus center pane card list | Sidebar focused |
+| `Enter` | Open selected card in Replay | Center pane (card focused) |
+| `f` | Focus / expand FilesTouchedPanel | Center pane focused |
+| `Esc` | Cascading: clear card selection → clear rollup filter → blur to sidebar | Center pane |
+
+### What we deliberately did NOT add
+
+- No new typography. `--type-body`/`--type-meta`/`--type-micro`/`--type-mono-sm` cover everything.
+- No new motion tokens. STUCK pulse uses `--motion-standard`; counter pulses use `--motion-micro`.
+- No new shape primitives. Status badges use the existing dot+label pattern; rollup chips reuse `KindFilterChip`.
+- No multi-pass glow / bloom. STUCK pulse is single-layer opacity + scale.
+- No persistent right-side files panel — Q-DESIGN-2 ships inline only; side-rail variant deferred.
+
+---
+
+## Iteration 3 — Step Inspector & DOM-Flow extensions (NEW — replay-node-graph iter-3, 2026-04-28)
+
+The iter-2 FlowCanvas painted empty rectangles in the real Tauri shell because Canvas2D silently rejects `var(--*)` color strings, and the right `CurrentStepPanel` had no titled chrome / actions / context affordances. Iter-3 redraws the on-screen surface as DOM-nodes-over-Canvas2D-lane-bands, replaces the right panel with a real **STEP INSPECTOR**, and moves the mini-timeline to a top-of-page **SCRUB MAP**. Iter-2 tokens & components are preserved; iter-3 only adds.
+
+### Iter-3 tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--inspector-bg` | `--bg-panel` | Right inspector zone background (alias; lets future themes diverge) |
+| `--inspector-title-h` | `32px` | Title bar height ("STEP INSPECTOR") |
+| `--inspector-id-card-h` | `88px` | Identity card minimum height |
+| `--inspector-id-card-bg` | `var(--current-kind) @ 8%` | Identity card background — computed per-kind via inline `--current-kind` |
+| `--inspector-id-card-border` | `var(--current-kind)` 2px | Identity card 2px left border — computed per-kind |
+| `--inspector-section-pad-y` | `8px` | Vertical padding inside ACTIONS / CONTEXT sections |
+| `--inspector-action-chip-h` | `28px` | Action chip height |
+| `--inspector-action-chip-bg` | `--bg-row-hover` | Action chip default fill |
+| `--inspector-action-chip-bg-hover` | `--accent-soft` | Action chip hover fill |
+| `--scrub-map-h` | `40px` | Top-of-page scrub map height |
+| `--scrub-map-margin-x` | `24px` | Outer horizontal margin for scrub map |
+| `--flow-node-stripe-w-default` | `4px` | Left-edge accent stripe width on FlowNode |
+| `--flow-node-stripe-w-active` | `6px` | Left-edge stripe width when state=active |
+
+### Iter-3 components
+
+#### `<StepInspector>`
+Replaces `CurrentStepPanel` in Flow view. Composes `<StepInspectorHeader>` + `<StepIdentityCard>` + `<NodeBody>` (reused) + `<StepActionsRow>` + `<StepContextRow>`. Width 380px (≥1280px viewport) / 320px (1024–1279px) / drawer (<1024px). Collapsible to 0 with `\`. `role="complementary"`, `aria-label="Step inspector — narrates the current playback step"`.
+
+#### `<StepInspectorHeader>`
+32px title bar with literal label `STEP INSPECTOR` (`--type-micro` uppercase, letter-spacing 0.08em, `--text-secondary`). Right-side `⌘\` collapse hint via `<KbdHint>`. 1px hairline below in `--border-hairline`. Never animates — it's the panel's identity statement and must feel rock-solid.
+
+#### `<StepIdentityCard>`
+88px kind-tinted card. Background `var(--inspector-id-card-bg)`, 2px left border `var(--inspector-id-card-border)`, `--radius-md`, 4px outer margin (12px inside the panel). Layout (top → bottom):
+- Header row: `[KindIcon 16px][KIND label --type-title][step ordinal --type-meta right]`
+- Primary line: `--type-body` (mono for paths/cmds), 1-line ellipsis
+- Secondary line: `--type-meta --text-secondary`, e.g. `142 ms · ok`
+
+Cross-fades over 200ms (`--motion-standard`) on `currentFrame` change: background-color and border-left-color animate together. `prefers-reduced-motion` clamps to 1 frame. `aria-live="polite"` throttled to 800ms during play.
+
+#### `<StepActionsRow>`
+Section labeled `ACTIONS` (`--type-micro --text-tertiary`). Body is a flex-wrap row of `<ActionChip>` instances + always-on `<PrevNextButtons>` docked right. Wraps to 2 rows in worst case (mcp_tool_call: copy args, copy result, prev, next).
+
+Kind-aware chip set (see `02-design.md` § 2.3 of replay-node-graph for full table). All chips are real `<button>` elements with `aria-label` matching visible text.
+
+#### `<ActionChip>`
+28px chip, `0 10px` padding, 6px gap (icon · label). Background `--inspector-action-chip-bg`, 1px `--border-hairline`, `--radius-md`. Label `--type-micro` uppercase `--text-body`. Icon 14px in `--accent` for primary verbs, kind-color for kind-specific verbs. Hover → `--inspector-action-chip-bg-hover` + `--accent` text. Focus → 2px `--focus-ring` outset.
+
+#### `<PrevNextButtons>`
+Two 28×28 icon-only buttons, docked right in the ACTIONS row. Icon 16px `--text-secondary`. 1px `--border-hairline` always; hover fill `--bg-row-hover`. Keyboard: `←` / `→`. Explicit `aria-label="Previous step"` / `"Next step"`.
+
+#### `<StepContextRow>`
+Section labeled `CONTEXT`. Renders:
+- Sub-agent breadcrumb (when active step is inside a band): `MAIN ▸ pm ▸ dev` in `--type-micro --text-secondary`, separators in `--text-tertiary`. Each crumb is a `<button>` jumping playhead to that band's dispatch.
+- 1-line peek of frame N-1 and N+1: `[arrow][KIND label width 60px in kind-color][summary flex ellipsis][meta right]`. Each row is 20px tall, `--type-meta --text-secondary`. Hover → `--bg-row-hover`. Click → jump playhead one step.
+
+When N-1 or N+1 doesn't exist, the row renders disabled at `--text-tertiary` with the label `start of session` / `end of session`.
+
+#### `<ScrubMap>`
+40px full-width strip above the lane canvas. Spans center + inspector zones with 24px outer margin. Replaces iter-2's `<MiniTimelineStrip>` at the top of the page (the underlying 3-tier rendering — per-frame ticks → bucketed → density heatmap — is reused verbatim).
+
+New behaviors vs iter-2's mini-strip:
+- Playhead vertical line in `--accent` extends the full strip plus a 1px hairline that drops 6px below into the canvas + inspector top edges (the unifying element).
+- Hover preview tooltip (280×72) pops **below** the strip (was above).
+- The toolbar's redundant inline scrubber is **removed**; this is the sole scrub surface.
+
+#### `<FlowNode>` (DOM variant)
+Absolutely-positioned `<article class="flow-node">` with `data-kind` and `data-state` attributes. Per-state CSS (see `02-design.md` § 1.3). Each instance sets inline `style={{ '--current-kind': KIND_META_HEX[kind] }}` so the kind-tinted gradient and border resolve via CSS. The `drawFlowNode` Canvas2D function from iter-2 is retained as a fallback / for offscreen-render test fixtures, but the on-screen renderer is this DOM component.
+
+### Iter-3 constants (data, not tokens)
+
+#### `KIND_META_HEX`
+Literal-hex mirror of `KIND_META.color`, sourced from the design system's dark-theme palette. Source of truth for any Canvas2D consumer (lane bands, debug overlays, future minimap). DOM consumers continue to use CSS vars. See `02-design.md` § 1.4 for the full table.
+
+#### `LANE_FILL_HEX`
+Promoted from iter-2's anonymous `laneFill()` switch. Named export from `lanes.ts`. Same four hex values: `user #1B2F33`, `main #182B30`, `reason #1A2D31`, `tool #16282D`.
+
+### Iter-3 keyboard additions
+
+| Key | Action | Mode |
+|---|---|---|
+| `←` / `→` (when inspector focused) | Prev / Next step | Replay (Flow) |
+
+(All other Replay shortcuts unchanged from iter-2.)
+
+### Deprecated for Flow view
+
+- `CurrentStepPanel` — replaced by `<StepInspector>`. Kept only if QA needs the old surface for regression diff; otherwise removed.
+- Inline `<Scrubber>` *inside `AgentFlowToolbar`* — replaced by `<ScrubMap>` at the top of the page. The `<Scrubber>` component itself remains alive for Timeline (`T`) and Graph (`G`) views which still use the iter-1 toolbar layout.
+
+### What we deliberately did NOT add
+
+- No new color tokens — the canonical kind palette covers everything. `--current-kind` is a CSS custom property *channel*, not a new color.
+- No new typography. `--type-title` / `--type-body` / `--type-meta` / `--type-micro` cover all inspector zones.
+- No new motion tokens. `--motion-micro` and `--motion-standard` cover all iter-3 animations.
+- No multi-pass glow / bloom. The active node's pulse ring + drop-shadow stays single-layer.
+- No new shape primitives. FlowNode is the existing rounded-rect component family; only the rendering substrate changes (Canvas2D → DOM).
