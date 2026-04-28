@@ -2,9 +2,9 @@
   "slug": "session-agent-detail",
   "brief": "Fix replay page: sidebar tabs by status (active/idle/ended, default active), swimlane shows ONLY selected session's main+sub-agents with status counts, declutter overlapping blocks, focus on main+sub-agent task/status/files-touched view, give sidebar items and sub-agents real titles like chat session titles.",
   "started_at": "2026-04-28T15:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "current_iteration": 1,
-  "current_phase": "designer",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "doc": "00-spec.md",
@@ -153,5 +153,17 @@
       "handoff_logged": true
     }
   ],
-  "ships": []
+  "ships": [
+    {
+      "iteration": 1,
+      "shipped_at": "2026-04-28T22:45:00Z",
+      "commit_sha": "f4ca672a5065e08aa8694bbb10f97824a5b7f4a2",
+      "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/session-agent-detail.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md",
+      "qa_verdict": "PASS_WITH_NOTES",
+      "reviewer_verdict": "APPROVE_WITH_NITS",
+      "ac_tally": "33 verified / 4 partial / 0 fail / 5 not-exercised of 47",
+      "tests": "340 vitest + 4 playwright + typecheck PASS"
+    }
+  ]
 }

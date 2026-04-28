@@ -39,3 +39,4 @@
                     | next_if_ok: commit, milestone, obsidian digest, mark shipped
 2026-04-28T22:30:00Z | RESOLVED   | Reviewer = APPROVE_WITH_NITS, 0 Sev1+, 5 nits + B5/B6/B7 deferred to iter-2.
 2026-04-28T22:30:30Z | INTENT     | Lead commits feature: git add session-agent-detail files, commit, milestone, obsidian digest, mark shipped
+2026-04-28T22:45:00Z | RESOLVED   | Lead committed f4ca672, milestone appended, obsidian digest written, PIPELINE-STATE.json marked shipped. Feature complete.
