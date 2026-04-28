@@ -60,3 +60,7 @@
 2026-04-28T08:30:30Z | DISPATCHED | reviewer iter-3 (foreground)
                                   | expect_return_by: 2026-04-28T09:00:00Z
                                   | next_if_ok: commit + ship digest + milestone, flip status→shipped
+
+2026-04-28T08:50:00Z | RESOLVED   | reviewer iter-3 → APPROVE_WITH_NITS, 9 nits (N1 strong: 4 ActionChips wrong/missing onClick)
+2026-04-28T08:50:30Z | SHIPPED    | iter-3 commit fd18cd3, milestone appended, Obsidian digest written
+                                  | iter-4 priority: wire ActionChip onClicks (N1), kill legacy NodeDetailDrawer overlay

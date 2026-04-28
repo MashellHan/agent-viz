@@ -3,11 +3,11 @@
   "slug": "replay-node-graph",
   "brief": "v0.3 hero: deep single-session replay with timeline+graph dual view, sub-agent tree, step/scrub/speed controls, real diff renderer. Beat claude-trace-replay + agents-observe.",
   "started_at": "2026-04-27T18:30:00Z",
-  "status": "iterating",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | iterating | aborted | blocked",
-  "_status_meaning": "iterating = iter-1 shipped 2026-04-28T01:09Z, iter-2 shipped 2026-04-28T06:55Z, iter-3 backlog (11 Sev3 follow-ups)",
+  "_status_meaning": "iter-3 shipped 2026-04-28T08:50Z (visual hotfix + STEP INSPECTOR + ScrubMap layout). iter-1 shipped 2026-04-28T01:09Z, iter-2 shipped 2026-04-28T06:55Z.",
   "current_iteration": 3,
-  "current_phase": "reviewer",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -164,6 +164,15 @@
           "verdict": "APPROVE_WITH_NITS",
           "summary": "iter-2.1 review. 0 Sev1/Sev2; AC51 alt-impl (paint-time pinning at canvas-y=200) ACCEPTED over spec'd animated <600ms pan — strictly-better latency, prefers-reduced-motion compliant. 11 Sev3 follow-ups queued for iter-3 (sub-agent bands, ActivePulse mount, useFlowCamera→gesture, Framer Motion lazy chunk, \\\\ and R keys, mini-strip tooltip + bookmark overlay, frame-rate instrumentation, lane CSS tokens, ROW_HEIGHT dedup, shot:replay helper, ARCHITECTURE.md windowed-paint canon).",
           "retry_count": 0
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "started_at": "2026-04-28T08:30:30Z",
+          "completed_at": "2026-04-28T08:45:00Z",
+          "verdict": "APPROVE_WITH_NITS",
+          "summary": "iter-3 review. 0 Sev1/Sev2; iter-2 visual Sev1 conclusively dead (verified hero PNG). 9 nits — N1 strong (4 ActionChips wrong/missing onClick: Open in Finder copies instead, Open child session + Jump to dispatch are no-ops; flagged iter-4 highest priority). 8 minor nits.",
+          "retry_count": 0
         }
       ]
     }
@@ -225,6 +234,13 @@
       "shipped_at": "2026-04-28T06:55:00Z",
       "commit_sha": "f508010",
       "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph-iter2.md",
+      "milestone_entry": "docs/milestones/2026-04-28.md"
+    },
+    {
+      "iteration": 3,
+      "shipped_at": "2026-04-28T08:50:00Z",
+      "commit_sha": "fd18cd3",
+      "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph-iter3.md",
       "milestone_entry": "docs/milestones/2026-04-28.md"
     }
   ]
