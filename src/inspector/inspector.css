@@ -1,0 +1,270 @@
+/* Inspector — flow-layout-redesign iter-1.
+ * Uses tokens documented in DESIGN-SYSTEM.md §Flow-layout-redesign extensions.
+ * Reuses iter-3 step-identity-card / step-actions-row / step-context-row
+ * styles 1:1 from replay.css (no duplication here). */
+
+:root {
+  --inspector-w-default: 380px;
+  --inspector-w-min: 320px;
+  --inspector-w-max: 520px;
+  --inspector-rail-w: 32px;
+  --inspector-header-h: 44px;
+  --inspector-actions-h: 40px;
+  --flow-edge-opacity: 0.55;
+  --flow-edge-stroke: 1.25px;
+  --flow-overflow-cue-h: 4px;
+  --flow-overflow-chip-bg: var(--bg-panel);
+  --lane-edge-separator: var(--gray-3);
+}
+
+.inspector {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #0E1B1F;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  color: #E8EEF0;
+  height: 100%;
+  min-width: var(--inspector-w-min);
+  max-width: var(--inspector-w-max);
+  transition: width var(--motion-standard, 200ms) ease;
+}
+
+.inspector-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 4px;
+  cursor: col-resize;
+  z-index: 5;
+  background: transparent;
+}
+.inspector-resize:hover {
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.inspector-header {
+  height: var(--inspector-header-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 12px 6px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+  gap: 2px;
+}
+.inspector-header-row1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.inspector-title {
+  margin: 0;
+  font: 600 12px/16px var(--font-sans);
+  letter-spacing: 0.06em;
+  color: var(--text-primary, #F4F5F7);
+  flex-shrink: 0;
+}
+.inspector-breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 400 11px/16px var(--font-sans);
+  color: var(--text-tertiary, #6b6c72);
+}
+.inspector-crumb-sep {
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0 2px;
+}
+.inspector-crumb-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inspector-collapse-btn {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm, 4px);
+  flex-shrink: 0;
+}
+.inspector-collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-primary); }
+.inspector-collapse-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.inspector-subtitle {
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspector-body {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 14px 14px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.inspector-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 18px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+}
+.inspector-empty-glyph {
+  color: var(--text-tertiary);
+  opacity: 0.6;
+}
+.inspector-empty-lead { margin: 0; color: rgba(255, 255, 255, 0.85); }
+.inspector-empty-line { margin: 0; color: var(--text-secondary); }
+
+/* Rail (collapsed) */
+.inspector-rail {
+  width: var(--inspector-rail-w);
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 8px;
+  background: #0E1B1F;
+  border-left: 1px solid var(--border-strong, rgba(255, 255, 255, 0.08));
+  cursor: pointer;
+  height: 100%;
+  color: #E8EEF0;
+}
+.inspector-rail:hover { background: rgba(255, 255, 255, 0.04); }
+.inspector-rail-expand {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.inspector-rail-expand:hover { color: var(--text-primary); }
+.inspector-rail-icon { display: flex; align-items: center; justify-content: center; }
+.inspector-rail-ordinal { color: rgba(255, 255, 255, 0.65); }
+.inspector-rail-spacer { flex: 1; }
+.inspector-rail-kbd {
+  color: rgba(255, 255, 255, 0.35);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+
+/* Footer "Selection:" segment (AC8) */
+.footer-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  max-width: 60%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.footer-selection-kind {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* Flow canvas overflow chips (AC24) */
+.flow-overflow-chip {
+  position: absolute;
+  right: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--flow-overflow-chip-bg, var(--bg-panel));
+  color: var(--text-secondary);
+  font: 500 11px/14px var(--font-sans);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  appearance: none;
+}
+.flow-overflow-chip:hover { background: var(--bg-row-hover); color: var(--text-primary); }
+.flow-overflow-chip-top { top: 6px; }
+.flow-overflow-chip-bot { bottom: 6px; }
+.flow-overflow-cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--flow-overflow-cue-h, 4px);
+  pointer-events: none;
+  z-index: 3;
+}
+.flow-overflow-cue-top {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(14, 27, 31, 0.85) 0%, rgba(14, 27, 31, 0) 100%);
+}
+.flow-overflow-cue-bot {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(14, 27, 31, 0.85) 0%, rgba(14, 27, 31, 0) 100%);
+}
+
+/* Ordinal ruler (AC23) */
+.flow-ordinal-ruler {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.flow-ordinal-tick {
+  position: absolute;
+  right: 8px;
+  font: 400 10px/14px var(--font-mono);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+/* Sticky lane labels (AC20) */
+.lane-label-strip-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: rgba(14, 27, 31, 0.92);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* In-window count line (AC27) */
+.flow-window-count {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  z-index: 4;
+  font: 400 11px/14px var(--font-sans);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
