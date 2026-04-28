@@ -32,6 +32,18 @@ parking_lot = "0.12"
 anyhow = "1"
 thiserror = "2"
 tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# perf-monitoring iter-1: on-demand fine-grain profiling layer (spec §4.1
+# AC7). Gated behind a Cargo feature so release builds carry zero Tracy
+# overhead. Enable via `cargo tauri dev --features dev-profiling`.
+tracing-tracy = { version = "0.11", optional = true }
+
+[features]
+default = []
+# Adds the tracing-tracy layer alongside the always-on fmt subscriber.
+# Connect Tracy GUI (default port 8086) once the app boots with this feature.
+dev-profiling = ["dep:tracing-tracy"]
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -33,6 +33,7 @@ pub enum ParseOutcome {
 
 /// Parse one jsonl line. Returns `None` on malformed JSON; otherwise either
 /// a Span or a Skip directive.
+#[tracing::instrument(skip_all, fields(name = "parser.parse_line", len = line.len()))]
 pub fn parse_line(line: &str) -> Option<ParseOutcome> {
     let v: Value = serde_json::from_str(line).ok()?;
     Some(parse_value(v))

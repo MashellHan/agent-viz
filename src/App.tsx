@@ -21,13 +21,46 @@ import { Inspector } from './inspector/Inspector';
 import { KIND_META } from './components/KindIcon';
 import { summarizeSpan } from './replay/flow/FlowNodeDom';
 import type { Session, Span } from './types/agent';
+import { recordPhase, recordPhaseSync, recordPhaseDirect } from './perf/recordPhase';
+import { PerfHud } from './perf/PerfHud';
 import './App.css';
 import './replay/replay.css';
+
+// perf-monitoring: surface the URL gate once at module evaluation so render
+// is a pure read. ⌘⇧P toggle flips a sessionStorage flag the HUD honors.
+const PERF_HUD_ENABLED =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).get('perf') === 'hud';
+const PERF_HUD_HIDDEN_KEY = 'agent-viz.perf-hud.hidden';
+
+// Cold-start marker: time from module-evaluation to the first React commit
+// of <App>. Captured at module-load so the closure remembers it across
+// re-renders.
+const COLD_START_T0 =
+  typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
 
 export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  // perf-monitoring: HUD-hidden flag persisted to sessionStorage so ⌘⇧P
+  // survives in-tab reloads (Designer §0 Q-DESIGN-2). Only meaningful when
+  // PERF_HUD_ENABLED is true; the flag itself is read regardless so the
+  // toggle doesn't need conditional state.
+  const [perfHudHidden, setPerfHudHidden] = useState<boolean>(() => {
+    if (typeof sessionStorage === 'undefined') return false;
+    return sessionStorage.getItem(PERF_HUD_HIDDEN_KEY) === '1';
+  });
+  useEffect(() => {
+    if (typeof sessionStorage === 'undefined') return;
+    try {
+      sessionStorage.setItem(PERF_HUD_HIDDEN_KEY, perfHudHidden ? '1' : '0');
+    } catch {
+      /* quota / disabled — ignore */
+    }
+  }, [perfHudHidden]);
   // session-agent-detail iter-1 (B1 hotpatch): sidebar lifecycle filter.
   // Default tab = 'active'; persists to localStorage under
   // `agent-viz.sidebarTab`.
@@ -99,7 +132,15 @@ export default function App() {
 
   // Initial load + subscribe to backend list-changed events.
   useEffect(() => {
-    refresh();
+    // perf-monitoring: cold-start.first_paint (time from module evaluation
+    // to the first effect that fires after mount) plus the first
+    // list_sessions IPC under cold_start.list_sessions.
+    const firstPaintMs =
+      (typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now()) - COLD_START_T0;
+    recordPhaseDirect('cold_start.first_paint', firstPaintMs, 'ts');
+    void recordPhase('cold_start.list_sessions', refresh);
     let unlisten: (() => void) | null = null;
     onSessionListChanged(() => {
       refresh();
@@ -129,19 +170,25 @@ export default function App() {
         document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '1') {
         e.preventDefault();
-        setCenterMode('replay');
+        recordPhaseSync('mode_switch.to_replay', () => setCenterMode('replay'));
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '2') {
         // ⌘2 retired alias — routes to Overview (was Swimlane pre-retire).
         // See docs/features/swimlane-retire/00-spec.md AC4.
         e.preventDefault();
-        setCenterMode('overview');
+        recordPhaseSync('mode_switch.to_overview', () => setCenterMode('overview'));
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '3') {
         e.preventDefault();
-        setCenterMode('overview');
+        recordPhaseSync('mode_switch.to_overview', () => setCenterMode('overview'));
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'b') {
         // ⌘B — toggle Inspector collapsed state (flow-layout-redesign AC4).
         e.preventDefault();
         useReplayStore.getState().toggleInspector();
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+        // ⌘⇧P — perf-monitoring HUD visibility toggle. Always wired (cheap)
+        // even when ?perf=hud is absent; without the URL param the HUD is
+        // not in the tree, so this is a no-op for non-dev users.
+        e.preventDefault();
+        setPerfHudHidden((h) => !h);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -178,17 +225,27 @@ export default function App() {
     if (!selectedId) return;
     if (replayActiveSessionId === selectedId) return;
     let cancelled = false;
-    getSessionSpans(selectedId)
-      .then((spans) => {
-        if (cancelled) return;
-        const sess = sessions.find((s) => s.id === selectedId);
-        const label = sess?.cwd?.split('/').slice(-1)[0] || selectedId.slice(0, 8);
-        enterReplay(selectedId, label, spans, 0);
-      })
-      .catch((e) => {
-        // eslint-disable-next-line no-console
-        console.error('replay hydrate failed', e);
-      });
+    // perf-monitoring: session_switch.hydrate covers the IPC + post-IPC
+    // store mutation. session_switch.ipc isolates the network leg.
+    const ipcStart =
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+    void recordPhase('session_switch.hydrate', async () => {
+      const spans = await getSessionSpans(selectedId);
+      const ipcEnd =
+        typeof performance !== 'undefined' && typeof performance.now === 'function'
+          ? performance.now()
+          : Date.now();
+      recordPhaseDirect('session_switch.ipc', ipcEnd - ipcStart, 'ts');
+      if (cancelled) return;
+      const sess = sessions.find((s) => s.id === selectedId);
+      const label = sess?.cwd?.split('/').slice(-1)[0] || selectedId.slice(0, 8);
+      enterReplay(selectedId, label, spans, 0);
+    }).catch((e) => {
+      // eslint-disable-next-line no-console
+      console.error('replay hydrate failed', e);
+    });
     return () => {
       cancelled = true;
     };
@@ -346,6 +403,7 @@ export default function App() {
           {sessions.length} sessions{liveCount > 0 && <>, {liveCount} live</>}
         </span>
       </footer>
+      {PERF_HUD_ENABLED && <PerfHud hidden={perfHudHidden} />}
     </div>
   );
 }

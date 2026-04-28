@@ -1,0 +1,212 @@
+/* perf-monitoring · PerfHud styles.
+ *
+ * Tokens are declared inline (not in src/styles/tokens.css) — Designer §5
+ * is explicit that the HUD is OUTSIDE the design system. Lifting these
+ * into the global token sheet would imply a recurring product pattern; it
+ * isn't.
+ *
+ * Variant: light/dark via @media (prefers-color-scheme) AND honors the
+ * app's data-theme="dark" attribute (toggled by ⌘⇧D in App.tsx). The
+ * data-theme rule wins because the user's manual choice should override
+ * OS preference, mirroring the rest of the app.
+ */
+
+.perf-hud {
+  --perf-hud-bg: rgba(245, 246, 248, 0.86);
+  --perf-hud-fg: #1b1c1f;
+  --perf-hud-fg-dim: #6b6c72;
+  --perf-hud-good: #1f8a4c;
+  --perf-hud-warn: #a36500;
+  --perf-hud-bad: #c4221c;
+  --perf-hud-divider: rgba(0, 0, 0, 0.08);
+  --perf-hud-row-flash: rgba(0, 0, 0, 0.08);
+  --z-perf-hud: 9000;
+
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  z-index: var(--z-perf-hud);
+  background: var(--perf-hud-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--perf-hud-fg);
+  font: 11px/14px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  min-width: 240px;
+  max-width: min(320px, calc(100vw - 16px));
+  user-select: none;
+  pointer-events: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  .perf-hud {
+    --perf-hud-bg: rgba(10, 11, 13, 0.82);
+    --perf-hud-fg: #e8e9ec;
+    --perf-hud-fg-dim: #9a9ca0;
+    --perf-hud-good: #5dd382;
+    --perf-hud-warn: #ffd24a;
+    --perf-hud-bad: #ff6e62;
+    --perf-hud-divider: rgba(255, 255, 255, 0.08);
+    --perf-hud-row-flash: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+}
+
+:root[data-theme='dark'] .perf-hud {
+  --perf-hud-bg: rgba(10, 11, 13, 0.82);
+  --perf-hud-fg: #e8e9ec;
+  --perf-hud-fg-dim: #9a9ca0;
+  --perf-hud-good: #5dd382;
+  --perf-hud-warn: #ffd24a;
+  --perf-hud-bad: #ff6e62;
+  --perf-hud-divider: rgba(255, 255, 255, 0.08);
+  --perf-hud-row-flash: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme='light'] .perf-hud {
+  --perf-hud-bg: rgba(245, 246, 248, 0.86);
+  --perf-hud-fg: #1b1c1f;
+  --perf-hud-fg-dim: #6b6c72;
+  --perf-hud-good: #1f8a4c;
+  --perf-hud-warn: #a36500;
+  --perf-hud-bad: #c4221c;
+  --perf-hud-divider: rgba(0, 0, 0, 0.08);
+  --perf-hud-row-flash: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .perf-hud {
+    background: #f5f6f8;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-theme='dark'] .perf-hud {
+    background: #0e0f11;
+  }
+}
+
+.perf-hud-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--perf-hud-divider);
+  margin-bottom: 4px;
+}
+
+.perf-hud-label {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.perf-hud-sep {
+  color: var(--perf-hud-fg-dim);
+}
+
+.perf-hud-count {
+  color: var(--perf-hud-fg-dim);
+}
+
+.perf-hud-kbd {
+  color: var(--perf-hud-fg-dim);
+}
+
+.perf-hud-ipcdown {
+  font-weight: 600;
+}
+
+.perf-hud-spacer {
+  flex: 1 1 auto;
+}
+
+.perf-hud-copy {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--perf-hud-fg-dim);
+  font: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.perf-hud-copy:hover,
+.perf-hud-copy:focus-visible {
+  color: var(--perf-hud-fg);
+  outline: none;
+}
+
+.perf-hud-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.perf-hud-table td {
+  padding: 1px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.perf-hud-phase {
+  width: auto;
+  text-align: left;
+  color: var(--perf-hud-fg);
+  direction: rtl;
+  text-overflow: ellipsis;
+}
+
+.perf-hud-ms {
+  width: 56px;
+  text-align: right;
+}
+
+.perf-hud-delta {
+  width: 50px;
+  text-align: right;
+}
+
+.perf-hud-good {
+  color: var(--perf-hud-good);
+}
+
+.perf-hud-ok {
+  color: var(--perf-hud-fg);
+}
+
+.perf-hud-warn {
+  color: var(--perf-hud-warn);
+}
+
+.perf-hud-bad {
+  color: var(--perf-hud-bad);
+}
+
+.perf-hud-neutral {
+  color: var(--perf-hud-fg-dim);
+}
+
+.perf-hud-empty {
+  color: var(--perf-hud-fg-dim);
+  font-style: italic;
+  text-align: center;
+  padding: 4px;
+}
+
+.perf-hud-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

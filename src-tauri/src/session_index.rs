@@ -34,6 +34,7 @@ impl SessionIndex {
 
     /// Full scan of a root projects directory. Returns the count of files
     /// processed and how many produced at least one span.
+    #[tracing::instrument(skip_all, fields(name = "session_index.scan_root", root = %root.display()))]
     pub fn scan_root(&self, root: &Path) -> (usize, usize) {
         let mut files = 0;
         let mut sessions_seen = 0;

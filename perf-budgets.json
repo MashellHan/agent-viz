@@ -1,0 +1,47 @@
+{
+  "$generatedAt": "2026-04-28T00:00:00Z",
+  "$baselineCorpus": "PROVISIONAL — overwritten by `bun run perf:baseline`",
+  "$note": "Initial provisional budgets seeded from architecture decision-log line 79 (~2.0s scan on 776 sessions). Real numbers are filled in by the baseline harness; CI rejects regressions > 10% over these p95 values. Phase names must stay ≤ 24 chars (PERF_PHASE_NAME_MAX in src/perf/store.ts).",
+  "phases": {
+    "cold_start.scan_root": {
+      "p50_ms": 1500,
+      "p95_ms": 2300,
+      "samples": 5
+    },
+    "cold_start.list_sessions": {
+      "p50_ms": 4,
+      "p95_ms": 12,
+      "samples": 5
+    },
+    "cold_start.first_paint": {
+      "p50_ms": 50,
+      "p95_ms": 200,
+      "samples": 5
+    },
+    "session_switch.hydrate": {
+      "p50_ms": 80,
+      "p95_ms": 250,
+      "samples": 5
+    },
+    "session_switch.ipc": {
+      "p50_ms": 60,
+      "p95_ms": 200,
+      "samples": 5
+    },
+    "mode_switch.to_replay": {
+      "p50_ms": 8,
+      "p95_ms": 30,
+      "samples": 5
+    },
+    "mode_switch.to_overview": {
+      "p50_ms": 8,
+      "p95_ms": 30,
+      "samples": 5
+    },
+    "replay.enter": {
+      "p50_ms": 30,
+      "p95_ms": 120,
+      "samples": 5
+    }
+  }
+}

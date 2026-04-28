@@ -1,0 +1,41 @@
+name: perf-guard
+
+# Layer-3 perf-monitoring guard. Runs the deterministic Vitest benches in
+# `tests/perf/` against the synthesized 50-session corpus and fails the
+# build if any phase median exceeds its `perf-budgets.json` p95 × 1.10.
+#
+# Spec: docs/features/perf-monitoring/00-spec.md § 5 AC17.
+#
+# Notes:
+#   - Real-shell baselining (Tauri-driver against ~/.claude/projects/) is
+#     out of scope for CI — see `scripts/perf-baseline.ts`. The CI guard
+#     only catches regressions against the checked-in budgets.
+#   - Bun is the canonical runtime per CLAUDE.md project guidance.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  perf:
+    name: vitest perf benches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check
+        run: bun run typecheck
+
+      - name: Run perf benches
+        run: bun run perf

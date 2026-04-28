@@ -1,0 +1,119 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition.",
+  "slug": "perf-monitoring",
+  "brief": "下一个feature就是监控和优化perf,检测启动和切换page perf,还有如何优化,后续如何防止regression等等. 你持续安排和优化 (Build perf monitoring + optimization + regression-prevention. Cover cold-start + page/mode switch perf. Land both observability and a guard so future regressions are caught.)",
+  "started_at": "2026-04-28T07:00:00Z",
+  "status": "in_progress",
+  "current_iteration": 1,
+  "current_phase": "dev",
+  "phases": {
+    "pm": {
+      "doc": "00-spec.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T07:00:00Z",
+          "completed_at": "2026-04-28T07:30:00Z",
+          "summary": "Three-layer perf system: (1) always-on coarse phase markers (Rust perf::emit_phase + TS perf.recordPhase), (2) on-demand Tracy fine-grain spans behind dev-profiling cargo feature + ?perf=hud overlay, (3) checked-in perf-budgets.json + Vitest harness fails CI on >10% p95 regression. Iter-1 includes mandatory baselining (AC18) — no arbitrary numbers. 5 competitors (VS Code telemetry, Lighthouse CI, CodSpeed, Sentry Perf, Tauri Tracy). 7 open questions (2 designer, 5 dev).",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "designer": {
+      "doc": "02-design.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T08:00:00Z",
+          "completed_at": "2026-04-28T08:30:00Z",
+          "summary": "Confirmed PM HUD position (fixed bottom-right) but bumped font 8px→11px (8px unreadable at 2× DPI). Added ⌘⇧P toggle so HUD can be hidden for screenshots. Quake-r_speeds aesthetic — no DS chrome. 9 new tokens (--perf-hud-bg/fg/dim/good/ok/warn/bad/row-flash/--z-perf-hud), <PerfHud /> component. 3 ASCII sketches (idle/measuring/regression-flagged). RISK: phase-name vocab — Dev should cap at 24 chars to avoid truncation.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "dev": {
+      "doc": "03-tech.md",
+      "iterations": []
+    },
+    "qa": {
+      "doc": "04-qa-report.md",
+      "iterations": []
+    },
+    "reviewer": {
+      "doc": "05-review.md",
+      "iterations": []
+    }
+  },
+  "lead_decisions": [
+    "User explicitly named two perf surfaces to instrument: cold-start (Tauri launch → first interactive paint) and page/mode switch (sidebar session pick + ⌘1/⌘2/⌘3 mode toggle). Per existing perf logs in App.tsx, granular checkpoints already exist; this feature should productize those into a real harness + budgets + CI guard.",
+    "Regression prevention is in scope — explicit user ask. Implies an automated check (perf budget file + CI/precommit assertion) not just observability."
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:05:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:06:11Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:06:30Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:11:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:16:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T12:38:53Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T13:03:29Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T14:21:11Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T14:25:34Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T14:49:51Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T15:37:31Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T15:38:24Z",
+      "handoff_logged": true
+    }
+  ],
+  "ships": []
+}

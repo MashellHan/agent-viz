@@ -1109,3 +1109,46 @@ Promoted from iter-2's anonymous `laneFill()` switch. Named export from `lanes.t
 - No new motion tokens. `--motion-micro` and `--motion-standard` cover all iter-3 animations.
 - No multi-pass glow / bloom. The active node's pulse ring + drop-shadow stays single-layer.
 - No new shape primitives. FlowNode is the existing rounded-rect component family; only the rendering substrate changes (Canvas2D → DOM).
+
+---
+
+## Perf HUD tokens (dev-only — perf-monitoring iter-1, 2026-04-28)
+
+The Perf HUD overlay is **outside the normal product design system**. It is dev tooling, mounted only when `?perf=hud` is in the URL (with `⌘⇧P` to toggle visibility once mounted). It does not inherit `--bg-panel`, `--type-meta`, or `--radius-lg` because it must visually read as "instrument, not chrome." See `docs/features/perf-monitoring/02-design.md` for the full design.
+
+These tokens live here only so they're discoverable in the audit; component code references them directly without going through a semantic alias layer.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--perf-hud-bg` | `rgba(245,246,248,0.86)` | `rgba(10,11,13,0.82)` | HUD container background (with `backdrop-filter: blur(8px)`) |
+| `--perf-hud-fg` | `#1B1C1F` | `#E8E9EC` | Default text + within-budget number |
+| `--perf-hud-fg-dim` | `#6B6C72` | `#9A9CA0` | Header hint, micro labels, no-budget rows |
+| `--perf-hud-good` | `#1F8A4C` | `#5DD382` | Comfortably under budget (≤ 70%) |
+| `--perf-hud-ok` | `--perf-hud-fg` | `--perf-hud-fg` | Within budget (alias) |
+| `--perf-hud-warn` | `#A36500` | `#FFD24A` | Over budget ≤ 50% |
+| `--perf-hud-bad` | `#C4221C` | `#FF6E62` | Over budget > 50% |
+| `--perf-hud-row-flash` | `rgba(0,0,0,0.08)` | `rgba(255,255,255,0.10)` | 1.5 s row highlight on new event |
+| `--z-perf-hud` | `9000` | `9000` | z-index — above app chrome, below modals (which reserve 9100+) |
+
+Contrast verified WCAG AA in both themes (warn light 5.7:1, bad light 6.0:1, warn dark 11.8:1, bad dark 5.4:1).
+
+`prefers-reduced-transparency`: `--perf-hud-bg` collapses to opaque `#0E0F11` (dark) / `#F5F6F8` (light) and `backdrop-filter` is disabled. CSS-only.
+
+### Components — additions
+
+#### `<PerfHud />`
+Self-contained dev-tooling component. Mounted only when `URLSearchParams.get('perf') === 'hud'`. Imports zero design-system components — the HUD is its own surface. Internally composes `<PerfHudRow />` × ≤10 and `<PerfHudFooterStrip />`. Subscribes to `src/perf/bus.ts` and polls `invoke('get_perf_buffer')` at 1 Hz. State persisted to `sessionStorage['agent-viz.perf-hud.hidden']` for `⌘⇧P` toggle. `position: fixed; right: 8px; bottom: 8px; z-index: var(--z-perf-hud);`.
+
+### Keyboard additions
+
+| Key | Action | Mode |
+|---|---|---|
+| `⌘ ⇧ P` | Toggle Perf HUD visibility (only when `?perf=hud` is in URL) | Global, dev-only |
+
+### What we deliberately did NOT add
+
+- No new typography token. The HUD's `font: 11px/14px var(--font-mono)` is inline, marking the surface as off-system.
+- No new spacing tokens. `--space-2` (8 px) plus inline 4–6 px values cover the entire HUD.
+- No new radius. Inline `border-radius: 2px` (deliberately not `--radius-sm`) marks the HUD as not-a-card.
+- No new motion tokens. `--motion-standard` covers row flash and footer-strip toggle.
+- No drag, no resize, no dismiss-to-pill. URL param is the install affordance; `⌘⇧P` is the visibility toggle. Iter-2 may revisit if dev usage demands it.

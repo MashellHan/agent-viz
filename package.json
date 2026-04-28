@@ -10,7 +10,9 @@
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "perf:baseline": "bun run scripts/perf-baseline.ts",
+    "perf": "vitest run tests/perf"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.13.24",

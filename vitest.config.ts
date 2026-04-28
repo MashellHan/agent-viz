@@ -16,6 +16,15 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./tests/setup.ts'],
     css: false,
+    // Default vitest include is **/*.{test,spec}.?(c|m)[jt]s?(x). The
+    // perf-monitoring Layer-3 benches use a `.bench.ts` suffix so they
+    // are easy to grep / run separately (`bun run perf`). Add the pattern
+    // here so `bun run test` and `bun run perf` (which scopes via path)
+    // both discover them.
+    include: [
+      '**/*.{test,spec}.?(c|m)[jt]s?(x)',
+      'tests/perf/*.bench.ts',
+    ],
     exclude: ['node_modules', 'dist', 'tests/e2e/**', '.git'],
   },
 });
