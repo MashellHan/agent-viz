@@ -219,6 +219,11 @@
       "agent": "reviewer",
       "at": "2026-04-28T08:40:33Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:11:25Z",
+      "handoff_logged": true
     }
   ],
   "ships": [

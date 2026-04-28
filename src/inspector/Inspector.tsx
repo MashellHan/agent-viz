@@ -1,12 +1,12 @@
 /**
- * Inspector — unified right-column component for Flow / Swimlane / Overview.
+ * Inspector — unified right-column component for Flow / Overview.
  *
  * Replaces the iter-3 dual mount of:
  *   - <StepInspector> inside FlowView.tsx (in-canvas right panel)
  *   - <ReplayDrawerHost> inside App.tsx (.right-pane-host)
- *   - <RightPane>        inside App.tsx (Swimlane/Overview right-pane)
+ *   - <RightPane>        inside App.tsx (Overview right-pane)
  *
- * Subscribes to `useReplayStore.selection` (single atom; survives ⌘1/⌘2/⌘3).
+ * Subscribes to `useReplayStore.selection` (single atom; survives ⌘1/⌘3).
  * Resizable / collapsible via store actions; persists per-device under
  * `agent-viz.inspector.{width,collapsed}`.
  *
@@ -15,7 +15,7 @@
  * Reuses iter-3 `step-identity-card`, `step-actions-row`, `step-context-row`
  * styles 1:1 — only the chrome (header bar) is new.
  */
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { MousePointer2, ChevronRight, ChevronLeft } from 'lucide-react';
 import type { CenterMode } from '../replay/ModeTabs';
 import {

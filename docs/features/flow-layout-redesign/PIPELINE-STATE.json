@@ -1,0 +1,118 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition.",
+  "slug": "flow-layout-redesign",
+  "brief": "修复现在 flow 里面的问题 可视化问题, 要整体设计当前页面的布局 ,包括右侧的 panel 不知道干嘛用的. (Image #5 referenced from prior turn — current Flow view layout/visual issues; right panel purpose unclear; needs holistic page layout redesign)",
+  "started_at": "2026-04-28T00:00:00Z",
+  "status": "in_progress",
+  "current_iteration": 1,
+  "current_phase": "qa",
+  "phases": {
+    "pm": {
+      "doc": "00-spec.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T00:00:00Z",
+          "summary": "Spec proposes ONE unified <Inspector> in src/inspector/ replacing both StepInspector (FlowView.tsx:132) and ReplayDrawerHost (App.tsx:333); single Selection store atom survives mode switches; six Flow canvas fixes (lane luminance ≥6%, sticky labels, clamp() x-anchor, edge opacity 0.55, ordinal ruler, out-of-window cues); restored Overview tab to ModeTabs; kind-aware body renderers reusing 19-kind taxonomy. 33 ACs. 5 competitors analyzed (Datadog APM, Braintrust, LangSmith, LangGraph Studio, Agent Flow). Differentiation: mode-stable single inspector + kind-aware bodies + Tauri-native chrome. P0 v0.4.3.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "designer": {
+      "doc": "02-design.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T01:30:00Z",
+          "completed_at": "2026-04-28T02:00:00Z",
+          "summary": "Unified <Inspector> 380px default, 320-520 drag-resize, ⌘B collapses to 32px rail. Inspector chrome stable across modes; only body slot + subtitle change. Flow canvas: 4 lane fills + 1px hairline + sticky labels + clamp() x-anchor + 0.55/1.25px edges + dotted ordinal ruler + 4px gradient overflow chips. Overview restored as ⌘3. Q-DESIGN-1 → 32px rail. Q-DESIGN-2 → max-3-crumb breadcrumb with `›` separator. New tokens added to DESIGN-SYSTEM.md.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "dev": {
+      "doc": "03-tech.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T02:30:00Z",
+          "completed_at": "2026-04-28T03:30:00Z",
+          "summary": "New src/inspector/ + canvasGeometry.ts; modified store.ts (Selection atom + inspector state), App.tsx (mount Inspector + ⌘B + auto-collapse), FlowView.tsx (drop StepInspector, sticky labels, debounced ResizeObserver), FlowCanvas.tsx (clamp x, weaker non-active edges, lane separators, overflow chips, ordinal ruler), lanes.ts (4 distinct fills). 492 tests pass (43 new). NodeBody reused 1:1. ARCHITECTURE_PROPOSAL: single-atom selection + page-shell side panels (accepted by Lead).",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "qa": {
+      "doc": "04-qa-report.md",
+      "iterations": []
+    },
+    "reviewer": {
+      "doc": "05-review.md",
+      "iterations": []
+    }
+  },
+  "lead_decisions": [
+    "User did not attach a fresh image to this turn (referenced [Image #5] from a prior conversation). PM should work from the current Flow shell as observed in code + existing QA screenshots in docs/features/replay-node-graph/screenshots/, plus the explicit complaints: (a) Flow visualization quality issues, (b) right-pane purpose is unclear, (c) overall layout needs a coherent redesign.",
+    "PM(2026-04-28): Confirmed dual-panel bug at FlowView.tsx:132 + App.tsx:333. Recommended ONE Inspector component in page shell (not inside FlowView) driven by single Selection atom. Restored Overview tab to ModeTabs per implicit user need (three-mode shell)."
+  ],
+  "open_questions": [
+    "Q-DESIGN-1: collapsed-state visual for closeable inspector",
+    "Q-DESIGN-2: header breadcrumb format for nested sub-agents",
+    "Q-DEV-1: Selection atom shape — single span id vs (sessionId, spanId) tuple for cross-session compare",
+    "Q-PERF-1: kind-aware body render cost on 19 kinds × inspector reopens"
+  ],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T09:34:03Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "qa",
+      "at": "2026-04-28T09:34:18Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T09:36:16Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "designer",
+      "at": "2026-04-28T09:38:19Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:22:33Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:25:12Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:49:07Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:49:32Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:53:17Z",
+      "handoff_logged": true
+    }
+  ],
+  "ships": []
+}

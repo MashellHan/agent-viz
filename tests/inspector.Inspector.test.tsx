@@ -122,9 +122,9 @@ describe('Inspector collapsed (AC4)', () => {
 });
 
 describe('Inspector context peek hidden in non-Flow modes', () => {
-  it('Swimlane mode hides step-context-row', () => {
+  it('Overview mode hides step-context-row', () => {
     useReplayStore.setState({ selection: { kind: 'session', sessionId: 's' } });
-    const { queryByTestId } = render(<Inspector mode="swimlane" />);
+    const { queryByTestId } = render(<Inspector mode="overview" />);
     expect(queryByTestId('step-context-row')).toBeNull();
   });
 });

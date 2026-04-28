@@ -21,3 +21,4 @@
 2026-04-28T12:30:30Z | INTENT     | dispatch QA iter-3 — re-run real Tauri shell + re-shoot all hero screenshots; verify Bug-X2/X4 closed
 2026-04-28T13:30:00Z | RESOLVED   | QA iter-3 PASS — 495/495, fresh real-shell evidence across 11 projects, Bug-X2/X4 CLOSED
 2026-04-28T13:30:30Z | INTENT     | dispatch Reviewer — final gate before commit
+2026-04-28T13:55:00Z | RESOLVED   | Reviewer APPROVE_WITH_NITS — committed dee9342, milestone + Obsidian digest written. SHIPPED.

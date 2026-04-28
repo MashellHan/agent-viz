@@ -1505,3 +1505,9 @@ NITS: 9 (1 strong functional nit + 8 minor)
 SUMMARY: Iter-3 conclusively kills the iter-2 visual Sev1. The 3-layer DOM-over-Canvas2D-over-SVG architecture is the right fix, the root cause (Canvas2D silently rejecting `var(--…)` colors) is honestly named, and the iter-2.1 windowed-paint guard is preserved. I read the QA real-shell PNGs directly: active.png shows chained Bezier edges with a traveling particle mid-edge between BASH and the active SUBAGENT, kind-aware verb chips OPEN CHILD SESSION + COPY PROMPT, and CONTEXT peeks — the hero bar that iter-2 missed is unambiguously cleared. The single strong nit is N1: 4 STEP INSPECTOR action chips have wrong or missing onClick (Open in Finder copies instead of opening; Open child session and Jump to dispatch are no-ops) — flagged as highest-priority iter-4 follow-up because it undermines AC #88 discoverability but the surface is structurally correct so it doesn't block ship.
 NEXT: lead-merge
 ```
+
+---
+
+## unknown @ 2026-04-28T10:11:25Z
+
+(empty — subagent returned no text)

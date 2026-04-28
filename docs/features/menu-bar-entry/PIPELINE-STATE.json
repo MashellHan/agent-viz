@@ -1,0 +1,47 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction. See HARNESS-BACKLOG.md H-003 for the iteration model.",
+  "slug": "<feature-slug>",
+  "brief": "<original one-liner or path to spec>",
+  "started_at": "<ISO8601>",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | iterating | aborted | blocked",
+  "_status_meaning": "in_progress = first run; shipped = clean close; iterating = re-opened after a ship for iter-N; aborted = abandoned; blocked = needs human input",
+  "current_iteration": 1,
+  "current_phase": "pm",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm":       { "doc": "00-spec.md",      "iterations": [] },
+    "designer": { "doc": "02-design.md",    "iterations": [] },
+    "dev":      { "doc": "03-tech.md",      "iterations": [] },
+    "qa":       { "doc": "04-qa-report.md", "iterations": [] },
+    "reviewer": { "doc": "05-review.md",    "iterations": [] }
+  },
+  "_iteration_entry_schema": {
+    "n": 1,
+    "status": "pending | in_progress | done | reject",
+    "started_at": "<ISO8601>",
+    "completed_at": "<ISO8601>",
+    "summary": "",
+    "verdict": "(reviewer only) APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+    "files_touched": "(dev only) []",
+    "tests_passing": "(qa only) 0",
+    "tests_failing": "(qa only) 0",
+    "screenshots": "(qa only) 0",
+    "videos": "(qa only) 0",
+    "retry_count": 0,
+    "max_retries": 3
+  },
+  "lead_decisions": [],
+  "open_questions": [],
+  "history": [],
+  "ships": [
+    {
+      "_schema": "one entry per shipped iteration",
+      "iteration": 1,
+      "shipped_at": "<ISO8601>",
+      "commit_sha": null,
+      "obsidian_digest": null,
+      "milestone_entry": null
+    }
+  ]
+}

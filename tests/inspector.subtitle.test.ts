@@ -31,10 +31,10 @@ describe('resolveSubtitle', () => {
     );
   });
 
-  it('Swimlane + session → "Session · …"', () => {
+  it('Overview + session → "Session · …"', () => {
     expect(
       resolveSubtitle({
-        mode: 'swimlane',
+        mode: 'overview',
         selection: { kind: 'session', sessionId: 's' },
         sessionLabel: 'agent-viz',
       }),

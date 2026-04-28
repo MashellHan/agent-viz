@@ -20,7 +20,7 @@ export async function getSessionSpans(
 }
 
 /**
- * Batch primer for the swimlane: prime N lanes in one round-trip rather than
+ * Batch primer: prime N session frame caches in one round-trip rather than
  * fanning out N parallel `get_session_spans` calls. Returns sessionId →
  * Span[] (sessions with no spans since `since` are simply absent from the map).
  */

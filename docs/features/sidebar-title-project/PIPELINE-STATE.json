@@ -1,83 +1,47 @@
 {
-  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition.",
+  "$schema_note": "Pipeline state for one feature.",
   "slug": "sidebar-title-project",
   "brief": "sidebar active session row: line1 = derived title (current behavior), line2 = project name (cwd basename) shown prominently as primary metadata; demote current cwd-full-path/branch/spans/relTime to line3 or tooltip. Both title AND project must be clearly visible in the active session list.",
   "started_at": "2026-04-28T00:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "current_iteration": 1,
-  "current_phase": "designer",
+  "current_phase": "shipped",
   "phases": {
-    "pm": {
-      "doc": "00-spec.md",
-      "iterations": [
-        {
-          "n": 1,
-          "status": "done",
-          "started_at": "2026-04-28T00:05:00Z",
-          "completed_at": "2026-04-28T09:30:45Z",
-          "summary": "3-line layout spec (title / bold project / muted meta), row 56→72px, deriveProjectLabel selector w/ COMMON_LEAF parent-disambig, plain bold for v1.",
-          "retry_count": 0,
-          "max_retries": 3
-        }
-      ]
-    },
-    "designer": {
-      "doc": "02-design.md",
-      "iterations": []
-    },
-    "dev": {
-      "doc": "03-tech.md",
-      "iterations": []
-    },
-    "qa": {
-      "doc": "04-qa-report.md",
-      "iterations": []
-    },
-    "reviewer": {
-      "doc": "05-review.md",
-      "iterations": []
-    }
+    "pm": { "doc": "00-spec.md", "iterations": [
+      { "n": 1, "status": "done", "completed_at": "2026-04-28T09:30:45Z", "summary": "3-line layout spec" }
+    ]},
+    "designer": { "doc": "02-design.md", "iterations": [
+      { "n": 1, "status": "done", "completed_at": "2026-04-28T09:45:00Z", "summary": "Things 3 stepped ramp at 72px" }
+    ]},
+    "dev": { "doc": "03-tech.md", "iterations": [
+      { "n": 1, "status": "reject", "completed_at": "2026-04-28T09:43:37Z", "summary": "false-DONE: code never landed on disk" },
+      { "n": 2, "status": "reject", "completed_at": "2026-04-28T11:00:00Z", "summary": "false-DONE: titleFor + collision sentinel never landed" },
+      { "n": 3, "status": "done", "completed_at": "2026-04-28T12:30:00Z", "summary": "Recovery — code on disk, Lead grep-verified, 467/467 pass" }
+    ]},
+    "qa": { "doc": "04-qa-report.md", "iterations": [
+      { "n": 1, "status": "done", "completed_at": "2026-04-28T10:30:00Z", "summary": "PASS per AC but flagged Bug-X2" },
+      { "n": 2, "status": "reject", "completed_at": "2026-04-28T11:45:00Z", "summary": "FAIL Bug-X4: feature not on disk" },
+      { "n": 3, "status": "done", "completed_at": "2026-04-28T13:30:00Z", "summary": "PASS — 495/495, fresh real-shell screenshots, Bug-X2/X4 closed" }
+    ]},
+    "reviewer": { "doc": "05-review.md", "iterations": [
+      { "n": 1, "status": "done", "verdict": "APPROVE_WITH_NITS", "completed_at": "2026-04-28T13:50:00Z", "summary": "no blockers; 7 nits deferred" }
+    ]}
   },
-  "lead_decisions": [],
+  "lead_decisions": [
+    "Iter-1+iter-2 Dev false-DONE pattern → Lead must grep-verify integration changes before accepting future Dev DONE"
+  ],
   "open_questions": [
-    "Q-PM-2: configurable monorepo disambig — backlog only"
+    "Q-PM-2: configurable monorepo disambig — backlog only",
+    "Reviewer nits 1-7 — deferred",
+    "Bug-X3 carryover: Inspector light theme — Designer follow-up"
   ],
-  "history": [
+  "ships": [
     {
-      "agent": "pm",
-      "at": "2026-04-28T09:30:45Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "dev",
-      "at": "2026-04-28T09:43:37Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "qa",
-      "at": "2026-04-28T10:01:58Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "dev",
-      "at": "2026-04-28T10:04:56Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "dev",
-      "at": "2026-04-28T10:07:22Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-28T10:31:06Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-28T10:52:13Z",
-      "handoff_logged": true
+      "iteration": 1,
+      "shipped_at": "2026-04-28T13:55:00Z",
+      "commit_sha": "dee9342e74cfd43aeb066a947666cbe259d855bb",
+      "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/sidebar-title-project.md",
+      "milestone_entry": "docs/milestones/2026-04-28.md"
     }
-  ],
-  "ships": []
+  ]
 }

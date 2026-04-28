@@ -59,16 +59,24 @@ export function getLaneForKind(k: AgentActionKind): Lane {
 
 /**
  * Literal-hex lane band fills for Canvas2D consumers. Mirror of the
- * `--lane-*` CSS tokens in `src/styles/tokens.css`. Promoted to a named
- * export in iter-3 so any Canvas2D pass uses the same hex without inlining
- * a switch (was: a `laneFill()` switch buried in FlowCanvas.tsx).
+ * `--lane-fill-*-dark` CSS tokens in `src/styles/tokens.css`.
+ *
+ * Updated for flow-layout-redesign (iter-2). Replaces the iter-3
+ * near-uniform quartet (#1B2F33 / #182B30 / #1A2D31 / #16282D) with the
+ * Designer-locked quartet documented in 02-design.md §4.1, which carries
+ * a ≥ 6% perceptual delta between adjacent bands once combined with the
+ * 1px lane-edge separator paint pass.
  */
 export const LANE_FILL_HEX: Record<Lane, string> = {
-  user:   '#1B2F33', // --lane-user
-  main:   '#182B30', // --lane-main
-  reason: '#1A2D31', // --lane-rsn
-  tool:   '#16282D', // --lane-tool
+  user:   '#0F2A33', // --lane-fill-user-dark
+  main:   '#152230', // --lane-fill-main-dark
+  reason: '#1F1A2E', // --lane-fill-rsn-dark
+  tool:   '#2A2010', // --lane-fill-tool-dark
 };
+
+/** 1px hairline painted at lane boundaries (dark theme).
+ *  Mirror of `--lane-edge-separator` / `--gray-3` in the dark token map. */
+export const LANE_SEPARATOR_HEX = '#26272b';
 
 export function laneLabel(l: Lane): string {
   switch (l) {

@@ -1,25 +1,20 @@
 /**
- * FlowView — animated 4-lane Flow surface (iter-3 layout redesign).
+ * FlowView — animated 4-lane Flow surface.
  *
- * Iter-3 composition (replaces iter-2 stack):
+ * Iter-4 (flow-layout-redesign): the in-canvas <StepInspector> is removed;
+ * the unified <Inspector> now mounts in App.tsx's `.right-pane-host` slot
+ * and is mode-stable across Flow / Overview. FlowView owns only the
+ * canvas + scrub strip + sticky lane-label header.
+ *
  *   ┌────────────────────────────────────────────────────┐
- *   │  ScrubMap (full width across center + inspector)   │  ← MOVED to top
- *   ├──────────────────────────────────┬─────────────────┤
- *   │  flow-canvas-frame               │ StepInspector   │
- *   │   ├─ lane labels header (28px)   │   (380px)       │
- *   │   └─ FlowCanvas stage            │                 │
- *   └──────────────────────────────────┴─────────────────┘
+ *   │  ScrubMap (full width)                             │
+ *   ├────────────────────────────────────────────────────┤
+ *   │  flow-canvas-frame                                 │
+ *   │   ├─ sticky lane-label header (z=3, AC20)          │
+ *   │   └─ FlowCanvas stage                              │
+ *   └────────────────────────────────────────────────────┘
  *
- * Iter-2.1 windowed-paint Sev1 fix is preserved (FlowCanvas still caps
- * canvas height via MAX_CANVAS_HEIGHT_PX).
- *
- * Iter-3 swaps:
- *   - <CurrentStepPanel> → <StepInspector>  (titled, kind-tinted, verb-rich)
- *   - <MiniTimelineStrip> placement: bottom-only-under-canvas → top, full
- *     width across center + inspector zones
- *   - <LaneLabelStrip> orphaned above canvas → absorbed as the header row
- *     of `.flow-canvas-frame`
- *
+ * Iter-2.1 windowed-paint Sev1 fix preserved.
  * Falls back to the baked demo loop when the active session has no frames.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -28,7 +23,7 @@ import { buildDemoSpans } from './demoLoop';
 import { FlowCanvas } from './FlowCanvas';
 import { LaneLabelStrip } from './LaneLabelStrip';
 import { MiniTimelineStrip } from './MiniTimelineStrip';
-import { StepInspector } from './StepInspector';
+import type { Span } from '../../types/agent';
 
 const FALLBACK_WIDTH = 800;
 const FALLBACK_HEIGHT = 480;
@@ -38,12 +33,14 @@ export default function FlowView() {
   const isDemo = realFrames.length === 0;
   const frames = isDemo ? buildDemoSpans() : realFrames;
   const currentFrame = useReplayStore((s) => s.currentFrame);
+  const activeSessionId = useReplayStore((s) => s.activeSessionId);
+  const setSelection = useReplayStore((s) => s.setSelection);
 
-  // Outer wrap (full width across center column + inspector — for ScrubMap).
+  // Outer wrap (full width across center column — for ScrubMap).
   const outerRef = useRef<HTMLDivElement | null>(null);
   const [outerW, setOuterW] = useState<number>(FALLBACK_WIDTH);
 
-  // Canvas wrap (just the lane-canvas zone, excludes inspector).
+  // Canvas wrap (just the lane-canvas zone).
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState<{ w: number; h: number }>({
     w: FALLBACK_WIDTH,
@@ -65,22 +62,40 @@ export default function FlowView() {
     }
   }, []);
 
+  // ResizeObserver — debounced 100 ms (Q-PERF-1) so inspector drag-resize
+  // bursts don't trigger per-frame FlowCanvas relayouts.
   useEffect(() => {
     if (typeof ResizeObserver === 'undefined') return;
     const el = wrapRef.current;
     const out = outerRef.current;
     const ros: ResizeObserver[] = [];
+    let pendingSize: { w: number; h: number } | null = null;
+    let pendingOuter: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const flush = () => {
+      timer = null;
+      if (pendingSize) {
+        const { w, h } = pendingSize;
+        pendingSize = null;
+        setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      }
+      if (pendingOuter != null) {
+        const w = pendingOuter;
+        pendingOuter = null;
+        setOuterW((prev) => (prev === w ? prev : w));
+      }
+    };
+    const schedule = () => {
+      if (timer) return;
+      timer = setTimeout(flush, 100);
+    };
     if (el) {
       const ro = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const cr = entry.contentRect;
           if (cr.width > 0 && cr.height > 0) {
-            setSize((prev) => {
-              const w = Math.floor(cr.width);
-              const h = Math.floor(cr.height);
-              if (prev.w === w && prev.h === h) return prev;
-              return { w, h };
-            });
+            pendingSize = { w: Math.floor(cr.width), h: Math.floor(cr.height) };
+            schedule();
           }
         }
       });
@@ -91,16 +106,27 @@ export default function FlowView() {
       const ro = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const w = Math.floor(entry.contentRect.width);
-          if (w > 0) setOuterW((prev) => (prev === w ? prev : w));
+          if (w > 0) {
+            pendingOuter = w;
+            schedule();
+          }
         }
       });
       ro.observe(out);
       ros.push(ro);
     }
-    return () => ros.forEach((r) => r.disconnect());
+    return () => {
+      if (timer) clearTimeout(timer);
+      ros.forEach((r) => r.disconnect());
+    };
   }, []);
 
   const safeFrame = Math.min(currentFrame, Math.max(0, frames.length - 1));
+
+  const handleSelectSpan = (sp: Span) => {
+    if (!activeSessionId) return;
+    setSelection({ kind: 'span', sessionId: activeSessionId, spanId: sp.id });
+  };
 
   return (
     <div
@@ -119,17 +145,19 @@ export default function FlowView() {
       </div>
       <div className="flow-view-row">
         <section className="flow-canvas-frame" data-testid="flow-canvas-frame">
-          <LaneLabelStrip width={size.w} />
+          <div className="lane-label-strip-sticky">
+            <LaneLabelStrip width={size.w} />
+          </div>
           <div className="flow-view-canvas-wrap" ref={wrapRef}>
             <FlowCanvas
               frames={frames}
               currentFrame={safeFrame}
               width={size.w}
               height={size.h}
+              onSelectSpan={handleSelectSpan}
             />
           </div>
         </section>
-        <StepInspector frames={frames} currentFrame={safeFrame} />
       </div>
     </div>
   );

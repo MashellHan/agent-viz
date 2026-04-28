@@ -1,9 +1,10 @@
-/** ModeTabs — Swimlane / Replay strip atop the center pane.
- *  Replaced by Breadcrumb when a cross-session breadcrumb stack is active. */
+/** ModeTabs — Flow / Overview strip atop the center pane.
+ *  Replaced by Breadcrumb when a cross-session breadcrumb stack is active.
+ *  Swimlane tab retired in v0.4.4 (see docs/features/swimlane-retire). */
 import { activeCrumb } from './breadcrumb';
 import { useReplayStore } from './store';
 
-export type CenterMode = 'swimlane' | 'replay';
+export type CenterMode = 'replay' | 'overview';
 
 interface Props {
   mode: CenterMode;
@@ -43,17 +44,17 @@ export function ModeTabs({ mode, onChange }: Props) {
         className={`mode-tab ${mode === 'replay' ? 'active' : ''}`}
         onClick={() => onChange('replay')}
         data-testid="mode-tab-replay"
-        title="Replay (⌘1)"
+        title="Flow (⌘1)"
       >
-        Replay
+        Flow
       </button>
       <button
-        className={`mode-tab ${mode === 'swimlane' ? 'active' : ''}`}
-        onClick={() => onChange('swimlane')}
-        data-testid="mode-tab-swimlane"
-        title="Swimlane (⌘2)"
+        className={`mode-tab ${mode === 'overview' ? 'active' : ''}`}
+        onClick={() => onChange('overview')}
+        data-testid="mode-tab-overview"
+        title="Overview (⌘2 / ⌘3)"
       >
-        Swimlane
+        Overview
       </button>
     </div>
   );

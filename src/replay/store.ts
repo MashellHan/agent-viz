@@ -30,6 +30,41 @@ export interface ReplaySessionData {
   frames: Span[]; // sorted
 }
 
+/**
+ * Inspector selection — single atom that survives ⌘1 / ⌘3 mode switches
+ * (flow-layout-redesign / Inspector unification). Either:
+ *   - a span pick (replay timeline / flow node click)
+ *   - a session pick (sidebar list)
+ *   - an agent pick (overview island card)
+ * Each variant carries `sessionId` so the inspector can scope to the
+ * owning session regardless of mode.
+ */
+export type Selection =
+  | { kind: 'span'; sessionId: string; spanId: string }
+  | { kind: 'session'; sessionId: string }
+  | { kind: 'agent'; sessionId: string; agentId: string }
+  | null;
+
+const INSPECTOR_WIDTH_KEY = 'agent-viz.inspector.width';
+const INSPECTOR_COLLAPSED_KEY = 'agent-viz.inspector.collapsed';
+const INSPECTOR_WIDTH_DEFAULT = 380;
+const INSPECTOR_WIDTH_MIN = 320;
+const INSPECTOR_WIDTH_MAX = 520;
+
+function loadInspectorWidth(): number {
+  if (typeof localStorage === 'undefined') return INSPECTOR_WIDTH_DEFAULT;
+  const raw = localStorage.getItem(INSPECTOR_WIDTH_KEY);
+  if (!raw) return INSPECTOR_WIDTH_DEFAULT;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return INSPECTOR_WIDTH_DEFAULT;
+  return Math.min(INSPECTOR_WIDTH_MAX, Math.max(INSPECTOR_WIDTH_MIN, n));
+}
+
+function loadInspectorCollapsed(): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  return localStorage.getItem(INSPECTOR_COLLAPSED_KEY) === 'true';
+}
+
 interface ReplayState {
   /** Active replay session id (null = no replay open). */
   activeSessionId: string | null;
@@ -124,6 +159,25 @@ interface ReplayState {
   setSubAgentStatusFilter: (
     s: 'active' | 'done' | 'failed' | 'stuck' | 'idle' | null,
   ) => void;
+
+  /**
+   * Inspector slice (flow-layout-redesign). Single right-column atom shared
+   * across Flow / Overview. Selection survives mode switches; width and
+   * collapsed flag persist per-device under `agent-viz.inspector.*`.
+   */
+  selection: Selection;
+  inspectorCollapsed: boolean;
+  inspectorWidth: number;
+  /** Last explicit user-driven collapsed state — preserved through auto-collapse
+   *  (responsive narrow viewport) so user intent restores when room returns. */
+  lastUserCollapsedState: boolean;
+  setSelection: (sel: Selection) => void;
+  toggleInspector: () => void;
+  setInspectorCollapsed: (collapsed: boolean) => void;
+  setInspectorWidth: (width: number) => void;
+  /** Responsive auto-collapse driver. Does NOT touch localStorage or
+   *  `lastUserCollapsedState`; restores it when `collapsed` is false. */
+  autoCollapseInspector: (collapsed: boolean) => void;
 }
 
 function loadBookmarks(sessionId: string): Bookmark[] {
@@ -326,6 +380,56 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
   subAgentStatusFilter: null,
   setSubAgentStatusFilter: (f) =>
     set((s) => (s.subAgentStatusFilter === f ? {} : { subAgentStatusFilter: f })),
+
+  // Inspector slice -------------------------------------------------------
+  selection: null,
+  inspectorCollapsed: loadInspectorCollapsed(),
+  inspectorWidth: loadInspectorWidth(),
+  lastUserCollapsedState: loadInspectorCollapsed(),
+  setSelection: (sel) => set({ selection: sel }),
+  toggleInspector: () =>
+    set((s) => {
+      const next = !s.inspectorCollapsed;
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(INSPECTOR_COLLAPSED_KEY, next ? 'true' : 'false');
+        } catch {
+          /* quota / disabled — ignore */
+        }
+      }
+      return { inspectorCollapsed: next, lastUserCollapsedState: next };
+    }),
+  setInspectorCollapsed: (collapsed) => {
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(INSPECTOR_COLLAPSED_KEY, collapsed ? 'true' : 'false');
+      } catch {
+        /* ignore */
+      }
+    }
+    set({ inspectorCollapsed: collapsed, lastUserCollapsedState: collapsed });
+  },
+  setInspectorWidth: (width) => {
+    const clamped = Math.min(
+      INSPECTOR_WIDTH_MAX,
+      Math.max(INSPECTOR_WIDTH_MIN, Math.round(width)),
+    );
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(INSPECTOR_WIDTH_KEY, String(clamped));
+      } catch {
+        /* ignore */
+      }
+    }
+    set({ inspectorWidth: clamped });
+  },
+  autoCollapseInspector: (collapsed) =>
+    set((s) => ({
+      // When the viewport widens (collapsed=false), restore whatever the
+      // user last explicitly chose. When it narrows (collapsed=true), force
+      // collapsed without touching the persisted user-state.
+      inspectorCollapsed: collapsed ? true : s.lastUserCollapsedState,
+    })),
 }));
 
 function mergeUnique(existing: Span[], newer: Span[]): Span[] {

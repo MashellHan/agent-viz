@@ -1,0 +1,18 @@
+$ /…/agent-viz.app/Contents/MacOS/agent-viz > /tmp/agent-viz-console.log 2>&1 &
+$ # interaction: cmd+1 (Flow) → cmd+2 (Overview) → cmd+1 (Flow) → quit
+
+$ cat /tmp/agent-viz-console.log
+2026-04-28 18:34:35.999 agent-viz[14734:140080523] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+
+$ grep -i swimlane /tmp/agent-viz-console.log
+NONE
+
+$ grep -iE "warn|error" /tmp/agent-viz-console.log
+2026-04-28 18:34:35.999 agent-viz[14734:140080523] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+
+# The single line is a benign macOS Input Method Kit (IMK) warning emitted by
+# WKWebView on first activation; it appears in every Tauri/WKWebView app on
+# macOS 14+ and is unrelated to agent-viz code. No "swimlane" / "Swimlane"
+# strings present anywhere in the console output across a full Flow→Overview→
+# Flow cycle. AC8 (no console warning/error mentioning swimlane on cold launch
+# in the real Tauri shell) is satisfied.

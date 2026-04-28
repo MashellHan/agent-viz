@@ -31,13 +31,10 @@ export function resolveSubtitle(args: SubtitleArgs): string {
     if (selection == null) return 'Pick anything to inspect';
     return 'Inspector';
   }
-  if (mode === 'swimlane') {
-    if (selection?.kind === 'session' && sessionLabel) return `Session · ${sessionLabel}`;
-    if (selection?.kind === 'span' && sessionLabel) return `Session · ${sessionLabel}`;
-    return 'Pick anything to inspect';
-  }
   if (mode === 'overview') {
     if (selection?.kind === 'agent' && agentLabel) return `Agent · ${agentLabel}`;
+    if (selection?.kind === 'session' && sessionLabel) return `Session · ${sessionLabel}`;
+    if (selection?.kind === 'span' && sessionLabel) return `Session · ${sessionLabel}`;
     return 'Pick anything to inspect';
   }
   return 'Pick anything to inspect';

@@ -1,0 +1,122 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction. See HARNESS-BACKLOG.md H-003 for the iteration model.",
+  "slug": "swimlane-retire",
+  "brief": "User says swimlane page is still cluttered after iter-3 fixes. Consider deleting swimlane outright OR hiding it (feature flag / dev-only / removed from ⌘2). Need product call: kill vs hide vs preserve-but-demote. Context: ⌘1 Flow + ⌘3 Overview now cover the user-facing needs; swimlane was the original multi-session entry point but no longer differentiated.",
+  "started_at": "2026-04-29T03:00:00Z",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | iterating | aborted | blocked",
+  "_status_meaning": "in_progress = first run; shipped = clean close; iterating = re-opened after a ship for iter-N; aborted = abandoned; blocked = needs human input",
+  "current_iteration": 1,
+  "current_phase": "qa",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "doc": "00-spec.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-29T03:00:00Z",
+          "completed_at": "2026-04-29T03:30:00Z",
+          "summary": "APPROVE — Decision A (kill outright). Delete src/swimlane/ (16 files ~2400 LOC), reroute ⌘2→Overview to preserve muscle memory, migrate localStorage swimlane→replay. Keep Rust sidechain-join (Overview/Flow depend on it). 14 ACs, 5 competitors confirm nobody ships multi-session aerial timeline. Q-PERF-1 OBVIATED. Roadmap updated.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "designer": {
+      "doc": "02-design.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-29T03:30:30Z",
+          "completed_at": "2026-04-29T03:50:00Z",
+          "summary": "Rubber-stamp APPROVE — two-tab strip needs no CSS edits (flex/gap, no separators); ⌘2→Overview alias confirmed; tooltip Overview (⌘2 / ⌘3); silent localStorage migration. DESIGN-SYSTEM swimlane tokens deferred to separate cleanup ticket because Flow aliases --lane-h-*.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "dev": {
+      "doc": "03-tech.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-29T03:50:30Z",
+          "completed_at": "2026-04-29T04:30:00Z",
+          "summary": "DONE — 23 files deleted (~2852 LOC), App.tsx + ModeTabs + Inspector + new hydrateCenterMode selector. Migration target = overview (intentional divergence from spec). 463/463 vitest, typecheck + Tauri build green. Real-shell screenshot captured.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "qa": {
+      "doc": "04-qa-report.md",
+      "iterations": []
+    },
+    "reviewer": {
+      "doc": "05-review.md",
+      "iterations": []
+    }
+  },
+  "_iteration_entry_schema": {
+    "n": 1,
+    "status": "pending | in_progress | done | reject",
+    "started_at": "<ISO8601>",
+    "completed_at": "<ISO8601>",
+    "summary": "",
+    "verdict": "(reviewer only) APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+    "files_touched": "(dev only) []",
+    "tests_passing": "(qa only) 0",
+    "tests_failing": "(qa only) 0",
+    "screenshots": "(qa only) 0",
+    "videos": "(qa only) 0",
+    "retry_count": 0,
+    "max_retries": 3
+  },
+  "lead_decisions": [
+    "Accept PM Decision A (kill outright). Two-way door via git e8a6295.",
+    "Reroute ⌘2 to Overview to preserve muscle memory; localStorage migration auto-rewrites swimlane→replay.",
+    "Q-PERF-1 from agent-overview-island is OBVIATED by this feature."
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "pm",
+      "at": "2026-04-28T09:55:28Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "designer",
+      "at": "2026-04-28T09:57:59Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:12:16Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:16:03Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:25:38Z",
+      "handoff_logged": true
+    }
+  ],
+  "ships": [
+    {
+      "_schema": "one entry per shipped iteration",
+      "iteration": 1,
+      "shipped_at": "<ISO8601>",
+      "commit_sha": null,
+      "obsidian_digest": null,
+      "milestone_entry": null
+    }
+  ]
+}
