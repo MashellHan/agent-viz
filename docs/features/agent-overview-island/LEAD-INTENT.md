@@ -25,3 +25,4 @@
                     | next_if_ok: commit + milestone + obsidian digest
 2026-04-29T02:30:00Z | RESOLVED   | Reviewer iter-1 APPROVE_WITH_NITS — 0 Sev1, 2 Sev2 (Bug-2/Bug-3) + 1 Sev3 (Bug-1) all deferred to iter-2; 7 nits. AC tally 31/4/0/2.
 2026-04-29T02:30:30Z | INTENT     | commit + milestone + obsidian digest, mark shipped
+2026-04-29T02:45:00Z | RESOLVED   | Shipped — commit 1890067, milestone appended, Obsidian digest written, PIPELINE-STATE marked shipped.

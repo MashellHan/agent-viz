@@ -2,9 +2,9 @@
   "slug": "agent-overview-island",
   "brief": "Swimlane is laggy + unclear. Add a separate Overview page that shows current main agent + sub-agent state as a flowchart/framework diagram (not a timeline): what main agent is doing, which sub-agents exist, what active sub-agents are doing, files touched, tools running. Inspiration: tokio-rs/mio for prompt agent/service/data sync; Dynamic Island for animation polish.",
   "started_at": "2026-04-28T23:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "current_iteration": 1,
-  "current_phase": "designer",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "doc": "00-spec.md",
@@ -14,7 +14,7 @@
           "status": "done",
           "started_at": "2026-04-28T23:00:00Z",
           "completed_at": "2026-04-28T23:30:00Z",
-          "summary": "Specced ⌘3 Overview tab as the per-session topology+live-state viewer. Hero element = Agent Island (Dynamic-Island morph). 37 ACs incl. 3 QA-evidence ACs codifying real-Tauri-shell ≥5k-span screenshot+video. 5 competitors (LangSmith, LangGraph Studio, Temporal UI, Inngest, Apple HIG, mio philosophy). Differentiation: nobody ships live per-session topology + per-node current-tool/current-file + spring morph on topology mutation. ROADMAP updated as v0.4.2 Now/P0. Sev2 follow-up Q-PERF-1 logged for swimlane perf complaint (out of scope here).",
+          "summary": "Specced \u23183 Overview tab as the per-session topology+live-state viewer. Hero element = Agent Island (Dynamic-Island morph). 37 ACs incl. 3 QA-evidence ACs codifying real-Tauri-shell \u22655k-span screenshot+video. 5 competitors (LangSmith, LangGraph Studio, Temporal UI, Inngest, Apple HIG, mio philosophy). Differentiation: nobody ships live per-session topology + per-node current-tool/current-file + spring morph on topology mutation. ROADMAP updated as v0.4.2 Now/P0. Sev2 follow-up Q-PERF-1 logged for swimlane perf complaint (out of scope here).",
           "retry_count": 0,
           "max_retries": 3
         }
@@ -38,20 +38,20 @@
     }
   },
   "lead_decisions": [
-    "Treat as a NEW page (not a swimlane refactor) — Overview page sits alongside Replay/Swimlane/AgentDetail at a new route. User explicitly said 'separate page'.",
-    "Two inspirations to deliver against: (a) tokio mio — design rationale for low-latency event-driven sync, applied here as the IPC/derived-state freshness story; (b) Dynamic Island — animation polish for state transitions in the framework diagram.",
-    "Swimlane perf complaint must be investigated separately as a Sev2 — log in OPEN-QUESTIONS for next ticket; do NOT try to fix swimlane in this feature.",
-    "PM (iter-1, 2026-04-28): bind to ⌘3 not ⌘1 — preserve shipped Replay default and avoid breaking demos."
+    "Treat as a NEW page (not a swimlane refactor) \u2014 Overview page sits alongside Replay/Swimlane/AgentDetail at a new route. User explicitly said 'separate page'.",
+    "Two inspirations to deliver against: (a) tokio mio \u2014 design rationale for low-latency event-driven sync, applied here as the IPC/derived-state freshness story; (b) Dynamic Island \u2014 animation polish for state transitions in the framework diagram.",
+    "Swimlane perf complaint must be investigated separately as a Sev2 \u2014 log in OPEN-QUESTIONS for next ticket; do NOT try to fix swimlane in this feature.",
+    "PM (iter-1, 2026-04-28): bind to \u23183 not \u23181 \u2014 preserve shipped Replay default and avoid breaking demos."
   ],
   "open_questions": [
-    "Q-DEV-1 [Sev1] push freshness ≤500ms p95 verification on subscribe_session_updated",
+    "Q-DEV-1 [Sev1] push freshness \u2264500ms p95 verification on subscribe_session_updated",
     "Q-DESIGN-1 [Sev1] spring constants for 4 morph cases",
     "Q-DEV-2 [Sev2] OverviewModel selector co-located with replay/selectors",
     "Q-DEV-3 [Sev2] animation library choice (Framer / Spring / rAF)",
     "Q-DESIGN-2 [Sev2] main-card visually larger vs uniform",
     "Q-DESIGN-3 [Sev2] grandchild handling (+1 pip vs second-tier)",
     "Q-DESIGN-4 [Sev3] reuse Replay edge particle vs new visual",
-    "Q-PERF-1 [Sev2 — separate ticket] swimlane laggy+unclear → swimlane-perf-pass"
+    "Q-PERF-1 [Sev2 \u2014 separate ticket] swimlane laggy+unclear \u2192 swimlane-perf-pass"
   ],
   "history": [
     {
@@ -97,5 +97,23 @@
       "handoff_logged": true
     }
   ],
-  "ships": []
+  "ships": [
+    {
+      "iteration": 1,
+      "shipped_at": "2026-04-29T02:45:00Z",
+      "commit_sha": "1890067",
+      "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/agent-overview-island.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md",
+      "qa_verdict": "PASS_WITH_NOTES",
+      "reviewer_verdict": "APPROVE_WITH_NITS",
+      "ac_tally": "27 verified / 6 partial / 0 fail / 2 not-exercised of 37 (Reviewer recount: 31/4/0/2)",
+      "tests": "430 vitest + 6 playwright + typecheck + Tauri build PASS",
+      "iter2_carryover": [
+        "Bug-1 Sev3 Cmd+3 swallow",
+        "Bug-2 Sev2 no edges in Many",
+        "Bug-3 Sev2 Esc cascade overshoot",
+        "7 reviewer nits"
+      ]
+    }
+  ]
 }
