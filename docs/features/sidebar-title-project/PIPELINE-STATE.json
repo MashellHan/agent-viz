@@ -1,0 +1,83 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition.",
+  "slug": "sidebar-title-project",
+  "brief": "sidebar active session row: line1 = derived title (current behavior), line2 = project name (cwd basename) shown prominently as primary metadata; demote current cwd-full-path/branch/spans/relTime to line3 or tooltip. Both title AND project must be clearly visible in the active session list.",
+  "started_at": "2026-04-28T00:00:00Z",
+  "status": "in_progress",
+  "current_iteration": 1,
+  "current_phase": "designer",
+  "phases": {
+    "pm": {
+      "doc": "00-spec.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T00:05:00Z",
+          "completed_at": "2026-04-28T09:30:45Z",
+          "summary": "3-line layout spec (title / bold project / muted meta), row 56→72px, deriveProjectLabel selector w/ COMMON_LEAF parent-disambig, plain bold for v1.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "designer": {
+      "doc": "02-design.md",
+      "iterations": []
+    },
+    "dev": {
+      "doc": "03-tech.md",
+      "iterations": []
+    },
+    "qa": {
+      "doc": "04-qa-report.md",
+      "iterations": []
+    },
+    "reviewer": {
+      "doc": "05-review.md",
+      "iterations": []
+    }
+  },
+  "lead_decisions": [],
+  "open_questions": [
+    "Q-PM-2: configurable monorepo disambig — backlog only"
+  ],
+  "history": [
+    {
+      "agent": "pm",
+      "at": "2026-04-28T09:30:45Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "dev",
+      "at": "2026-04-28T09:43:37Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "qa",
+      "at": "2026-04-28T10:01:58Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "dev",
+      "at": "2026-04-28T10:04:56Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "dev",
+      "at": "2026-04-28T10:07:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:31:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T10:52:13Z",
+      "handoff_logged": true
+    }
+  ],
+  "ships": []
+}

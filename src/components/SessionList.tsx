@@ -3,6 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
 import { deriveState, type Session } from '../types/agent';
 import { deriveTitle, type DerivedTitle } from '../replay/selectors/deriveTitle';
+import { deriveProjectLabel } from '../replay/selectors/deriveProjectLabel';
 import { Badge, SourceBadge } from './Badge';
 
 function relTime(ms: number, now = Date.now()): string {
@@ -23,21 +24,13 @@ function midEllipsize(s: string, max = 38): string {
   return s.slice(0, half) + '…' + s.slice(s.length - half);
 }
 
-function basename(p: string): string {
-  // Retained for tooltip line-2 ("cwd · branch · spans · relTime"); the title
-  // line itself now uses deriveTitle (session-agent-detail iter-1, Pass A).
-  if (!p) return '(no cwd)';
-  const parts = p.split('/').filter(Boolean);
-  return parts[parts.length - 1] || p;
-}
-void basename;
-
-
 const TITLE_SOURCE_LABEL: Record<DerivedTitle['source'], string> = {
   'user-message': 'From first user message',
   cwd: 'From cwd basename',
   id: 'From session id',
 };
+
+const ROW_HEIGHT = 72;
 
 export function SessionList({
   sessions,
@@ -51,8 +44,8 @@ export function SessionList({
   /**
    * Optional: override per-session derived title. When omitted, the list
    * derives a title from session metadata only (no spans), which falls
-   * through to cwd basename. Pass A wires this from App.tsx; Pass B may
-   * supply preview spans here.
+   * through to cwd basename. App.tsx wires this from the replay store's
+   * frame cache so titles upgrade in-place once a session is hydrated.
    */
   titleFor?: (s: Session) => DerivedTitle;
 }) {
@@ -60,7 +53,7 @@ export function SessionList({
   const v = useVirtualizer({
     count: sessions.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 56,
+    estimateSize: () => ROW_HEIGHT,
     overscan: 8,
   });
 
@@ -77,7 +70,21 @@ export function SessionList({
           const state = deriveState(s);
           const selected = s.id === selectedId;
           const derived = titleFor ? titleFor(s) : deriveTitle(s, []);
-          const tooltip = `${derived.title} — ${TITLE_SOURCE_LABEL[derived.source]}`;
+          const project = deriveProjectLabel(s.cwd);
+          // Iter-2 collision sentinel: if title fell through to cwd basename
+          // and equals the project label, the row would render the same
+          // string twice (line1 and line2). Suppress line1 to a muted
+          // placeholder so hierarchy reads correctly.
+          const titleCollides =
+            derived.source === 'cwd' && derived.title === project.label;
+          const titleText = titleCollides ? '(no preview)' : derived.title;
+          const titleTooltip = titleCollides
+            ? 'No first-user-message preview yet'
+            : `${derived.title} — ${TITLE_SOURCE_LABEL[derived.source]}`;
+          const projectLabel = midEllipsize(project.label, 30);
+          const projectTooltip =
+            project.source === 'missing' ? 'No cwd recorded' : project.tooltip ?? undefined;
+          const metaCwd = midEllipsize(s.cwd || '(no cwd)');
           return (
             <div
               key={s.id}
@@ -98,7 +105,7 @@ export function SessionList({
                 top: 0,
                 left: 0,
                 right: 0,
-                height: 56,
+                height: ROW_HEIGHT,
                 transform: `translateY(${item.start}px)`,
               }}
             >
@@ -106,10 +113,12 @@ export function SessionList({
                 <Badge state={state} />
                 <span
                   className="session-title t-title"
+                  data-testid="session-row-title"
                   data-title-source={derived.source}
-                  title={tooltip}
+                  data-title-collision={titleCollides ? 'suppressed' : undefined}
+                  title={titleTooltip}
                 >
-                  {derived.title}
+                  {titleText}
                 </span>
                 <SourceBadge source={s.source} />
                 {s.unparsedCount > 0 && (
@@ -121,11 +130,22 @@ export function SessionList({
                   </span>
                 )}
               </div>
-              <div className="session-row-line2 t-meta">
-                {midEllipsize(s.cwd || '(no cwd)')}
+              <div
+                className="session-row-line2 t-project"
+                data-testid="session-row-project"
+                data-project-source={project.source}
+                title={projectTooltip}
+              >
+                {projectLabel}
+              </div>
+              <div
+                className="session-row-line3 t-meta"
+                data-testid="session-row-meta"
+              >
+                {metaCwd}
                 {s.gitBranch && <> · {s.gitBranch}</>}
                 {' · '}
-                {s.spanCount}
+                {s.spanCount} spans
                 {' · '}
                 {relTime(s.lastActivityAt)}
               </div>

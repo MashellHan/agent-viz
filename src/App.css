@@ -70,6 +70,7 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  height: var(--row-height-stacked-3);
   transition: background var(--motion-micro) var(--easing);
 }
 .session-row:hover { background: var(--bg-row-hover); }
@@ -86,7 +87,28 @@ html, body, #root {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.session-title[data-title-collision='suppressed'] {
+  color: var(--text-tertiary);
+  font-style: italic;
+}
 .session-row-line2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.t-project {
+  color: var(--text-primary);
+  font: 700 13px/18px var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.t-project[data-project-source='missing'] {
+  color: var(--text-tertiary);
+  font-style: italic;
+  font-weight: 400;
+}
+.session-row-line3 {
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;

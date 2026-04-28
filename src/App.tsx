@@ -5,21 +5,23 @@ import {
   onSessionListChanged,
   rescan,
 } from './ipc/sessions';
-import { RightPane } from './components/RightPane';
 import { SessionList } from './components/SessionList';
 import { SidebarTabs } from './components/SidebarTabs';
-import { Swimlane } from './swimlane/Swimlane';
 import { ModeTabs, type CenterMode } from './replay/ModeTabs';
-import { ReplayShell, ReplayDrawerHost } from './replay/ReplayShell';
+import { ReplayShell } from './replay/ReplayShell';
 import { AgentDetail } from './replay/AgentDetail';
 import { useReplayStore } from './replay/store';
+import { deriveTitle } from './replay/selectors/deriveTitle';
 import {
   partitionSessionsByTab,
   type SidebarTab,
 } from './replay/selectors/deriveSidebarTab';
+import { hydrateCenterMode } from './replay/selectors/hydrateCenterMode';
+import { Inspector } from './inspector/Inspector';
+import { KIND_META } from './components/KindIcon';
+import { summarizeSpan } from './replay/flow/FlowNodeDom';
 import type { Session, Span } from './types/agent';
 import './App.css';
-import './swimlane/swimlane.css';
 import './replay/replay.css';
 
 export default function App() {
@@ -44,21 +46,19 @@ export default function App() {
       /* quota / disabled — ignore */
     }
   }, [sidebarTab]);
-  // URL param `?mode=replay` lets QA / screenshot tooling boot directly into
-  // Replay mode without simulating clicks. No-op when the param is absent.
-  // Optional `&view=graph` opens the Graph variant straight away (used by
-  // the iter1 follow-up real-shell screenshot pipeline).
+  // URL param `?mode=replay|overview` lets QA / screenshot tooling boot
+  // directly into a mode without simulating clicks. Optional `&view=graph`
+  // opens the Graph variant straight away (used by the iter1 follow-up
+  // real-shell screenshot pipeline).
   // Iter-2: Replay is now the default mode (re-promoted as primary surface);
-  // user choice persists to localStorage under `agent-viz.mode`.
+  // user choice persists to localStorage under `agent-viz.mode`. The
+  // `swimlane-retire` feature (v0.4.4) silently migrates legacy `'swimlane'`
+  // values (URL or storage) to `'overview'` via `hydrateCenterMode`.
   const [centerMode, setCenterMode] = useState<CenterMode>(() => {
     if (typeof window === 'undefined') return 'replay';
-    const m = new URLSearchParams(window.location.search).get('mode');
-    if (m === 'replay' || m === 'swimlane') return m;
-    if (typeof localStorage !== 'undefined') {
-      const saved = localStorage.getItem('agent-viz.mode');
-      if (saved === 'replay' || saved === 'swimlane') return saved as CenterMode;
-    }
-    return 'replay';
+    const urlMode = new URLSearchParams(window.location.search).get('mode');
+    const storage = typeof localStorage !== 'undefined' ? localStorage : null;
+    return hydrateCenterMode({ urlMode, storage });
   });
   // Persist mode choice across launches.
   useEffect(() => {
@@ -131,13 +131,37 @@ export default function App() {
         e.preventDefault();
         setCenterMode('replay');
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '2') {
+        // ⌘2 retired alias — routes to Overview (was Swimlane pre-retire).
+        // See docs/features/swimlane-retire/00-spec.md AC4.
         e.preventDefault();
-        setCenterMode('swimlane');
+        setCenterMode('overview');
+      } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '3') {
+        e.preventDefault();
+        setCenterMode('overview');
+      } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        // ⌘B — toggle Inspector collapsed state (flow-layout-redesign AC4).
+        e.preventDefault();
+        useReplayStore.getState().toggleInspector();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [refresh]);
+
+  // Responsive auto-collapse at < 1100 px (flow-layout-redesign §2.1).
+  // Does NOT mutate the user's persisted choice — autoCollapseInspector
+  // restores `lastUserCollapsedState` when the viewport widens again.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const NARROW = 1100;
+    const apply = () => {
+      const narrow = window.innerWidth < NARROW;
+      useReplayStore.getState().autoCollapseInspector(narrow);
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    return () => window.removeEventListener('resize', apply);
+  }, []);
 
   // Default-select the most-recent session once we have data.
   useEffect(() => {
@@ -189,7 +213,7 @@ export default function App() {
   // When leaving Replay mode, clear replay state so re-entry re-hydrates
   // fresh. (This also stops the rAF play loop.)
   useEffect(() => {
-    if (centerMode === 'swimlane' && replayActiveSessionId) {
+    if (centerMode !== 'replay' && replayActiveSessionId) {
       exitReplay();
     }
   }, [centerMode, replayActiveSessionId, exitReplay]);
@@ -211,7 +235,26 @@ export default function App() {
     [sessions],
   );
 
-  const selected = sessions.find((s) => s.id === selectedId) ?? null;
+  // Inspector-shaped variant: opens the child session and pushes it onto
+  // the replay breadcrumb. Mirrors the inlined work that ReplayDrawerHost
+  // used to do (now retired).
+  const handleNavigateChild = useCallback(
+    async (childSessionId: string, label: string) => {
+      const child = await handleOpenChildSession(childSessionId);
+      if (!child) return;
+      const store = useReplayStore.getState();
+      store.setFrames(childSessionId, child.frames);
+      store.pushBreadcrumb({ sessionId: childSessionId, label: child.label || label });
+      useReplayStore.setState({
+        activeSessionId: childSessionId,
+        currentFrame: 0,
+        selectedSpanId: null,
+        drawerOpen: false,
+      });
+    },
+    [handleOpenChildSession],
+  );
+
   const liveCount = sessions.filter((s) => Date.now() - s.lastActivityAt < 30_000).length;
   // B1 hotpatch: bucket sessions by lifecycle tab and feed only the active
   // bucket into SessionList. Counts also feed SidebarTabs pills.
@@ -225,6 +268,20 @@ export default function App() {
     [sidebarBuckets],
   );
   const visibleSessions = sidebarBuckets[sidebarTab];
+
+  // Iter-2 wiring: derive each sidebar row's title from the replay store's
+  // hydrated frame cache when present. Sessions the user has not yet opened
+  // fall through to deriveTitle's cwd basename, which the SessionList
+  // collision sentinel then suppresses to "(no preview)" if the basename
+  // equals the project label.
+  const replaySessions = useReplayStore((s) => s.sessions);
+  const titleFor = useCallback(
+    (sess: Session) => {
+      const cached = replaySessions.get(sess.id);
+      return deriveTitle(sess, cached?.frames ?? EMPTY_SPANS);
+    },
+    [replaySessions],
+  );
 
   return (
     <div className="app">
@@ -254,31 +311,28 @@ export default function App() {
             sessions={visibleSessions}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            titleFor={titleFor}
           />
         )}
       </aside>
       <main className="center-pane">
         <ModeTabs mode={centerMode} onChange={setCenterMode} />
-        {centerMode === 'swimlane' ? (
-          <Swimlane sessions={sessions} />
-        ) : selectedSessionId ? (
+        {selectedSessionId ? (
           <AgentDetail sessions={sessions} spansBySession={spansBySession} />
         ) : (
           <ReplayShell onOpenChildSession={handleOpenChildSession} />
         )}
       </main>
       <aside className="right-pane-host">
-        {centerMode === 'replay' ? (
-          <ReplayDrawerHost onOpenChildSession={handleOpenChildSession} />
-        ) : (
-          <RightPane session={selected} />
-        )}
+        <Inspector mode={centerMode} onNavigateChild={handleNavigateChild} />
       </aside>
       <footer className="footer t-micro">
+        <FooterSelection />
         <span>↑↓ navigate</span>
         <span>Enter open</span>
         <span>⌘R rescan</span>
         <span>⌘⇧D theme</span>
+        <span>⌘B inspector</span>
         {centerMode === 'replay' && (
           <>
             <span>Space play</span>
@@ -295,3 +349,62 @@ export default function App() {
     </div>
   );
 }
+
+/**
+ * Footer "Selection: …" segment (flow-layout-redesign AC8). Subscribes to
+ * the same store atom the Inspector reads so the two stay in lockstep.
+ * Falls back to the auto-followed current frame when nothing is explicitly
+ * selected (matches Inspector's resolution rule for Flow mode).
+ */
+function FooterSelection() {
+  const selection = useReplayStore((s) => s.selection);
+  const autoFollow = useReplayStore((s) => s.autoFollow);
+  const currentFrame = useReplayStore((s) => s.currentFrame);
+  const activeSessionId = useReplayStore((s) => s.activeSessionId);
+  const frames = useReplayStore((s) => {
+    const sid = s.activeSessionId;
+    if (!sid) return EMPTY_SPANS;
+    return s.sessions.get(sid)?.frames ?? EMPTY_SPANS;
+  });
+  void activeSessionId;
+
+  let kindLabel: string | null = null;
+  let summary: string | null = null;
+  if (selection?.kind === 'span') {
+    const sp = frames.find((f) => f.id === selection.spanId);
+    if (sp) {
+      kindLabel = KIND_META[sp.action.kind].label;
+      summary = summarizeSpan(sp);
+    }
+  } else if (selection?.kind === 'session') {
+    kindLabel = 'SESSION';
+    summary = selection.sessionId.slice(0, 12);
+  } else if (selection?.kind === 'agent') {
+    kindLabel = 'AGENT';
+    summary = selection.agentId;
+  } else if (autoFollow && frames.length > 0) {
+    const sp = frames[Math.min(currentFrame, frames.length - 1)];
+    if (sp) {
+      kindLabel = KIND_META[sp.action.kind].label;
+      summary = summarizeSpan(sp);
+    }
+  }
+
+  if (!kindLabel) {
+    return (
+      <span className="footer-selection" data-testid="footer-selection">
+        <span className="footer-selection-kind">Selection:</span>
+        <span>(none)</span>
+      </span>
+    );
+  }
+  const truncated = summary && summary.length > 80 ? summary.slice(0, 80) + '…' : summary;
+  return (
+    <span className="footer-selection" data-testid="footer-selection" title={summary ?? undefined}>
+      <span className="footer-selection-kind">Selection: {kindLabel}</span>
+      {truncated && <span>· "{truncated}"</span>}
+    </span>
+  );
+}
+
+const EMPTY_SPANS: Span[] = [];

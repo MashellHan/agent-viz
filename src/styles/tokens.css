@@ -65,6 +65,9 @@
   --radius-lg: 10px;
   --radius-pill: 999px;
 
+  /* —— row heights —— */
+  --row-height-stacked-3: 72px;
+
   /* —— shadow —— */
   --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.08);
 
@@ -86,6 +89,19 @@
   --lane-rsn:   #1A2D31;
   --lane-tool:  #16282D;
   --lane-label-fg: #9CB3B8;
+
+  /* Flow-layout-redesign extensions (iter-1).
+   * Distinguishable lane band fills (≥6% L* delta between adjacent bands)
+   * documented in docs/features/flow-layout-redesign/02-design.md §4.1. */
+  --lane-fill-user-dark:   #0F2A33;
+  --lane-fill-main-dark:   #152230;
+  --lane-fill-rsn-dark:    #1F1A2E;
+  --lane-fill-tool-dark:   #2A2010;
+  --lane-fill-user-light:  #E8F2F7;
+  --lane-fill-main-light:  #F2EFF7;
+  --lane-fill-rsn-light:   #F4ECF7;
+  --lane-fill-tool-light:  #FBF4E5;
+  --lane-edge-separator:   var(--gray-3);
   --replay-glow-active: 0 0 0 4px rgba(120, 209, 224, 0.45);
   --replay-opacity-past: 0.25;
   --replay-fade-in-duration: 400ms;
