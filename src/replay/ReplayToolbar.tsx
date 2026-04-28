@@ -70,9 +70,18 @@ export function ReplayToolbar() {
 
       <div className="view-toggle" role="group" aria-label="View mode">
         <button
+          className={view === 'flow' ? 'active' : ''}
+          onClick={() => setView('flow')}
+          data-testid="view-flow"
+          title="Flow (F)"
+        >
+          ⌬ Flow
+        </button>
+        <button
           className={view === 'timeline' ? 'active' : ''}
           onClick={() => setView('timeline')}
           data-testid="view-timeline"
+          title="Timeline (T)"
         >
           ▣ Timeline
         </button>
@@ -80,6 +89,7 @@ export function ReplayToolbar() {
           className={view === 'graph' ? 'active' : ''}
           onClick={() => setView('graph')}
           data-testid="view-graph"
+          title="Graph (G)"
         >
           ⊡ Graph
         </button>

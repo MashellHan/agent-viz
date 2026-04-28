@@ -653,3 +653,209 @@ or click re-centers.
   Replay animations.
 - No new shape primitives in `Dot` — graph nodes use their own component
   family (`KindNodeCard`); the `Dot` from swimlane stays unchanged.
+
+---
+
+## Iteration 2 — Animated Flow extensions (NEW — replay-node-graph iter-2, 2026-04-27)
+
+The Animated Agent Flow canvas (now Replay's default view, accessed at app
+launch) introduces a dark-teal canvas form factor with 4 fixed lane columns,
+glowing nodes, traveling-particle edges, and a camera that follows the active
+transition. This section extends — does not replace — Iter-1's replay tokens
+(those still drive the Timeline `T` and Graph `G` views, which iter-2
+preserves verbatim).
+
+### Iter-2 tokens (replay-flow specific)
+
+| Token | Value (light → dark) | Use |
+|---|---|---|
+| `--replay-canvas-bg` | `#08191D` → `#0A1F24` | FlowCanvas background (dark-teal both themes; this is intentionally one of the only surfaces that does not honor light mode — the canvas is dark by spec, with light-mode chrome around it) |
+| `--replay-lane-divider` | `rgba(122,183,194,0.18)` | 1 px vertical hairline between lanes |
+| `--lane-label-color` | `#7AB7C2` (both) | USER INPUT / MAIN AGENT / REASONING / TOOLING column labels at top |
+| `--lane-user` | `--accent` (cyan) | USER INPUT lane accent / 2% wash |
+| `--lane-main` | `--kind-mcp` (teal) | MAIN AGENT lane accent / 2% wash |
+| `--lane-rsn` | `--kind-skill` (violet) | REASONING lane accent / 2% wash |
+| `--lane-tool` | `--warn` (amber) | TOOLING lane accent / 2% wash |
+| `--replay-glow-active` | `<kind-color> @ 35%`, blur 30 px | Drop-shadow glow on active node |
+| `--replay-opacity-past` | `0.25` | Past nodes' opacity on FlowCanvas (lower than iter-1's 0.35 because canvas density is lower) |
+| `--replay-fade-in-duration` | `400ms` | Future-node fade-in window starting 600 ms before activation |
+| `--replay-pulse-duration` | `1600ms` | Active concentric ring cycle |
+| `--replay-camera-pan-duration` | `200ms cubic-out` | Camera auto-pan animation |
+| `--replay-band-open-duration` | `400ms cubic-out` | Sub-band height-grow / collapse |
+| `--edge-call` | `--kind-mcp` (cyan) | MAIN → TOOLING edge |
+| `--edge-result` | `--success` (green) | TOOLING → MAIN edge (ok) |
+| `--edge-result-fail` | `--danger` (red) | TOOLING → MAIN edge (failed) |
+| `--edge-reason` | `--kind-skill` (violet) | MAIN ↔ REASONING edge |
+| `--edge-user` | `#64D2FF` (light cyan) | USER → MAIN edge |
+| `--edge-dispatch` | `--kind-subagent` dashed | MAIN → sub-band first child |
+| `--edge-return` | `--kind-subagent` dashed | sub-band last child → MAIN |
+| `--edge-default` | `--border-strong @ 50%` | Same-lane consecutive |
+| `--edge-active-stroke` | `1.5px` + 4 px drop-shadow | Active edge weight bump |
+| `--particle-lead` | `--accent`, r=5, opacity 1.0 | Lead head of triple-tail |
+| `--particle-mid` | `--accent @ 70%`, r=3, opacity 0.6 | Mid tail |
+| `--particle-tail` | `--accent @ 40%`, r=2, opacity 0.3 | Trailing tail |
+| `--particle-cycle` | `0.8s / playbackSpeed` | Animation cycle (scales with speed) |
+| `--kind-skill-replay` | `#CB75F4` | Warmer violet that hits 5.1:1 contrast on `--replay-canvas-bg` (replay-only override of `--kind-skill`) |
+| `--kind-user-fill` | linear-gradient(`--accent` 22% → 8%) | user_message node fill |
+| `--kind-main-fill` | linear-gradient(`--kind-mcp` 22% → 8%) | assistant_text node fill |
+| `--kind-think-fill` | linear-gradient(`--kind-skill` 22% → 8%) | assistant_thinking node fill |
+| `--kind-subagent-fill` | linear-gradient(`--kind-subagent` 22% → 8%) | dispatch / return node fill |
+| `--kind-file-fill` | linear-gradient(`--accent` 18% → 6%) | file_* node fill |
+| `--kind-bash-fill` | linear-gradient(`--text-primary` 14% → 4%) | bash node fill |
+| `--current-step-panel-w` | `380px` | Right panel width |
+| `--current-step-header-h` | `72px` | Right panel header (taller than iter-1's 56 to fit edge-label sentence) |
+| `--mini-timeline-strip-h` | `40px` | Bottom strip height |
+| `--lane-label-strip-h` | `32px` | Top lane-labels strip height |
+| `--flow-node-radius` | `--radius-lg` (12px) | Standard rounded-rect radius for FlowNode |
+| `--flow-cluster-chip-h` | `18px` | TOOLING lane cluster chip (FILE, SHELL, MCP…) height |
+
+### Iter-2 components (FlowCanvas family)
+
+#### `FlowCanvas`
+Top-level renderer for the animated flow. **Canvas 2D** for nodes + edges
+(performance: ~200 simultaneous nodes at 60 fps where React Flow stalls at
+~80), **SVG overlay** for `<animateMotion>` particles on bezier paths.
+Composes `LaneLabelStrip` (top, fixed during pan), `LaneColumn` ×4 (background
+washes), `FlowNode` instances (one per visible span), `EdgeWithParticles`
+(active + adjacent), and the camera transform. Subscribes to `useReplayStore`
+for `currentFrame`, `isPlaying`, `speed`, `selection`, `cameraOffset`. RAF
+loop at 60 fps, throttles to 30 fps when `isPlaying === false` and no
+animations are mid-flight.
+
+#### `LaneColumn`
+Vertical band at one of 4 fixed x-fractions (18% / 32% / 18% / 32%). Background
+2% wash of its accent token. Subscribes to nothing — pure presentational.
+Lane assignment of nodes is data-plane: `getLaneForKind(kind) ∈ {user, main,
+reason, tool}`.
+
+#### `LaneClusterChip`
+Small `--type-micro` pill rendered at the top of the TOOLING lane when ≥ 2
+nodes from the same cluster (FILE / SHELL / SEARCH / MCP / SKILL / HOOK / WEB
+/ OTHER) are within the visible camera frame. Color = cluster color. Fades in
+/ out over 200 ms. Pure visual key — does not affect layout.
+
+#### `FlowNode` (per-kind variant)
+Single React component, renders to Canvas 2D via `drawFlowNode(ctx, node)`.
+Per-kind shape table (rounded rect default; diamond for `skill_invoke`;
+triangle for `hook_fired`). Content stack: badge row (KindIcon 14 px + kind
+shorthand + step ordinal) → primary line (32-char truncated summary) →
+optional secondary line (default+ size only). State-driven layers: past dim
+(0.25), active glow + pulse, future fade-in (0 → 1 over 400 ms starting 600 ms
+pre-activation), selected outset ring, hover halo. Reduced-motion: pulse →
+static ring; fade-ins → snap.
+
+#### `ActivePulse`
+Concentric ring drawn around active node only. SVG `<circle>` with
+`@keyframes pulse-ring` (`scale 1 → 1.15`, `opacity 0.4 → 0`, 1.6 s
+ease-in-out infinite). Single layer (not multi-pass — performance gate from
+iter-1 still applies). Color inherits node's kind color.
+
+#### `EdgeWithParticles`
+Renders one bezier edge in Canvas 2D + (when active) an SVG overlay
+`<g>` containing 3 `<circle>` elements with `<animateMotion>` along the same
+bezier path, with `begin` offsets `0s / -0.15s / -0.3s` and shared `dur`
+`var(--particle-cycle)`. Color by edge token (call/result/reason/etc.).
+Active edge bumps to 1.5 px stroke + 4 px drop-shadow blur in own color.
+
+#### `CurrentStepPanel`
+Right-side 380 px panel, replaces iter-1's NodeDetailDrawer position when
+in Replay mode. Header (72 px sticky): edge-label sentence (`Agent Receive ·
+main agent → assistant`) + step ordinal + meta line + breadcrumb (when
+nested). Body: **`<NodeBody kind={...} span={...} />`** — the same component
+iter-1 ships, lifted out of the drawer wrapper. Footer (56 px): italic
+"Visual system" caption explaining the fade/glow/camera language. Collapsible
+to 0 with `\` (preserves footer hint visibility).
+
+#### `MiniTimelineStrip`
+40 px bottom strip with three rendering tiers based on frame count:
+- ≤ ~400 frames: 2 px ticks per frame, 1 px gap, kind-color.
+- ~400 → ~1200 frames: adaptive bucketing — adjacent same-kind frames merge
+  into wider ticks with `· N` count label.
+- ≥ 1200 frames: 4-band density heatmap (USER / MAIN / REASN / TOOL rows,
+  8 px each), saturation = local frame density.
+Always overlays: search match ticks (`--accent` 50% alpha), bookmark ★ glyphs
+(`--warn`), playhead vertical line (`--accent`), hover tooltip, click-to-scrub.
+
+#### `AgentFlowToolbar`
+40 px toolbar above FlowCanvas. Left → right:
+- `❚❚ / ▶` Pause/Play (32 px, primary, `--accent` fill when paused)
+- `↻` Restart (28 px, key `0`)
+- `⊕` Reset View (28 px, key `R`)
+- `SpeedSelectorV2` segmented: `0.25× · 0.5× · 1× · 2× · 4× · 8×` (keys `1`–`6`)
+- ScrubBar with hover-scrub tooltip (mandatory now, was nice-to-have iter-1)
+- View toggle `▣ Flow · ▦ Timeline · ⊡ Graph` (keys `F` / `T` / `G`)
+- Search (`/`), Bookmarks (`B`), `\` panel collapse, `[` `]` density, LIVE pill
+
+#### `SpeedSelectorV2`
+Extends iter-1's `SpeedSelector` with two new pills (`0.25×` for first-time
+viewers and `8×` confirmed). Active = `--accent-soft` fill + `--accent` text.
+Same keyboard model: `1`–`6`.
+
+#### `LaneLabelStrip`
+32 px strip at top of FlowCanvas, fixed (not affected by camera transform).
+4 column labels: USER INPUT · MAIN AGENT · REASONING · TOOLING in
+`--lane-label-color`, `--type-micro`, uppercase, letter-spacing 1.4. Lane
+divider hairlines extend down through the canvas.
+
+#### Reuse from iter-1
+`KindIcon`, `NodeBody` (and all 19 per-kind body components),
+`DiffViewer`, `McpExchangePanel`, `BashOutputPanel`, `SubagentDispatchBody`,
+`Breadcrumb`, `SnapToPlayheadChip`, `BookmarkPin`, `SearchBar`, `LivePill`,
+`NewSpansChip`, `ModeTabs`, `TimeRuler` (in T view), `TimelineView`,
+`TimelineRow`, `IndentBracket`, `GraphView`, `KindNodeCard`, `EdgePath`,
+`SubagentGroup`. The only iter-1 component visually deprecated for the Flow
+view is `NodeDetailDrawer` (replaced by `CurrentStepPanel`); it remains alive
+for `T` and `G` views.
+
+### Iter-2 keyboard additions
+
+| Key | Action | Mode |
+|---|---|---|
+| `⌘1` | Switch app to Replay tab | Global |
+| `⌘2` | Switch app to Swimlane tab | Global |
+| `F` | Switch Replay to Flow view (default) | Replay |
+| `T` | Switch Replay to Timeline view (iter-1) | Replay (was a toggle in iter-1; now distinct) |
+| `G` | Switch Replay to Graph view (iter-1) | Replay (was the other toggle position; now distinct) |
+| `0` | Restart playback to frame 0 | Replay |
+| `1`–`6` | Speed presets `0.25× / 0.5× / 1× / 2× / 4× / 8×` | Replay (extended from iter-1's 1–5) |
+| `R` | Reset camera (re-engage auto-pan, zoom 1.0×) | Replay (Flow) |
+| `Z` | Zoom out to fit all nodes | Replay (Flow) |
+
+### Iter-2 accessibility notes
+
+- Lane labels are `<h2>` with `aria-level="2"`, providing screen-reader outline.
+- FlowCanvas root has `role="application"` with `aria-label="Animated agent
+  flow replay"`. Active node announced via `aria-live="polite"` throttled to
+  1.2 s during play (gentler than iter-1 timeline's 800 ms because Flow shows
+  fewer simultaneous events worth narrating).
+- `prefers-reduced-motion`: all pulses → static rings; fade-ins → snaps; camera
+  pan → discrete jumps; particle cycle clamped to 0 (particles render but
+  static at 50% along edge).
+- Color-on-bg contrast: see iter-2 design § 10 for full audit. `--kind-skill`
+  gets a replay-only warmer variant `--kind-skill-replay` to hit AA against
+  `--replay-canvas-bg`.
+
+### Iter-2 motion budget
+
+| Animation | Duration | Easing |
+|---|---|---|
+| Active concentric pulse | 1.6 s | ease-in-out, infinite |
+| Future-node fade-in | 400 ms (starts 600 ms pre-activation) | ease-out |
+| Past-node fade-out (after passing) | 250 ms | linear |
+| Camera pan to active edge | 200 ms | cubic-out |
+| Sub-band open/close | 400 ms | cubic-out |
+| Edge particle cycle | `0.8s / playbackSpeed` | linear |
+| Cluster chip fade in/out | 200 ms | ease-out |
+| View switch (F ⇄ T ⇄ G) | 200 ms cross-fade | ease-out |
+
+### What we deliberately did NOT add
+
+- No new icon library. Lucide still covers all kinds; KindIcon component
+  unchanged.
+- No new typography tokens. `--type-micro` for kind shorthands, `--type-body`
+  for primary line, `--type-meta` for secondary line — all existing.
+- No new spacing tokens. 4 px base scale unchanged.
+- No new shape primitives in the Dot family. FlowNode is its own component
+  family (nodes, not dots) and lives in its own per-kind shape table.
+- No multi-pass bloom. Single-layer drop-shadow + concentric ring is the
+  whole glow language. Iter-1's "no multi-pass" gate carries forward.

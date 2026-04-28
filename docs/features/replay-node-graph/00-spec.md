@@ -1,5 +1,300 @@
 # replay-node-graph
 
+**Status**: DRAFT (PM, iteration 2) · **Priority**: P0 · **Target version**: v0.4 core (was v0.3 hero in iter-1)
+
+---
+
+## Iteration 2 — Animated Agent Flow (rewrite)
+
+**Date**: 2026-04-27 · **Author**: PM subagent (dispatched by Lead) · **Supersedes (visually, not functionally)**: iter-1 below.
+
+### Why iter-2 exists — the user's correction in one paragraph
+
+Iter-1 shipped a Timeline waterfall + Graph DAG with text cards in a right pane. After dogfooding, the primary user said, verbatim:
+
+> "graph 的 replay 现在也是纯文字的 replay. replay 或者可视化要求的是这么类型 不是纯文字的 replay … 而且这个功能应该 app 的核心功能 第一个页面 至少有应该是一个拓扑结构或者树形结构"
+
+Translation: what we built reads like a structured log viewer, not a *replay*. The named reference — claude-trace-replay's **Agent Flow** tab — is the form factor: a dark canvas with **fixed lane columns**, **glowing rounded-rectangle nodes** that fade in / out as the playhead advances, **concentric pulsing rings** on the active node, **curved edges with a traveling light dot**, and a **camera that follows the active transition**. Plus the right-side "TOOL CURRENT STEP" panel that narrates one step at a time. **That** is "replay." Our text cards are not.
+
+This is also a **positioning miss**. Animated agent flow should be the **first thing the user sees on app open** — the demo, the hero, the elevator pitch. We currently surface a Swimlane (multi-session live) as the default mode and bury Replay behind a tab. We re-rank: Replay (animated agent flow) becomes the default, Swimlane drops to second.
+
+### The thesis
+
+**v0.4 is "open the app, watch a Claude Code session play itself back across four lanes like a music sequencer, with the right-side panel narrating each step in our typed-action vocabulary."** Beat claude-trace-replay where it matters — typed-action depth, sub-agent fidelity, live mode, no proxy — match them on the visual aesthetic that made the user point at their screen.
+
+---
+
+### 1. App-level repositioning (the hardest call in iter-2)
+
+#### Decision: Replay-as-default, Swimlane demoted to second tab.
+
+The app top-bar segmented control changes from `Swimlane · Replay` (current) to:
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  agent-viz                          [● Replay] [Swimlane] [···]  │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+- **Replay** is the default tab on cold launch.
+- The **session list** stays as left rail in both modes (240 px). On launch with no selection, Replay auto-selects the most recent session with `spanCount ≥ 5` (a session with at least one tool call — empty-prompt sessions don't make a good first impression).
+- If the corpus is empty (first-run user with zero `~/.claude/projects/` jsonls), the canvas shows an **empty-state hero animation**: a 12-second looped synthetic "demo session" of three nodes flowing across the four lanes, with a "Run any Claude Code command in another terminal — your sessions show up here live" caption. (Designer to spec the empty-state composition.)
+- **Swimlane** stays accessible via tab click or `⌘ 2`. Replay is `⌘ 1`.
+- **Deep-link compat**: `agent-viz://replay/<sessionId>?frame=<n>` from iter-1 still works; we add `agent-viz://swimlane` for parity.
+
+#### Why this — defended in one sentence each
+
+- **First-impression demo value**: an animated topology selling a 40-minute session in 5 seconds is the screenshot we put on the README. A multi-session swimlane is "what is this app even doing?" to a new viewer.
+- **Single-session is the more common task**: PRD US-2 ("从头看一遍") is what users actually do daily; US-1 (multi-session monitoring) matters when you're running ≥3 terminals, which is power-user behavior.
+- **Reversibility**: `⌘ 2` is one keystroke. We are not deleting Swimlane; we are re-ranking the front door.
+
+#### The trap we are walking into (named, not hidden)
+
+Animated flow is a **demo aesthetic**. Power users on long sessions will want **information density** — they need to see hundreds of frames at a glance, not three glowing rectangles. Mitigation:
+
+1. **`T` (Timeline) and `G` (Graph) are one-keystroke escapes** to the iter-1 dense views. They share the playhead.
+2. **Density toggle in Flow view** — a toolbar chip `Compact / Spacious` that, in compact, scales node size to 60% and shows up to ~12 nodes on canvas instead of ~3. Designer to spec.
+3. **Mini-timeline strip** runs along the bottom of Flow view (40 px), showing all frames as colored ticks (one per kind). The user always has chronological orientation even when the canvas only shows the active 3.
+
+---
+
+### 2. Lane taxonomy — mapping our 19 kinds to 4 lanes
+
+Claude-trace-replay uses 4 fixed columns: **USER INPUT · MAIN AGENT · REASONING · TOOLING**. We adopt the same 4 as the **default lane set** (it's a known-good visual idiom and keeps cognitive overhead low for first-time viewers), with one structural addition: **sub-agents become indented sub-lane bands inside the MAIN AGENT lane**, not a fifth column.
+
+#### Mapping table
+
+| Lane | Width share | Includes (kinds) | Node visual |
+|------|------------:|------------------|-------------|
+| **USER INPUT** | 18% | `user_message` | Cyan rounded-rect, badge `USER` |
+| **MAIN AGENT** | 32% | `assistant_text`, `subagent_dispatch`, `subagent_return`, `tool_other` (when called from main thread without a more specific kind) | Cyan→teal gradient rounded-rect, badge `MAIN` for assistant_text, `DISPATCH` for subagent_dispatch (orange tint), `RETURN` for subagent_return |
+| **REASONING** | 18% | `assistant_thinking` | Purple rounded-rect with dashed border, badge `THINK` |
+| **TOOLING** | 32% | `bash`, `file_read`, `file_edit`, `file_write`, `grep`, `glob`, `mcp_tool_call`, `skill_invoke`, `web_fetch`, `web_search`, `todo_update`, `hook_fired`, `unknown` | Per-kind color from `DESIGN-SYSTEM.md` canonical table; badge = uppercase kind shorthand (`BASH`, `EDIT`, `MCP`, `SKILL`, `GREP`, `FETCH`, `TODO`, `HOOK`, `?`) |
+
+#### Sub-agent treatment — indented bands inside MAIN AGENT
+
+When a `subagent_dispatch` fires:
+
+1. The dispatch node renders in MAIN AGENT lane with an orange `DISPATCH → <agentType>` badge.
+2. A **sub-lane band** opens *visually within the MAIN AGENT column*, indented 24 px from the lane's left edge, with a labeled left bracket `[ <agentType> ]` in `--kind-subagent` color. Width: 90% of MAIN AGENT column.
+3. All child spans (the sub-agent's own messages, thinking, tool calls) render **inside this band**, but their type still routes them to USER INPUT / REASONING / TOOLING lanes — except those columns are **shifted into the band's local coordinate space** for the duration of the sub-agent's execution.
+4. A `subagent_return` node closes the band; band collapses with a transition to a single chip `▣ <agentType> · <N> spans · <duration>` that lives in the MAIN AGENT lane at the return frame's y-position.
+5. **Up to 3 levels of nesting** rendered as nested bands (deeper than 3 → render the deepest level as a single chip and link to "open this sub-session in a new replay window" — same affordance as iter-1).
+
+This is the structural depth the user named ("session 下面的 agents 和 sub agents") that claude-trace-replay's flat Agent Flow does not show. **This is our #1 visible differentiator on the hero canvas.**
+
+#### Why 4 lanes and not 5/6/19
+
+- 4 lanes maps to short labels that fit in a 1280-px-wide canvas without truncation.
+- 19 lanes is a Gantt chart, not a replay — it loses the narrative.
+- 5 lanes (e.g. splitting `MCP / SKILL / TOOL`) is a future iteration: we add a "Lane preset" chip in the toolbar (`Default 4 · MCP+ 5 · Tools split 6`) in v0.5. Out of scope for v0.4.
+
+---
+
+### 3. Node visual
+
+| Element | Spec |
+|---------|------|
+| Shape | Rounded rectangle, radius `--radius-lg` (12 px), min size 140 × 56 px, max 280 × 96 px (auto by content length) |
+| Background | Linear gradient `kind-color @ 22% → kind-color @ 8%`, on a dark teal canvas (`--bg-canvas-replay: #0a1f24`) |
+| Border | 1.5 px solid `kind-color @ 60%`. Active node: 2 px `--accent` |
+| Glow on active | Concentric pulsing ring: 24 px outer ring at `kind-color @ 40%`, animated at 1.6 s ease-in-out cycle (`scale 1 → 1.15`, `opacity 0.4 → 0`). Single-layer (NOT multi-pass — performance ACs from iter-1 still apply) |
+| Past-node opacity | 25% (fades over 400 ms after passing) — was 35% in iter-1 timeline; lower here because Flow view shows fewer nodes and we want stronger past/present contrast |
+| Future-node opacity | 0% (fully invisible until ~600 ms before activation, then fades in to 100% over 400 ms) |
+| Content stack (top to bottom) | (a) Badge row: `KindIcon` + uppercase kind shorthand + step ordinal `· N`; (b) Primary line: 1-line summary (truncate to 40 chars), `--type-body`; (c) Optional secondary line: e.g. file path tail for `file_edit`, command head for `bash`, server/tool for `mcp_tool_call` |
+| `prefers-reduced-motion` | Glow becomes a static 2 px outer ring; fade-in/out becomes a 1-frame snap |
+
+**Sub-agent bracket** rendering reuses the swimlane's `SubLaneBracket` component (already shipped, color-tokened).
+
+---
+
+### 4. Edges and camera
+
+#### Edges
+
+- **Main thread spine**: solid 1 px curved Bezier from each span's center-right to its temporal successor's center-left, in `--border-strong @ 60%`.
+- **Sub-agent dispatch edge**: dashed 1 px curve in `--kind-subagent` from the `subagent_dispatch` node down into the sub-lane band's first child.
+- **Sub-agent return edge**: dashed 1 px curve in `--kind-subagent` from the sub-lane's last child back to the `subagent_return` node.
+- **Active edge** (the edge whose source is the current playhead): a **traveling glowing dot** (8 px circle, `--accent @ 90%`, 12 px alpha glow) animates along the edge at the configured speed, providing the "energy is flowing" visual cue. This is the single most important micro-animation; it's what makes the canvas feel alive.
+
+#### Camera
+
+- A **virtual viewport** (1.0× zoom = canvas natural size) auto-pans so that the **source node of the active edge sits at canvas-center-left** (33% from left, 50% from top).
+- Pan transitions: 600 ms `ease-in-out-cubic`. Pan triggers when `currentFrame` changes by play, step, or scrub.
+- Manual pan + scroll-zoom: allowed; engaging manual pan disables auto-camera and shows a `↩ Re-center` chip (top-right). Re-center on `R`.
+- Zoom range: 0.5× to 2.0×. Zoom-to-fit (`F`) frames the entire active sub-lane band if open, else the active node + its predecessor and successor.
+- **Mini-timeline strip** at canvas bottom (40 px): shows all frames as 2 px-wide colored ticks (one per kind). Click a tick = scrub to that frame. The currently-on-screen viewport range is shown as a translucent overlay rectangle.
+
+---
+
+### 5. "Current Step" right panel — where we beat claude-trace-replay
+
+A 380 px right panel (collapsible to 0 via `\`), pinned to the active node:
+
+#### Header (sticky, 64 px)
+
+- KindIcon + kind label (`mcp_tool_call`)
+- Wall-clock + relative offset (`12:48:03 · +14:23`)
+- Frame ordinal `Step 412 / 1247`
+- Duration · token chip · ok/fail badge
+- Sub-agent breadcrumb when inside a band: `MAIN ▸ pm-subagent ▸ dev-subagent`
+
+#### Body — reuse iter-1's typed-action drawer, verbatim
+
+The 19-kind body components shipped in iter-1's drawer (per-kind table copied below for reference, see iter-1 § Node detail drawer for full spec) are **lifted into the Flow view's right panel as `<NodeBody kind={...} />` shared components** — same code, same diff renderer, same MCP two-pane, same bash ANSI-stdout, same skill linkability.
+
+This is the iter-2 panel's killer feature against claude-trace-replay's right panel, which renders a generic two-line description ("Main Agent forwards input into the reasoning stage."). Ours renders a real unified diff for `file_edit`, an args/result two-pane for `mcp_tool_call`, ANSI-colored bash stdout with exit-code chip, the actual `agentType` + `prompt` markdown for `subagent_dispatch`, etc.
+
+#### Visual System note (footer)
+
+A small italic blurb at the panel bottom (mirrors the Agent Flow reference screenshot's "VISUAL SYSTEM" text):
+> "Only the active step and its nearby transition are visible. Past nodes fade to 25%; future nodes fade in just before activation. The camera follows the active edge so playback stays centered."
+
+This is one of those touches where we explicitly imitate the reference (because it works and the user pointed at it). Designer can rewrite the wording for tone.
+
+---
+
+### 6. Playback controls
+
+Toolbar (40 px, top of canvas), left-to-right:
+
+| Control | Behavior | Keystroke |
+|---------|---------|-----------|
+| `❚❚ / ▶ Pause/Play` (toggle pill) | Same as iter-1 | `space` |
+| `↻ Restart` | `currentFrame = 0` | `0` |
+| `⊕ Reset View` | Camera re-center, zoom = 1.0× | `R` |
+| Speed pills `0.25× · 0.5× · 1× · 2× · 4× · 8×` | Segmented; 1× highlighted by default | `1`–`6` |
+| Progress bar | Wall-clock scrubber, full canvas width below toolbar; hover = preview tooltip showing kind + summary; click/drag = scrub | drag |
+| View switch `▣ Flow · ▦ Timeline · ⊡ Graph` | Three-way segmented; Flow = default, Timeline + Graph = iter-1's two views | `F` `T` `G` (single keystroke each) |
+| `🔍` Search | Same as iter-1 | `/` `⌘ F` |
+| `★` Bookmarks | Same as iter-1 | `B` |
+| `● LIVE — auto` (live sessions only) | Same as iter-1 | `L` |
+| `\` | Toggle right panel collapse | `\` |
+| `[` `]` | Compact / spacious lane density | `[` `]` |
+
+**Speed default** stays 1× = 8 frames/sec (validated in iter-1; iter-1 ACs hold). We add 0.25× for first-time viewers who want to slowly *see* the animation, and 8× was already in iter-1.
+
+**Hover-scrub tooltip** is new: hovering over the progress bar at any pixel x shows a 200 × 60 px tooltip with `Step N · KindIcon · summary · +offset`. Required for the demo: lets a presenter point at "this is where the bash failed" without playing.
+
+---
+
+### 7. What we keep from iter-1 (no rewrite, just re-rank)
+
+Everything in iter-1 still ships; the role just changes. Specifically:
+
+| iter-1 component | iter-2 role |
+|------------------|-------------|
+| Timeline waterfall view | Secondary view, accessed via `T`. Same playhead state. Same component code. |
+| Graph DAG (React Flow) | Tertiary view, accessed via `G`. Same playhead state. Same component code. |
+| Per-kind drawer with 19 bodies | **Lifted out of the drawer** into shared `<NodeBody>` components used by Flow view's right panel AND by Timeline/Graph's drawer. |
+| Frame model (ordinal, not timestamp) | Unchanged. Sole source of truth across all 3 views. |
+| Live vs archive boundary (30 s) | Unchanged. Flow view shows the same `● LIVE — auto` pill. |
+| Selection vs playhead split | Unchanged. Selection in Flow = clicking a node; playhead = controls. |
+| Search overlay (`/` `⌘ F`) | Unchanged. Matching frames get a `--accent` tick on the mini-timeline strip in Flow view (was on the time-ruler in Timeline). |
+| Bookmarks (★, `B`) | Unchanged. ★ glyphs render on the mini-timeline strip in Flow view. |
+| Diff rendering with `react-diff-viewer-continued` | Unchanged. Used by Flow's right panel. |
+| `react-diff-viewer-continued`, React Flow, Zustand store, Tauri IPC | Unchanged. Same deps. |
+
+The migration cost is mostly visual + a thin Flow-view component (FlowCanvas, FlowNode, FlowEdge, MiniTimeline, RightPanel — ~5 new components, ~600 LoC). The data plane and the typed-action depth are reused 1:1.
+
+---
+
+### 8. What we beat claude-trace-replay on (acceptance gates, iter-2-specific)
+
+Each of these is a hard AC. QA fails the iter-2 ship if any one is missing.
+
+1. **Reads `~/.claude/projects/` jsonl directly via Tauri Rust, no SDK proxy required**. Claude-trace-replay can read jsonl directly too (corrected in iter-1 competitive analysis), but they require the user to manually upload a file in a browser; our reader streams from disk and live-tails. Hero demo: launch app with no setup, see your sessions immediately.
+2. **Sub-agent depth on the canvas**. Sub-lane bands inside MAIN AGENT lane, up to 3 levels of visible nesting. Their Agent Flow shows zero sub-agent structure.
+3. **Typed-action right panel** with the 19-kind body components: real unified diff for `file_edit`, two-pane args/result for `mcp_tool_call`, ANSI bash stdout with exit-code chip, clickable file paths that open Finder, clickable `childSessionId` for cross-session navigation. Their right panel is two lines of generic text.
+4. **19 kinds with KindIcon + canonical color in lane TOOLING**. Their TOOLING lane is a single undifferentiated bucket; ours has per-kind shape + color so a viewer can read "bash → file_edit → mcp_tool_call → bash" by glance without reading labels.
+5. **LIVE pill works on Replay**, auto-advancing the playhead as new spans stream in. Their Agent Flow is post-hoc only; the user must reload jsonl to see new activity.
+6. **Sub-agent breadcrumb in right panel header** (`MAIN ▸ pm ▸ dev`) — small thing, big readability win when you're 4 levels deep. They have nothing analogous.
+7. **Three-view toggle that shares state**. `F / T / G` switches Flow → Timeline → Graph in ≤ 200 ms with playhead and selection preserved. They have one view.
+
+These 7 gates are the iter-2 ship-bar.
+
+---
+
+### 9. Open questions (designer / dev — max 5)
+
+1. **Q-DESIGN-1**: Sub-agent band positioning when *multiple sub-agents* are active simultaneously (rare in current Claude Code but possible — e.g. a parent dispatches two `Task` calls back to back before either returns). Stack vertically inside MAIN AGENT? Side-by-side? Currently spec says "stack" but Designer should sanity check with a visual mock.
+2. **Q-DESIGN-2**: First-run / empty-state animation — what does the synthetic "demo" 12-second loop look like? Designer to compose; aim for the equivalent of GarageBand's loaded-with-a-song first-launch.
+3. **Q-DEV-1**: Camera auto-pan during sub-agent band open/close — does the camera re-zoom-to-fit the new band, or stay at current zoom and just pan? Spec defaults to "stay at current zoom, pan to the band's first child"; Dev to validate this feels right with React Flow's viewport API.
+4. **Q-DEV-2**: Mini-timeline strip rendering at 1000+ frames — 1 px per tick + 2 px gap = 3000 px wide for a 1000-span session. Either we shrink ticks to 0.5 px (lossy at 1× DPR), or we cluster ticks at higher zoom levels. Recommendation: cluster (canvas-render the strip; group adjacent same-kind ticks into a single wider tick at low zoom). Dev to confirm feasibility.
+5. **Q-DESIGN-3**: Node "kind-color" tokens for the 4-lane palette on the dark teal canvas — do current `--kind-*` colors (designed for the swimlane's lighter background) carry, or do we need a `replay-flow` color overlay? Designer to check contrast on `--bg-canvas-replay: #0a1f24`.
+
+---
+
+### 10. Acceptance criteria additions (on top of iter-1's 41 ACs, which still apply for Timeline + Graph views)
+
+Numbered 42+ to extend iter-1's list.
+
+#### Default mode + first-page
+
+42. App cold launch defaults to Replay tab (was Swimlane in v0.3 ship).
+43. Replay tab on cold launch with non-empty corpus auto-selects the most recent session with `spanCount ≥ 5`; canvas renders within 1500 ms (P95).
+44. Replay tab on empty corpus shows the synthetic demo loop animation; loop ≥ 12 s, gracefully transitions away when first real session is detected.
+45. `⌘ 1` switches to Replay; `⌘ 2` switches to Swimlane. Tab state persists across app restarts.
+
+#### Flow view canvas
+
+46. Lane columns labeled `USER INPUT · MAIN AGENT · REASONING · TOOLING` across the canvas top, fixed during pan/zoom.
+47. Each lane's column width matches the spec (18% / 32% / 18% / 32%) at 1.0× zoom; relative widths preserved across zoom levels.
+48. Node visuals match § 3 (rounded rect, kind-colored gradient, badge row + summary, optional secondary line).
+49. Active node has the concentric pulsing ring; past nodes at 25% opacity; future nodes at 0% opacity until 600 ms before their activation frame.
+50. Active edge has the traveling glowing dot animating from source to target at a speed proportional to playback rate.
+51. Camera auto-centers active edge source at canvas (33%, 50%) within 600 ms of `currentFrame` change.
+52. Manual pan disables auto-camera; `↩ Re-center` chip appears top-right; `R` re-engages auto-camera.
+
+#### Sub-agent bands
+
+53. `subagent_dispatch` opens an indented sub-lane band in MAIN AGENT lane within 400 ms (transition).
+54. Children of the sub-agent render inside the band; their lane routing (USER/REASONING/TOOLING) shifts into the band's local coordinate space.
+55. `subagent_return` closes the band; band collapses to a chip in MAIN AGENT lane within 400 ms.
+56. Up to 3 levels of nesting render with progressive 24 px indent. Deeper than 3 → deepest level renders as a chip with "open child session" affordance.
+
+#### Right panel
+
+57. Right panel header includes sub-agent breadcrumb when active node is inside a band (e.g. `MAIN ▸ pm ▸ dev`).
+58. Right panel body uses the shared `<NodeBody kind={...} />` components from iter-1; all 19 kinds render correctly.
+59. `\` toggles right panel collapse / expand within 200 ms.
+
+#### Mini-timeline strip
+
+60. Mini-timeline strip at canvas bottom shows one tick per frame, colored by kind.
+61. Hover over a tick shows step + kind + summary tooltip within 80 ms.
+62. Click on a tick scrubs `currentFrame` to that frame.
+63. Search match ticks render in `--accent` overlay.
+64. Bookmark ★ glyphs overlay on the strip.
+
+#### Playback
+
+65. `0` (zero) restarts to frame 0.
+66. `1`–`6` set speed to `0.25× / 0.5× / 1× / 2× / 4× / 8×`.
+67. Speed `0.25×` plays at 2 fps; `8×` at 64 fps without dropping frames on a 1000-span session (extends iter-1 AC8).
+68. Progress bar hover shows tooltip with step + kind + summary + offset.
+
+#### Three-view toggle
+
+69. `F` / `T` / `G` switches Flow / Timeline / Graph views in ≤ 200 ms with playhead and selection preserved.
+70. The view-switcher segmented control reflects the current view state.
+
+#### Demo readiness
+
+71. **Hero demo**: cold launch on the user's longest session, hit `space`. The Flow canvas plays a coherent narrative — nodes glow in, edges traveling-dot, sub-agent bands open/close, camera follows, right panel narrates each step in our typed vocabulary. No Sev1/Sev2 visual or interaction bugs over 5 minutes of continuous playback at 1×.
+
+---
+
+### Priority
+
+**P0 · v0.4 core hero.** Promotes from iter-1's "v0.3 hero" framing because this is now the *front door of the entire app*. Roadmap updated below.
+
+---
+
+# Iteration 1 — original spec (kept verbatim for reference)
+
+# replay-node-graph
+
 **Status**: DRAFT (PM, iteration 1) · **Priority**: P0 · **Target version**: v0.3 hero
 
 > Single-session deep replay. Pick one session, hit play, watch what happened — frame

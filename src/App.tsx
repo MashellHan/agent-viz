@@ -24,11 +24,27 @@ export default function App() {
   // Replay mode without simulating clicks. No-op when the param is absent.
   // Optional `&view=graph` opens the Graph variant straight away (used by
   // the iter1 follow-up real-shell screenshot pipeline).
+  // Iter-2: Replay is now the default mode (re-promoted as primary surface);
+  // user choice persists to localStorage under `agent-viz.mode`.
   const [centerMode, setCenterMode] = useState<CenterMode>(() => {
-    if (typeof window === 'undefined') return 'swimlane';
+    if (typeof window === 'undefined') return 'replay';
     const m = new URLSearchParams(window.location.search).get('mode');
-    return m === 'replay' ? 'replay' : 'swimlane';
+    if (m === 'replay' || m === 'swimlane') return m;
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem('agent-viz.mode');
+      if (saved === 'replay' || saved === 'swimlane') return saved as CenterMode;
+    }
+    return 'replay';
   });
+  // Persist mode choice across launches.
+  useEffect(() => {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem('agent-viz.mode', centerMode);
+    } catch {
+      /* quota / disabled — ignore */
+    }
+  }, [centerMode]);
   const setReplayView = useReplayStore((s) => s.setView);
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -79,6 +95,12 @@ export default function App() {
         e.preventDefault();
         const cur = document.documentElement.getAttribute('data-theme');
         document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '1') {
+        e.preventDefault();
+        setCenterMode('replay');
+      } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '2') {
+        e.preventDefault();
+        setCenterMode('swimlane');
       }
     };
     window.addEventListener('keydown', onKey);

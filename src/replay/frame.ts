@@ -64,7 +64,7 @@ export function wallClockToFrame(frames: Span[], ms: number): number {
 
 /** 1× = 8 frames per second. */
 export const FPS_AT_1X = 8;
-export const SPEED_PRESETS = [0.5, 1, 2, 4, 8] as const;
+export const SPEED_PRESETS = [0.25, 0.5, 1, 2, 4, 8] as const;
 export type Speed = (typeof SPEED_PRESETS)[number];
 
 export function speedToFps(speed: Speed): number {

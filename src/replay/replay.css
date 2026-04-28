@@ -681,3 +681,118 @@
   padding: 2px 6px;
   border-radius: var(--radius-sm);
 }
+
+/* ====================================================================
+   Iter-2 Animated Flow view
+   ==================================================================== */
+.flow-view {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--replay-canvas-bg);
+  color: #DDE7E9;
+}
+.flow-view-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+.flow-view-canvas-wrap {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+.flow-loading {
+  flex: 1;
+  background: var(--replay-canvas-bg);
+}
+
+/* Lane labels strip */
+.lane-label-strip {
+  position: relative;
+  height: var(--lane-label-strip-h);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+.lane-label {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font: 600 10px/14px var(--font-sans);
+  letter-spacing: 0.1em;
+  color: var(--lane-label-fg);
+  white-space: nowrap;
+}
+
+/* Mini timeline strip */
+.mini-timeline-strip {
+  display: block;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+  height: var(--mini-timeline-strip-h);
+  width: 100%;
+}
+
+/* Canvas surface */
+.flow-canvas-stage {
+  width: 100%;
+}
+.flow-canvas-2d {
+  display: block;
+}
+
+/* Current step panel */
+.current-step-panel {
+  width: var(--current-step-panel-w);
+  flex-shrink: 0;
+  background: #0E1B1F;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.current-step-empty {
+  padding: var(--space-4);
+  color: var(--lane-label-fg);
+  font: 400 12px/18px var(--font-sans);
+}
+.current-step-header {
+  height: var(--current-step-header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+.current-step-kind {
+  font: 600 13px/18px var(--font-sans);
+  flex: 1;
+}
+.current-step-frame {
+  font: 500 11px/14px var(--font-sans);
+  color: var(--lane-label-fg);
+}
+.current-step-body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-4);
+}
+.current-step-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: var(--space-2) var(--space-4);
+  font: 400 11px/14px var(--font-mono);
+  color: var(--lane-label-fg);
+  flex-shrink: 0;
+}
+
+/* 3-way view toggle hosts the new Flow pill */
+.view-toggle button[data-testid='view-flow'].active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

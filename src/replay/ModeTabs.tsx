@@ -40,18 +40,20 @@ export function ModeTabs({ mode, onChange }: Props) {
   return (
     <div className="mode-tabs" data-testid="mode-tabs">
       <button
-        className={`mode-tab ${mode === 'swimlane' ? 'active' : ''}`}
-        onClick={() => onChange('swimlane')}
-        data-testid="mode-tab-swimlane"
-      >
-        Swimlane
-      </button>
-      <button
         className={`mode-tab ${mode === 'replay' ? 'active' : ''}`}
         onClick={() => onChange('replay')}
         data-testid="mode-tab-replay"
+        title="Replay (⌘1)"
       >
         Replay
+      </button>
+      <button
+        className={`mode-tab ${mode === 'swimlane' ? 'active' : ''}`}
+        onClick={() => onChange('swimlane')}
+        data-testid="mode-tab-swimlane"
+        title="Swimlane (⌘2)"
+      >
+        Swimlane
       </button>
     </div>
   );

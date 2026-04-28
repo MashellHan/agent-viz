@@ -1,153 +1,159 @@
 {
-  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction. See HARNESS-BACKLOG.md H-003 for the iteration model.",
   "slug": "replay-node-graph",
   "brief": "v0.3 hero: deep single-session replay with timeline+graph dual view, sub-agent tree, step/scrub/speed controls, real diff renderer. Beat claude-trace-replay + agents-observe.",
   "started_at": "2026-04-27T18:30:00Z",
-  "status": "shipped",
-  "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "shipped",
+  "status": "iterating",
+  "_status_values": "in_progress | shipped | iterating | aborted | blocked",
+  "_status_meaning": "iterating = iter-1 shipped 2026-04-28T01:09Z, iter-2 in flight (animated Flow mode)",
+  "current_iteration": 2,
+  "current_phase": "designer",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
-      "status": "done",
-      "_status_values": "pending | in_progress | done | reject",
       "doc": "00-spec.md",
-      "summary": "Single canvas, default Timeline waterfall, toggle to React Flow Graph DAG. Shared playhead/selection/drawer. Sub-agent: inline brackets+indent (Timeline) + group nodes (Graph) + cross-session nav. Frame model: ordinal (Nth span), 1× = 8fps. Beat claude-trace-replay via typed-action depth in drawer (real unified diff for file_edit, two-pane mcp_tool_call, bracket-tree subagent_dispatch). 4 open questions (parser join key, Dagre strategy, diff bundle size, compact-row duration).",
-      "started_at": "2026-04-27T18:30:00Z",
-      "completed_at": "2026-04-27T18:40:00Z",
-      "iteration": 1
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-27T18:30:00Z",
+          "completed_at": "2026-04-27T18:40:00Z",
+          "summary": "Single canvas, default Timeline waterfall, toggle to React Flow Graph DAG. Shared playhead/selection/drawer. Sub-agent: inline brackets+indent (Timeline) + group nodes (Graph) + cross-session nav. Frame model: ordinal (Nth span), 1x = 8fps. Beat claude-trace-replay via typed-action depth in drawer. 4 open questions.",
+          "retry_count": 0
+        },
+        {
+          "n": 2,
+          "status": "done",
+          "started_at": "2026-04-28T12:55:00Z",
+          "completed_at": "2026-04-28T13:13:00Z",
+          "summary": "iter-2 spec prepended: animated Flow mode as the hero replay surface (claude-trace-replay-style topology with particles flowing along edges).",
+          "retry_count": 0
+        }
+      ]
     },
     "designer": {
-      "status": "done",
       "doc": "02-design.md",
-      "summary": "ReplayShell with 3rd mode tab on center pane (Swimlane · Replay), double-click Lane as primary discovery. Timeline: typed-action vocabulary visible (KindIcon+color per kind), 1px orange bracket gutter for sub-agents (depth-stepped opacity 70/55/40/25%), playhead row + 2px left strip, future rows 35% dimmed (WCAG AA). Graph: two-pass Dagre (children inside subagent_dispatch group then groups as outer nodes); fallback single-pass documented. Sub-agent depth>2: bracket stack to depth 4 then cap+↳+N chip+toast suggesting Graph (no depth cap). Cross-session: in-canvas breadcrumb (not new windows). Compact-row duration bar OFF in compact, ON otherwise. Beat-claude-trace-replay = typed-action vocabulary as visual surface + per-kind richer drawer. 6 SVG mockups + 21 new components + ~25 --replay-* tokens added to DESIGN-SYSTEM.md.",
-      "started_at": "2026-04-27T18:42:00Z",
-      "completed_at": "2026-04-27T19:35:00Z",
-      "iteration": 1
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-27T18:42:00Z",
+          "completed_at": "2026-04-27T19:35:00Z",
+          "summary": "ReplayShell with 3rd mode tab (Swimlane/Replay), double-click Lane as primary discovery. Timeline: typed-action vocabulary + 1px orange bracket gutter. Graph: two-pass Dagre + single-pass fallback. Cross-session: in-canvas breadcrumb. 6 SVG mockups + 21 new components + ~25 --replay-* tokens.",
+          "retry_count": 0
+        },
+        {
+          "n": 2,
+          "status": "in_progress",
+          "started_at": "2026-04-28T13:15:00Z",
+          "completed_at": null,
+          "summary": "ATTEMPTED TWICE, BOTH STALLED. Agent a7a1c740acfa9d7c8 stalled 13:24 after cp backup (planned 80KB Write); agent ae61ac01448722c6c stalled 13:54 same point; user interrupted 13:55. Root cause: Vertex/proxy idle timeout on long pre-Write reasoning. Fixed via cap-write-size hook (HARNESS-BACKLOG H-002). Awaiting redispatch.",
+          "retry_count": 2
+        }
+      ]
     },
     "dev": {
-      "status": "done",
       "doc": "03-tech.md",
-      "summary": "iter1 in two passes. Pass A: wired ReplayShell behind ModeTabs (Swimlane | Replay), ?mode=replay deep-link, two-pass Dagre with single-pass fallback at 200ms budget. Timeline view shipped working in real Tauri shell on real 3000-span session. Graph view BLOCKED on white empty canvas. Pass B: root-caused two compounding bugs — dagre/lib/acyclic.js stack overflow at ~1000+ chained spine edges (silent throw), and React Flow fitView clamping zoom to 0.0023 making nodes sub-pixel. Fix: vertical-strip fallback in dagreLayout (no recursion, MAX_NODES_HARD=1500), removed fitView prop, defaultViewport {0,0,1}, minZoom 0.005→0.05, dark MiniMap/Controls. Re-shot Graph real-shell screenshot — USER+THINKING+ASSISTANT nodes visible over dark grid with MiniMap. Diff drawer rendered via Playwright fixture (drawer is shared component) showing EDIT chip + file path + unified diff. 150/150 vitest, cargo + typecheck clean.",
-      "files_touched": [
-        "src/App.tsx",
-        "src/replay/ReplayShell.tsx",
-        "src/replay/ModeTabs.tsx",
-        "src/replay/ReplayToolbar.tsx",
-        "src/replay/Scrubber.tsx",
-        "src/replay/SearchBar.tsx",
-        "src/replay/TimelineView.tsx",
-        "src/replay/GraphView.tsx",
-        "src/replay/NodeDetailDrawer.tsx",
-        "src/replay/store.ts",
-        "src/replay/frame.ts",
-        "src/replay/bracket.ts",
-        "src/replay/breadcrumb.ts",
-        "src/replay/dagreLayout.ts",
-        "src/replay/searchIndex.ts",
-        "src/replay/replay.css",
-        "tests/replay.*.test.ts(x)",
-        "tests/replay.graphView.test.tsx",
-        "tests/replay.layout.large.test.ts",
-        "tests/setup.ts"
-      ],
-      "started_at": "2026-04-27T19:36:00Z",
-      "completed_at": "2026-04-28T00:30:00Z",
-      "iteration": 1
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-27T19:36:00Z",
+          "completed_at": "2026-04-28T00:30:00Z",
+          "summary": "Pass A: ReplayShell + ModeTabs, two-pass Dagre + fallback at 200ms. Timeline shipped real Tauri shell on 3000-span session. Pass B: fixed dagre stack overflow + React Flow fitView clamping zoom to 0.0023 via vertical-strip fallback (MAX_NODES_HARD=1500). 150/150 vitest, cargo + typecheck clean.",
+          "files_touched": [
+            "src/App.tsx",
+            "src/replay/ReplayShell.tsx",
+            "src/replay/ModeTabs.tsx",
+            "src/replay/ReplayToolbar.tsx",
+            "src/replay/Scrubber.tsx",
+            "src/replay/SearchBar.tsx",
+            "src/replay/TimelineView.tsx",
+            "src/replay/GraphView.tsx",
+            "src/replay/NodeDetailDrawer.tsx",
+            "src/replay/store.ts",
+            "src/replay/frame.ts",
+            "src/replay/bracket.ts",
+            "src/replay/breadcrumb.ts",
+            "src/replay/dagreLayout.ts",
+            "src/replay/searchIndex.ts",
+            "src/replay/replay.css"
+          ],
+          "retry_count": 0
+        },
+        {
+          "n": 2,
+          "status": "done",
+          "started_at": "2026-04-28T14:02:00Z",
+          "completed_at": "2026-04-28T06:41:41Z",
+          "summary": "Dispatched agent a9fcd5028753466b5; per HANDOFFS.md tail it implemented Tasks 11a-11g (FlowCanvas, EdgeWithParticles, MiniTimelineStrip, ActivePulse, FlowNode, LaneLabelStrip, CurrentStepPanel, FlowView), 190 tests pass (+19 net new), production build green, framer-motion lazy chunk 9.54KB. Real-shell screenshots deferred to QA per memory.",
+          "retry_count": 0
+        }
+      ]
     },
     "qa": {
-      "status": "done",
       "doc": "04-qa-report.md",
-      "summary": "PASS_WITH_NOTES. 150/150 vitest, cargo+typecheck clean, 42/42 Playwright (8 new in replay-node-graph-qa.spec.ts). 18/41 ACs verified with evidence; 7 partial via unit tests; 16 not exercised (none launch-blocking — sub-agent depths > 1 absent from corpus, no > 2000-line diff fixture, time-dependent live behavior, pure-visual a11y). Sev1=0, Sev2=0. Sev3 follow-ups: depth ≥ 2 sub-agent fixture, AC8 frame-drop variance instrumentation, AC15 per-kind drawer snapshot tests, real-shell click-driven QA helper script. Real-shell screenshots: timeline + graph + diff-drawer + after-wire + qa-baseline (5 primary). Honest disclosure: locked display + AX-opaque WKWebView prevented click-driven Tauri capture, so interaction shots are Playwright over the same Vite bundle the Tauri webview loads.",
-      "tests_passing": 192,
-      "tests_failing": 0,
-      "screenshots": 10,
-      "videos": 8,
-      "started_at": "2026-04-28T00:31:00Z",
-      "completed_at": "2026-04-28T01:05:00Z",
-      "iteration": 1
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T00:31:00Z",
+          "completed_at": "2026-04-28T01:05:00Z",
+          "summary": "PASS_WITH_NOTES. 150/150 vitest, cargo+typecheck clean, 42/42 Playwright. 18/41 ACs verified with evidence; 7 partial; 16 not exercised (none launch-blocking). Sev1=0, Sev2=0.",
+          "tests_passing": 192,
+          "tests_failing": 0,
+          "screenshots": 10,
+          "videos": 8,
+          "retry_count": 0
+        }
+      ]
     },
     "reviewer": {
-      "status": "done",
       "doc": "05-review.md",
-      "verdict": "APPROVE_WITH_NITS",
-      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
-      "summary": "Zero Sev1/Sev2. Replay surface (Timeline + Graph + Drawer + scrubber + search + bookmarks + keyboard) renders real session content in real Tauri shell with traffic-lights visible. The previously-Sev1 dagre stack-overflow / GraphView white-canvas regression — caught by obeying the binding real-shell policy on a 3000-span session — is fixed via try/catch + MAX_NODES_HARD=1500 vertical-strip fallback and re-verified. 6 Sev3 nits captured (dead autoFollow logic store.ts:198, O(N²) findIndex GraphView.tsx:132, AC2 Esc cascade ReplayShell.tsx:101, two void discards, three as any casts, MAX_NODES_HARD cliff); none block the v0.3 hero ship.",
-      "started_at": "2026-04-28T01:06:00Z",
-      "completed_at": "2026-04-28T01:09:00Z",
-      "iteration": 1
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T01:06:00Z",
+          "completed_at": "2026-04-28T01:09:00Z",
+          "verdict": "APPROVE_WITH_NITS",
+          "summary": "Zero Sev1/Sev2. Replay surface renders real session in real Tauri shell. Sev1 dagre stack-overflow fixed via try/catch + MAX_NODES_HARD=1500 fallback. 6 Sev3 nits captured; none block v0.3 hero ship.",
+          "retry_count": 0
+        }
+      ]
     }
   },
-  "lead_decisions": [
-    {
-      "_example": "Drop and replace this array with real entries",
-      "at": "<ISO8601>",
-      "decision": "<what Lead decided>",
-      "scope": "architecture | scope | priority | design",
-      "reasoning": "<why>"
-    }
-  ],
+  "lead_decisions": [],
   "open_questions": [],
   "history": [
     {
-      "agent": "unknown",
-      "at": "2026-04-27T10:39:58Z",
+      "agent": "qa",
+      "at": "2026-04-28T06:32:07Z",
       "handoff_logged": true
     },
     {
       "agent": "unknown",
-      "at": "2026-04-27T11:41:18Z",
+      "at": "2026-04-28T06:33:24Z",
       "handoff_logged": true
     },
     {
-      "agent": "unknown",
-      "at": "2026-04-27T11:43:23Z",
+      "agent": "dev",
+      "at": "2026-04-28T06:41:41Z",
       "handoff_logged": true
     },
     {
-      "agent": "unknown",
-      "at": "2026-04-27T12:37:16Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T13:31:32Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T13:38:41Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T14:32:48Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T16:03:34Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T17:58:22Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T18:33:07Z",
-      "handoff_logged": true
-    },
-    {
-      "agent": "unknown",
-      "at": "2026-04-27T18:36:40Z",
+      "agent": "qa",
+      "at": "2026-04-28T06:48:15Z",
       "handoff_logged": true
     }
   ],
-  "ship": {
-    "commit_sha": "3231c2e56741448577d13a3df655ad71e74bc879",
-    "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph.md",
-    "milestone_entry": "docs/milestones/2026-04-28.md"
-  }
+  "ships": [
+    {
+      "iteration": 1,
+      "shipped_at": "2026-04-28T01:09:00Z",
+      "commit_sha": "3231c2e56741448577d13a3df655ad71e74bc879",
+      "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph.md",
+      "milestone_entry": "docs/milestones/2026-04-28.md"
+    }
+  ]
 }

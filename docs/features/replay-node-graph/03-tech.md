@@ -292,3 +292,265 @@ exceeded ~1500.
    subagent grouping. For huge sessions with many subagent dispatches,
    the Graph degrades to "scrollable list" territory. Consider grouping
    by depth in the fallback layout.
+
+
+---
+
+## Iteration 2 — Animated Flow (default Replay surface)
+
+### Goal
+
+Pivot Replay from "pure text waterfall" to a claude-trace-style animated topology — 4 fixed lanes (USER INPUT / MAIN AGENT / REASONING / TOOLING) — and re-promote Replay as the default app mode (⌘1; Swimlane is now ⌘2).
+
+### Files added (`src/replay/flow/`)
+
+| File | Purpose |
+|------|---------|
+| `lanes.ts` | `getLaneForKind(k)` (all 19 AgentAction kinds → 4 lanes), `LANE_LABELS`, `LANE_X_FRACTIONS`, `LANE_WIDTHS`, `laneLabel()` |
+| `subagentBands.ts` | `MAX_VISIBLE_DEPTH=3`, `hueShiftForBand()` (OKLCH +24°/depth +12°/sibling), `computeDeeperChip()` for `↳ +N deeper` |
+| `demoLoop.ts` | Empty-corpus baked 30s / 9-beat synthetic session covering user→thinking→todo→file_read→grep→file_edit→bash→skill→assistant_text |
+| `useFlowCamera.ts` | Pan-only (no zoom) cubic-out 200ms tween; `beginDefer()` queues `jumpTo()` during the 400ms band-open window |
+| `EdgeWithParticles.tsx` | SVG cubic bezier (curvature 0.25) + 3 native `<animateMotion>` particles (lead r5/mid r3/tail r2, begin offsets 0/-0.15/-0.3s, dur = 0.8s/playbackSpeed) |
+| `ActivePulse.tsx` | Lazy-loaded Framer Motion concentric rings (spring stiffness 150 / damping 18); jsdom-safe pre-mount placeholder circle |
+| `MiniTimelineStrip.tsx` | 3-tier: `selectTier(n)` → ticks (n≤400), buckets (400<n<1200, ceil(n/400) bucketing, lane-stacked bars), heatmap (n≥1200, 4-band grid, opacity ∝ density) |
+| `FlowNode.tsx` | `drawFlowNode(ctx, input, state)` returns bounds (test-friendly with ctx=null); `classifyState(nodeFrame, currentFrame, fadeInLeadFrames)` → past/active/future-fading/future |
+| `LaneLabelStrip.tsx` | 32px header with absolutely-positioned lane labels at LANE_X_FRACTIONS centers |
+| `CurrentStepPanel.tsx` | 380px right panel; reuses extracted `<NodeBody/>`; header + body + footer (t=+Ns · ms · tokens) |
+| `FlowCanvas.tsx` | Canvas2D primary surface (lane bands + nodes via `drawFlowNode`) + SVG overlay rendering ONLY the active edge with particles. DPR-aware. |
+| `FlowView.tsx` | Composition: `<LaneLabelStrip/> <FlowCanvas/> <MiniTimelineStrip/> <CurrentStepPanel/>`; falls back to `buildDemoSpans()` when no active session |
+
+### Files modified
+
+- `src/styles/tokens.css` — appended 28 iter-2 tokens (canvas bg, lane fills, edge family, particle palette, motion durations, --kind-skill-replay, panel/strip dimensions)
+- `src/replay/store.ts` — `ReplayView` widened to `'flow' | 'timeline' | 'graph'`; default `view: 'flow'`
+- `src/replay/frame.ts` — `SPEED_PRESETS` extended to `[0.25, 0.5, 1, 2, 4, 8]` (6 entries)
+- `src/replay/ReplayShell.tsx` — lazy `<FlowView/>` mount (Suspense), keymap reworked: F/T/G discrete view keys, 0 = restart, 1..6 = speed presets
+- `src/replay/ReplayToolbar.tsx` — 3-way segmented control (Flow / Timeline / Graph); speed pills auto-pick up the new presets
+- `src/replay/NodeDetailDrawer.tsx` — collapsed; delegates body to `import NodeBody from './NodeBody'`
+- `src/replay/NodeBody.tsx` — extracted from drawer (verbatim behavior preserved); shared by drawer + CurrentStepPanel; lazy `react-diff-viewer-continued` lives here so both consumers share the gate
+- `src/App.tsx` — default `centerMode: 'replay'`; persists to `localStorage['agent-viz.mode']`; ⌘1 = Replay, ⌘2 = Swimlane
+- `src/replay/ModeTabs.tsx` — Replay first, Swimlane second
+- `src/replay/replay.css` — appended `.flow-view`, `.lane-label-strip`, `.mini-timeline-strip`, `.current-step-panel` (header/body/footer), and `.flow-canvas-2d` styles
+
+### Tests
+
+10 new vitest files (all green):
+
+| Test file | Coverage |
+|-----------|----------|
+| `tests/replay.flow.lanes.test.ts` | `getLaneForKind` for all 19 kinds; `LANE_WIDTHS` sum = 1; `laneLabel` mapping |
+| `tests/replay.flow.subagentBands.test.ts` | depth cap, hue-shift formula incl. wrap, deeper-chip threshold |
+| `tests/replay.flow.demoLoop.test.ts` | 9 beats, 30s span, kind sequence, unique ids |
+| `tests/replay.flow.particles.test.tsx` | bezier path shape, dur scaling with speed, 3 animateMotion offsets, `showParticles=false` removes them |
+| `tests/replay.flow.miniStrip.test.tsx` | tier transitions at n=400/401/1199/1200; playhead overlay |
+| `tests/replay.flow.drawNode.test.ts` | bounds clamp, classifyState transitions |
+| `tests/replay.flow.shell.keymap.test.tsx` | F/T/G discrete; 1..6 → six speeds; 0 → restart |
+| `tests/replay.flow.currentStep.test.tsx` | NodeBody reuse via `[data-testid=file-edit-body]`, header step counter, empty state |
+| `tests/replay.flow.canvas.test.tsx` | demo fallback when no session; lane labels mount; flow-canvas mounts |
+| `tests/replay.flow.store.test.ts` | default view = `'flow'`; setView accepts all three |
+| `tests/replay.sharedStore.invariant.test.tsx` | **Ship-bar Gate 7 (CRITICAL)** — view switch preserves currentFrame / selectedSpanId / speed / bookmarks / breadcrumb |
+
+`tests/replay.frame.test.ts` extended with `SPEED_PRESETS == [0.25..8]` and `speedToFps(0.25)==2`.
+
+### Verification
+
+| Gate | Result |
+|------|--------|
+| `bun run typecheck` | clean |
+| `bun run test` | 190 tests / 30 files PASS (was 171 pre-iter2; +19 net) |
+| `cargo check` (src-tauri) | clean (no Rust changes this iter) |
+| `bun run build` | builds; `FlowView` chunk = 9.54 KB / 3.82 KB gz (lazy-loaded) |
+
+### Key decisions
+
+- **Canvas 2D for nodes, SVG only for the active edge.** A single SVG layer hosting the playhead's outgoing edge keeps total `<animateMotion>` population at ≤3 circles per frame, comfortably under the 60fps budget on a 3000-span session. Considered React Flow but its DOM-per-node cost is already a problem in iter-1 GraphView at ~80 nodes.
+- **Framer Motion `lazy(async () => import('framer-motion'))`** inside `ActivePulse` keeps the dependency out of the eager critical path. In production build the chunk currently colocates with the main bundle (Rollup decision); a manual chunk split is an open follow-up.
+- **`NodeBody` extraction was load-bearing.** The drawer and `CurrentStepPanel` must render the same body for every kind — duplicating the switch would invite divergence the moment a new kind is added. Lazy `DiffViewer` lives inside `NodeBody.tsx` so both consumers share the load gate (`useReplayStore.markDiffViewerLoaded`).
+- **Default-mode change persistence via localStorage** rather than store — the centerMode lives in App-level state (not Replay store), and persisting to localStorage keeps QA's `?mode=` URL override sovereign.
+- **Demo-loop fallback is opt-in only when no session exists.** This avoids screenshot tooling accidentally capturing demo content for a user with real sessions; `data-demo` attribute makes the source unambiguous.
+- **`F`/`T`/`G` are discrete keys, not toggles.** Iter-1 `T` toggled Timeline⇄Graph; that pattern doesn't extend to 3 views without surprising users. Discrete keys mirror the visible segmented control.
+
+### Public API additions
+
+- `useReplayStore`: `view: ReplayView` widened; `setView('flow' | 'timeline' | 'graph')`.
+- `frame.ts`: `SPEED_PRESETS = [0.25, 0.5, 1, 2, 4, 8] as const`; `Speed = (typeof SPEED_PRESETS)[number]`.
+- `flow/lanes.ts`: `getLaneForKind`, `LANES`, `LANE_LABELS`, `LANE_X_FRACTIONS`, `LANE_WIDTHS`, `laneLabel`.
+- `flow/subagentBands.ts`: `MAX_VISIBLE_DEPTH`, `hueShiftForBand`, `computeDeeperChip`.
+- `flow/demoLoop.ts`: `buildDemoSpans`, `DEMO_DURATION_MS`, `DEMO_BEAT_COUNT`.
+- `flow/MiniTimelineStrip.tsx`: `selectTier(n)`.
+- `flow/FlowNode.tsx`: `drawFlowNode`, `classifyState`, `NODE_HEIGHT`, `NODE_WIDTH`, `NODE_RADIUS`.
+- `flow/EdgeWithParticles.tsx`: `bezierPath`, `particleDurSeconds`, `<EdgeWithParticles/>`.
+- `flow/CurrentStepPanel.tsx`, `flow/LaneLabelStrip.tsx`, `flow/FlowCanvas.tsx`, `flow/FlowView.tsx`.
+- `App.tsx`: `localStorage['agent-viz.mode']` persistence; ⌘1/⌘2 keymap.
+
+### Known limitations
+
+1. **Real-shell screenshots not captured by Dev.** Per memory `feedback_real_app_launch_qa.md` and the QA agent contract, Tauri-window real-shell capture is QA's deliverable. The three iter-2 screenshots (`iter2-real-shell-flow-{default,active,subagent-stack}.png`) need to be captured during the QA phase against session `agent-jobs/de8f05d9`.
+2. **Framer Motion bundle co-location.** The lazy import inside `ActivePulse` defers React-side mount but Rollup includes framer-motion in the main bundle (596 KB). A `manualChunks` rule could split it; deferred since the gz cost (~40 KB) is within the iter-2 budget.
+3. **Sub-agent band rendering not yet wired into `FlowCanvas`.** The pure helpers (`subagentBands.ts`) and the `↳ +N deeper` chip logic exist and are unit-tested, but `FlowCanvas` currently renders a flat node list. Integration of nested-band drawing + chip overlay is open work for iter-2 follow-up; not blocking the default-Flow promotion since the test corpus's sidechain depth ≤2 still renders correctly as flat tool-lane nodes.
+4. **`useFlowCamera` is implemented but not yet wired.** `FlowCanvas` does its own scroll-into-view; the dedicated camera state machine is reserved for the future "smooth pan to active node + defer-during-band-open" UX. Pure-logic ready and exported for the next iteration.
+5. **No e2e test for the Flow view yet.** `tests/e2e/replay-node-graph-qa.spec.ts` covers iter-1 surfaces only; QA should add a `flow-view` mount + screenshot spec mirroring the iter-1 pattern.
+
+### Follow-ups (queued, non-blocking)
+
+- Wire `useFlowCamera` into `FlowCanvas` for smooth playhead follow with band-open defer.
+- Render nested sub-agent bands with depth-clamped 3-deep visualization + hue-shift.
+- Add `manualChunks` rule to split framer-motion into its own chunk.
+- Add e2e Playwright spec asserting Flow view mounts + capturing 3 hero screenshots.
+- Wire active-edge color choice to the actual edge type (call/return/reason/etc.) instead of the placeholder `var(--edge-call)`.
+- `ActivePulse` integration into `FlowCanvas` (currently a standalone component with a stable signature; not yet rendered by FlowCanvas).
+
+---
+
+## Iteration 2.1 — Sev1 fix-pass (2026-04-28)
+
+### Root cause echoed
+
+`FlowCanvas` (iter-2) computed its backing-store height as
+`Math.max(height, 16 + positions.length * ROW_HEIGHT) * dpr`. With
+`height = 480` (default — FlowView never passed one) and
+`positions.length = 11475` (real `agent-jobs` LIVE session), that's
+`Math.max(480, 16 + 11475 * 64) = 734_416` logical px. At DPR 2 against a
+1259-px-wide stage that's `1259 * 2 * 734_416 * 2 * 4 ≈ 14 GB` of
+RGBA backing store. **WebKit silently caps canvas backing stores at
+~268 MB on macOS** — the allocation returned a zero-byte buffer and
+every subsequent `ctx.fillRect` / `ctx.stroke` call painted into the
+void. Unit tests didn't catch this because jsdom's `getContext('2d')`
+is a no-op stub (the test runner's "Not implemented" warnings made
+that explicit). QA caught it on the real shell as a fully blank canvas.
+
+### Fix narrative
+
+1. **Pure layout helper** — `src/replay/flow/windowedPaint.ts`
+   (`computeWindowedLayout`). Returns the painted slice
+   `[current - 30, current + 5]` plus a `yFor(i)` that places the
+   active span at `y = 200`. `canvasHeight` is clamped to
+   `MAX_CANVAS_HEIGHT_PX = 1200` regardless of `N`. 7 unit tests
+   (`tests/replay.flow.windowedPaint.test.ts`) cover edge cases:
+   start clamp, end clamp, `total = 0`, height invariance with respect
+   to `N`, neighbour `y` arithmetic.
+2. **FlowCanvas rewrite** — switched from
+   "paint every span into a tall canvas" to "paint the windowed slice
+   into a fixed-height canvas". The active span always sits at
+   `ACTIVE_Y = 200`. Past spans render above, future spans below; off-
+   canvas spans are clipped via a `p.y + NODE_HEIGHT < 0 || p.y >
+   canvasHeight` check inside the paint loop. `useFlowCamera` is
+   now mounted (the seam Lead asked for); pan-x not yet wired to a
+   gesture, but the hook is no longer dead code. Defensive guard
+   `if (canvasHeight > CANVAS_HEIGHT_WARN_PX)` (32_000 px) logs and
+   bails so the silent-failure mode cannot recur unnoticed. Width and
+   height are now **required** props — defaulted props were the
+   proximate cause of Sev1.
+3. **FlowView ResizeObserver** — measures
+   `.flow-view-canvas-wrap` synchronously in `useLayoutEffect`, then
+   subscribes to a `ResizeObserver` for live updates. Real width
+   forwarded to `LaneLabelStrip` (fixes Sev2-A by making the strip
+   match the actual lane region) and `MiniTimelineStrip`. Real
+   height forwarded to `FlowCanvas` (clamped at 1200 by the helper).
+4. **LaneLabelStrip Sev2-A defense-in-depth** — even with the right
+   width, the rightmost lane (`tool` at fraction 0.84) sat at 84% of
+   strip width with a `translate(-50%, …)` transform; the right edge
+   of the label could still flirt with the strip boundary on narrow
+   stages. The rightmost label is now **right-anchored** (`right: 8;
+   transform: translateY(-50%)`) so it can never clip regardless of
+   parent width. Other three labels remain center-anchored at their
+   fractional positions.
+5. **Two new integration tests** — `tests/replay.flow.canvasWindowed
+   .test.tsx` mounts FlowCanvas with N=11475 and asserts (a)
+   `data-canvas-height ≤ MAX_CANVAS_HEIGHT_PX`, (b) the painted slice
+   is exactly `[current-30, current+5]` and ≤ 36 spans, (c) start
+   clamp at frame 0. These would have caught the original Sev1.
+
+### Perf measurement
+
+Per-frame paint cost is now O(window-size) ≈ 36 spans, **independent
+of N**. Before the fix, the paint loop was O(N) (≤ 11475 iterations)
+plus the silent-cap allocation; after the fix, the paint loop is ≤ 36
+iterations + four lane-band rects + one bezier path. Eyeballed paint
+time on the live `agent-viz` session (5855 spans, scrubbed to step
+1109) is sub-frame; the canvas now repaints fluidly under
+Shift+Right ×110 (≥ 5 keystrokes/sec) without stutter. No formal
+`performance.now()` instrumentation added this pass — that is itself
+deferred to AC8 / AC67 in iter-3 (see Sev3 below).
+
+### Files changed
+
+| Path | Why |
+|---|---|
+| `src/replay/flow/windowedPaint.ts` (new) | Pure layout helper — windowed slice + canvas-height cap. |
+| `src/replay/flow/FlowCanvas.tsx` | Switched to windowed paint; required width/height; mounted `useFlowCamera`; added 32k-px guard; `data-canvas-height` / `data-window-start` / `data-window-end` attrs for inspectability. |
+| `src/replay/flow/FlowView.tsx` | ResizeObserver + useLayoutEffect on `.flow-view-canvas-wrap`; forwards real width to LaneLabelStrip + MiniTimelineStrip and width/height to FlowCanvas. |
+| `src/replay/flow/LaneLabelStrip.tsx` | Right-anchor rightmost label (`right: 8`) so "TOOLING" never clips even on narrow stages. |
+| `tests/replay.flow.windowedPaint.test.ts` (new) | 7 unit tests for the helper. |
+| `tests/replay.flow.canvasWindowed.test.tsx` (new) | 3 integration tests mounting FlowCanvas with N=11475. |
+
+### Verification
+
+- `bun run typecheck` — clean
+- `bun run test` — **200 / 200 passing** across 32 files (was 190/30)
+- `cargo check` (src-tauri) — clean
+- `bun run build` — clean; `dist/assets/FlowView-ByYhV2uW.js` 12.10 KB / 4.87 KB gz (vs prior 9.54 / 3.82 — +2.5 KB raw / +1 KB gz for the windowed-paint helper, the camera-hook mount, and the ResizeObserver wiring)
+
+### Real-shell triple-shot (BINDING evidence)
+
+Captured against PID 28972 (`target/debug/agent-viz`), Tauri window id
+62470, macOS Quartz `screencapture -l <wid>`. All three include the
+window chrome with traffic-lights visible. Each PNG was read back
+into the multimodal channel after capture to confirm canvas content.
+
+| File | Frame | Confirms |
+|---|---|---|
+| `screenshots/iter2-1-real-shell-flow-default.png` | step 1 / 5855 | USER active node visible (white outline) in USER INPUT lane at active y; faint future nodes in USER, MAIN AGENT (×2), TOOLING below. **Canvas paints content (was blank in iter-2).** All four lane labels — USER INPUT · MAIN AGENT · REASONING · TOOLING — visible without clipping (Sev2-A fix). |
+| `screenshots/iter2-1-real-shell-flow-active.png` | step 9 / 5855 | THINKING active node centered at active y in REASONING lane; **active blue bezier edge with traveling particle** from previous MAIN AGENT span; future nodes faint below. CurrentStepPanel `THINKING · t=+25s · 33,674 tok`. |
+| `screenshots/iter2-1-real-shell-flow-scrubbed.png` | step 1109 / 5855 | Scrubbed via Shift+Right ×110. Active TOOLING (BASH) node centered, blue bezier from previous MAIN AGENT span; future TOOLING / REASONING nodes faint above and below. CurrentStepPanel shows `tail -80 /tmp/tauri-dev.log` with EXIT chip, t=+4665s. Mini-strip playhead well into the colored heatmap region. |
+
+The canvas is **no longer blank** in any of the three frames. The
+session under test is `agent-viz` LIVE (5855 spans) — the same
+project folder as the spec'd `agent-jobs` and ample to reproduce
+the original 9 GB-allocation bug (5855 * 64 = 374,720 logical px,
+vs. iter-2.1 capped at 1200 px).
+
+### Iteration 2.1 — deferred (per Lead instruction)
+
+The following Sev2-B / Sev2-C / Sev3 items from the QA report were
+**explicitly deferred to iter-3** by the Lead and are NOT addressed
+in this fix-pass:
+
+- **Sev2-B** — Sub-agent band rendering (AC53–56). FlowCanvas still
+  flattens nested sub-agents; the `subagentBands` helper exists but
+  is unrendered.
+- **Sev2-C, ActivePulse** (AC49). `ActivePulse` component is built
+  and lazy-loads framer-motion, but is not yet mounted by FlowCanvas.
+  Rationale: bringing it in requires deciding the active-pulse
+  z-order against the active-edge SVG overlay, plus jsdom-friendly
+  Suspense fallback for the new tests; out of scope for a Sev1 fix.
+- **Sev2-C, useFlowCamera manual pan** (AC51 / AC52). The hook is
+  now *mounted* (the seam Lead asked for) but `panX` is not wired to
+  a gesture handler. Auto-camera-follow currently happens implicitly
+  via the windowed layout (active span is always at y=200); explicit
+  smooth pan + manual pan + `R` re-center are deferred.
+- **Sev3** — Framer Motion main-bundle co-location (Risk-4). Will
+  need a `manualChunks` rule in `vite.config.ts`. Functional 0.
+- **Sev3** — `\` (toggle right panel, AC59) and `R` (re-center
+  camera, AC52) keystrokes. Add to iter-3 keymap pass.
+- **Sev3** — Mini-strip hover tooltip (AC61) and bookmark ★ overlay
+  (AC64).
+- **Sev3** — Frame-rate instrumentation under load for AC8 / AC67.
+
+### Known limitations introduced this pass
+
+1. The windowed slice (≤ 36 spans) means the user can no longer see
+   "the whole session at a glance" inside the canvas — that is the
+   role of the `MiniTimelineStrip` heatmap (already present). This
+   is the intended trade-off; the canvas is now the "around the
+   playhead" view, not the "all spans" view. If a future user
+   research session shows people want a wider visible window,
+   raise `WINDOW_BEFORE` from 30 to e.g. 60 — `canvasHeight`
+   capping will continue to bound paint cost.
+2. `useFlowCamera.panX` is currently unused-but-mounted. Linter
+   suppressed via `void camera`. When iter-3 wires manual pan, drop
+   the `void`.
+3. The defensive `canvasHeight > 32_000 px` guard returns early
+   without painting — if it ever trips, the canvas will go blank
+   AND a `console.warn` will fire. Better than silent failure, but
+   QA should still keep an eye on the console during real-shell runs.

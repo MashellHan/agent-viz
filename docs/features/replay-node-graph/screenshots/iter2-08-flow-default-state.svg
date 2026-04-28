@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" font-family="-apple-system, SF Pro Text, system-ui, sans-serif">
+  <!-- Window chrome -->
+  <rect width="1440" height="900" fill="#0E0F11"/>
+  <!-- Top bar -->
+  <rect x="0" y="0" width="1440" height="36" fill="#161719"/>
+  <text x="20" y="23" fill="#F4F5F7" font-size="13" font-weight="600">agent-viz</text>
+  <rect x="980" y="6" width="100" height="24" rx="6" fill="#0A84FF22" stroke="#0A84FF" stroke-width="1"/>
+  <circle cx="996" cy="18" r="3" fill="#0A84FF"/>
+  <text x="1006" y="22" fill="#0A84FF" font-size="11" font-weight="600">Replay  ⌘1</text>
+  <rect x="1090" y="6" width="120" height="24" rx="6" fill="none" stroke="#34353A" stroke-width="1"/>
+  <text x="1106" y="22" fill="#9CA0A8" font-size="11" font-weight="500">Swimlane  ⌘2</text>
+
+  <!-- Session list (left) -->
+  <rect x="0" y="36" width="240" height="864" fill="#161719"/>
+  <text x="16" y="60" fill="#9CA0A8" font-size="11" font-weight="600" letter-spacing="1.4">SESSIONS</text>
+  <text x="16" y="92" fill="#6B6C72" font-size="12" font-style="italic">No sessions detected.</text>
+  <text x="16" y="112" fill="#6B6C72" font-size="11">Run a Claude Code command —</text>
+  <text x="16" y="128" fill="#6B6C72" font-size="11">your sessions appear here live.</text>
+
+  <!-- Toolbar -->
+  <rect x="240" y="36" width="820" height="40" fill="#1C1D20"/>
+  <circle cx="268" cy="56" r="12" fill="#0A84FF"/>
+  <polygon points="263,50 263,62 275,56" fill="#FFFFFF"/>
+  <text x="290" y="60" fill="#9CA0A8" font-size="11">↻ 0</text>
+  <text x="320" y="60" fill="#9CA0A8" font-size="11">⊕ R</text>
+  <!-- speed pills -->
+  <g transform="translate(360,44)">
+    <rect width="220" height="24" rx="6" fill="#26272B"/>
+    <text x="10" y="16" fill="#9CA0A8" font-size="10">0.25×</text>
+    <text x="46" y="16" fill="#9CA0A8" font-size="10">0.5×</text>
+    <rect x="76" y="2" width="32" height="20" rx="4" fill="#0A84FF22"/>
+    <text x="84" y="16" fill="#0A84FF" font-size="10" font-weight="600">1×</text>
+    <text x="118" y="16" fill="#9CA0A8" font-size="10">2×</text>
+    <text x="148" y="16" fill="#9CA0A8" font-size="10">4×</text>
+    <text x="178" y="16" fill="#9CA0A8" font-size="10">8×</text>
+  </g>
+  <!-- view toggle -->
+  <g transform="translate(620,44)">
+    <rect width="180" height="24" rx="6" fill="#26272B"/>
+    <rect x="2" y="2" width="58" height="20" rx="4" fill="#0A84FF22"/>
+    <text x="20" y="16" fill="#0A84FF" font-size="10" font-weight="600">▣ Flow</text>
+    <text x="76" y="16" fill="#9CA0A8" font-size="10">▦ Timeline</text>
+    <text x="142" y="16" fill="#9CA0A8" font-size="10">⊡ Graph</text>
+  </g>
+  <text x="820" y="60" fill="#9CA0A8" font-size="14">🔍</text>
+  <text x="850" y="60" fill="#FFD60A" font-size="14">★</text>
+  <text x="880" y="60" fill="#9CA0A8" font-size="11">\</text>
+
+  <!-- FlowCanvas -->
+  <rect x="240" y="76" width="820" height="700" fill="#0A1F24"/>
+  <!-- Lane label strip -->
+  <rect x="240" y="76" width="820" height="32" fill="#08191D"/>
+  <text x="270" y="96" fill="#7AB7C2" font-size="10" font-weight="600" letter-spacing="2">USER INPUT</text>
+  <text x="430" y="96" fill="#7AB7C2" font-size="10" font-weight="600" letter-spacing="2">MAIN AGENT</text>
+  <text x="700" y="96" fill="#7AB7C2" font-size="10" font-weight="600" letter-spacing="2">REASONING</text>
+  <text x="850" y="96" fill="#7AB7C2" font-size="10" font-weight="600" letter-spacing="2">TOOLING</text>
+
+  <!-- lane dividers -->
+  <line x1="388" y1="108" x2="388" y2="776" stroke="#7AB7C2" stroke-opacity="0.18" stroke-width="1"/>
+  <line x1="650" y1="108" x2="650" y2="776" stroke="#7AB7C2" stroke-opacity="0.18" stroke-width="1"/>
+  <line x1="798" y1="108" x2="798" y2="776" stroke="#7AB7C2" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- demo loop nodes (simulated) -->
+  <!-- USER node -->
+  <g transform="translate(258,160)">
+    <rect width="120" height="60" rx="12" fill="url(#userGrad)" stroke="#0A84FF" stroke-width="1.5" opacity="0.25"/>
+    <text x="10" y="18" fill="#0A84FF" font-size="9" font-weight="600">USER · 1</text>
+    <text x="10" y="36" fill="#D7D8DC" font-size="11">Refactor useEffect…</text>
+  </g>
+  <!-- MAIN node (active glow) -->
+  <g transform="translate(420,250)">
+    <circle cx="120" cy="30" r="60" fill="#64D2FF" opacity="0.10"/>
+    <circle cx="120" cy="30" r="48" fill="none" stroke="#64D2FF" stroke-width="1.5" opacity="0.4">
+      <animate attributeName="r" values="38;52;38" dur="1.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.5;0;0.5" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <rect width="240" height="60" rx="12" fill="url(#mainGrad)" stroke="#0A84FF" stroke-width="2"/>
+    <text x="12" y="18" fill="#64D2FF" font-size="9" font-weight="600">MAIN · 2</text>
+    <text x="12" y="36" fill="#F4F5F7" font-size="11">I'll start by reading the file…</text>
+    <text x="12" y="50" fill="#9CA0A8" font-size="10">142 tokens</text>
+  </g>
+  <!-- THINK node (future, fading in) -->
+  <g transform="translate(670,360)" opacity="0.55">
+    <rect width="120" height="60" rx="12" fill="url(#thinkGrad)" stroke="#BF5AF2" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="10" y="18" fill="#BF5AF2" font-size="9" font-weight="600">THINK · 3</text>
+    <text x="10" y="36" fill="#D7D8DC" font-size="11">Plan: read → diff → test</text>
+  </g>
+  <!-- TOOL nodes future -->
+  <g transform="translate(820,460)" opacity="0">
+    <rect width="180" height="56" rx="12" fill="url(#fileGrad)" stroke="#0A84FF" stroke-width="1.5"/>
+  </g>
+  <!-- edges -->
+  <path d="M 378 190 C 410 190, 410 280, 420 280" stroke="#64D2FF" stroke-width="1" fill="none"/>
+  <path d="M 660 280 C 670 280, 670 390, 670 390" stroke="#BF5AF2" stroke-width="1.5" fill="none"/>
+  <!-- particle on active edge -->
+  <circle r="5" fill="#0A84FF">
+    <animateMotion dur="0.8s" repeatCount="indefinite"
+      path="M 378 190 C 410 190, 410 280, 420 280"/>
+  </circle>
+  <circle r="3" fill="#0A84FF" opacity="0.6">
+    <animateMotion dur="0.8s" repeatCount="indefinite" begin="-0.15s"
+      path="M 378 190 C 410 190, 410 280, 420 280"/>
+  </circle>
+  <circle r="2" fill="#0A84FF" opacity="0.3">
+    <animateMotion dur="0.8s" repeatCount="indefinite" begin="-0.3s"
+      path="M 378 190 C 410 190, 410 280, 420 280"/>
+  </circle>
+
+  <!-- Demo caption (lower-third) -->
+  <rect x="380" y="650" width="540" height="80" rx="12" fill="#000000" opacity="0.55"/>
+  <text x="650" y="680" fill="#F4F5F7" font-size="14" font-weight="600" text-anchor="middle">Demo session</text>
+  <text x="650" y="704" fill="#D7D8DC" font-size="12" text-anchor="middle">Your real Claude Code sessions appear here automatically.</text>
+  <text x="650" y="720" fill="#9CA0A8" font-size="11" font-style="italic" text-anchor="middle">Run any command in another terminal.</text>
+
+  <!-- ScrubBar -->
+  <rect x="240" y="780" width="820" height="28" fill="#1C1D20"/>
+  <rect x="256" y="792" width="788" height="4" rx="2" fill="#26272B"/>
+  <rect x="256" y="792" width="180" height="4" rx="2" fill="#0A84FF"/>
+  <polygon points="436,786 442,792 436,798 430,792" fill="#0A84FF"/>
+
+  <!-- MiniTimelineStrip -->
+  <rect x="240" y="808" width="820" height="40" fill="#161719"/>
+  <g transform="translate(256,816)">
+    <!-- 4-band density (demo loop is short) -->
+    <rect x="0" y="0" width="788" height="6" fill="#0A84FF" opacity="0.30"/>
+    <rect x="0" y="8" width="788" height="6" fill="#64D2FF" opacity="0.55"/>
+    <rect x="0" y="16" width="788" height="6" fill="#BF5AF2" opacity="0.40"/>
+    <rect x="0" y="24" width="788" height="6" fill="#FFD60A" opacity="0.50"/>
+    <line x1="180" y1="-2" x2="180" y2="32" stroke="#0A84FF" stroke-width="1.5"/>
+  </g>
+
+  <!-- Footer -->
+  <rect x="240" y="848" width="820" height="28" fill="#161719"/>
+  <text x="256" y="866" fill="#9CA0A8" font-size="10">Space pause · ← → step · 1-6 speed · / search · F/T/G view · ⌘1 Replay</text>
+
+  <!-- Right CurrentStepPanel (collapsed/empty in demo state) -->
+  <rect x="1060" y="36" width="380" height="864" fill="#161719"/>
+  <rect x="1060" y="36" width="380" height="72" fill="#1C1D20"/>
+  <text x="1080" y="64" fill="#9CA0A8" font-size="13" font-weight="600">Demo Session</text>
+  <text x="1080" y="86" fill="#6B6C72" font-size="11">No real session selected yet.</text>
+  <text x="1080" y="100" fill="#6B6C72" font-size="11">Caption explains the visual system below.</text>
+
+  <text x="1080" y="160" fill="#7AB7C2" font-size="10" font-weight="600" letter-spacing="2">VISUAL SYSTEM</text>
+  <foreignObject x="1080" y="170" width="340" height="240">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font: italic 12px/18px -apple-system, SF Pro Text, system-ui; color: #6B6C72;">
+      Only the active step glows; nearby steps fade in 0.4 s before playback reaches them; past steps dim to 25 %.
+      The camera follows the active edge so the story stays centered.
+      All session data remains accessible via Timeline (T) or Graph (G) views — nothing is hidden.
+    </div>
+  </foreignObject>
+
+  <!-- gradients -->
+  <defs>
+    <linearGradient id="userGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A84FF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0A84FF" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="mainGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#64D2FF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#64D2FF" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="thinkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BF5AF2" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#BF5AF2" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="fileGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A84FF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0A84FF" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <!-- annotation arrows (mockup-only) -->
+  <text x="40" y="780" fill="#FF9F0A" font-size="10">← demo loop running, no real corpus yet</text>
+</svg>

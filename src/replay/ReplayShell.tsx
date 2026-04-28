@@ -2,16 +2,16 @@
  * ReplayShell — root composer for the Replay canvas. Mounts:
  *   - useReplayTick (rAF play loop)
  *   - ReplayToolbar
- *   - TimelineView | GraphView (per store.view)
+ *   - FlowView | TimelineView | GraphView (per store.view)
  *   - NodeDetailDrawer (right-pane in replay mode)
  *   - SearchBar overlay
- *   - keyboard shortcuts
+ *   - keyboard shortcuts (iter-2: F/T/G discrete view keys, 1..6 speeds, 0 restart)
  *
  * Cross-session navigation: when the drawer's "Open child session" button
  * fires, ReplayShell uses props.onOpenChild to fetch the child's spans and
  * push a breadcrumb.
  */
-import { useCallback, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect } from 'react';
 import { ReplayToolbar } from './ReplayToolbar';
 import { TimelineView } from './TimelineView';
 import { GraphView } from './GraphView';
@@ -19,6 +19,8 @@ import { NodeDetailDrawer } from './NodeDetailDrawer';
 import { SearchBar } from './SearchBar';
 import { useActiveFrames, useReplayStore, useReplayTick } from './store';
 import { SPEED_PRESETS, type Speed } from './frame';
+
+const FlowView = lazy(() => import('./flow/FlowView'));
 
 interface Props {
   /** Resolve a sessionId → spans (used when navigating into a child agent). */
@@ -32,6 +34,7 @@ export function ReplayShell({ onOpenChildSession }: Props) {
   const stepFrame = useReplayStore((s) => s.stepFrame);
   const setSpeed = useReplayStore((s) => s.setSpeed);
   const setView = useReplayStore((s) => s.setView);
+  const setCurrentFrame = useReplayStore((s) => s.setCurrentFrame);
   const openSearch = useReplayStore((s) => s.openSearch);
   const closeSearch = useReplayStore((s) => s.closeSearch);
   const searchOpen = useReplayStore((s) => s.searchOpen);
@@ -70,16 +73,25 @@ export function ReplayShell({ onOpenChildSession }: Props) {
       } else if (k === 'ArrowRight') {
         e.preventDefault();
         stepFrame(e.shiftKey ? 10 : 1);
-      } else if (k >= '1' && k <= '5') {
+      } else if (k >= '1' && k <= '6') {
         const idx = Number(k) - 1;
         const sp = SPEED_PRESETS[idx];
         if (sp != null) {
           e.preventDefault();
           setSpeed(sp as Speed);
         }
+      } else if (k === '0') {
+        e.preventDefault();
+        setCurrentFrame(0);
+      } else if (k.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        setView('flow');
       } else if (k.toLowerCase() === 't') {
         e.preventDefault();
-        setView(view === 'timeline' ? 'graph' : 'timeline');
+        setView('timeline');
+      } else if (k.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        setView('graph');
       } else if (k === '/' || ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'f')) {
         e.preventDefault();
         openSearch();
@@ -122,7 +134,7 @@ export function ReplayShell({ onOpenChildSession }: Props) {
     stepFrame,
     setSpeed,
     setView,
-    view,
+    setCurrentFrame,
     openSearch,
     closeSearch,
     searchOpen,
@@ -150,7 +162,15 @@ export function ReplayShell({ onOpenChildSession }: Props) {
     <div className="replay-shell" data-testid="replay-shell">
       <ReplayToolbar />
       <div className="replay-canvas">
-        {view === 'timeline' ? <TimelineView /> : <GraphView />}
+        {view === 'flow' ? (
+          <Suspense fallback={<div className="flow-loading" data-testid="flow-loading" />}>
+            <FlowView />
+          </Suspense>
+        ) : view === 'timeline' ? (
+          <TimelineView />
+        ) : (
+          <GraphView />
+        )}
         <SearchBar />
       </div>
     </div>

@@ -73,6 +73,45 @@
   --motion-standard: 200ms;
   --motion-expressive: 360ms;
   --easing: cubic-bezier(0.2, 0, 0, 1);
+
+  /* —— Replay iter-2 (Animated Flow) ——
+   * Tokens for the 4-lane animated topology. The Flow surface uses a deep
+   * teal canvas independent of the global light/dark theme so kind glyphs
+   * stay legible regardless of OS appearance. Edge / particle / kind tokens
+   * are also constants here because canvas + SVG references resolve them
+   * via getComputedStyle on first paint. */
+  --replay-canvas-bg: #0A1F24;
+  --lane-user:  #1B2F33;
+  --lane-main:  #182B30;
+  --lane-rsn:   #1A2D31;
+  --lane-tool:  #16282D;
+  --lane-label-fg: #9CB3B8;
+  --replay-glow-active: 0 0 0 4px rgba(120, 209, 224, 0.45);
+  --replay-opacity-past: 0.25;
+  --replay-fade-in-duration: 400ms;
+  --replay-pulse-duration: 1600ms;
+  --replay-camera-pan-duration: 200ms;
+  --replay-band-open-duration: 400ms;
+  --replay-easing-cubic-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --edge-call:        #6CA2FF;
+  --edge-result:      #4ED1B0;
+  --edge-result-fail: #FF6B6B;
+  --edge-reason:      #B58DFA;
+  --edge-user:        #F5C16C;
+  --edge-dispatch:    #FFAE6B;
+  --edge-return:      #88E0B5;
+  --edge-default:     #4D6166;
+  --particle-lead: rgba(255, 255, 255, 0.95);
+  --particle-mid:  rgba(255, 255, 255, 0.55);
+  --particle-tail: rgba(255, 255, 255, 0.25);
+  --particle-cycle: 0.8s;
+  --kind-skill-replay: #CB75F4;
+  --current-step-panel-w: 380px;
+  --current-step-header-h: 72px;
+  --mini-timeline-strip-h: 40px;
+  --lane-label-strip-h: 32px;
+  --flow-node-radius: 6px;
+  --flow-cluster-chip-h: 18px;
 }
 
 :root[data-theme='dark'] {

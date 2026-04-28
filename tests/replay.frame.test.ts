@@ -7,6 +7,7 @@ import {
   wallClockToFrame,
   speedToFps,
   speedToTickMs,
+  SPEED_PRESETS,
 } from '../src/replay/frame';
 import type { Span } from '../src/types/agent';
 
@@ -62,5 +63,10 @@ describe('frame model', () => {
     expect(speedToFps(8)).toBe(64);
     expect(speedToTickMs(1)).toBe(125);
     expect(speedToTickMs(8)).toBeCloseTo(15.625, 2);
+  });
+
+  it('iter-2 speed presets cover 0.25..8 (6 entries) and 0.25× = 2 fps', () => {
+    expect(SPEED_PRESETS).toEqual([0.25, 0.5, 1, 2, 4, 8]);
+    expect(speedToFps(0.25)).toBe(2);
   });
 });

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" font-family="-apple-system, SF Pro Text, system-ui, sans-serif">
+  <rect width="1440" height="900" fill="#0E0F11"/>
+  <rect x="0" y="0" width="1440" height="36" fill="#161719"/>
+  <text x="20" y="23" fill="#F4F5F7" font-size="13" font-weight="600">agent-viz · Step 412 of 1247 (same playhead across all three views)</text>
+
+  <!-- Three side-by-side view "tiles" demonstrating the F/T/G switch -->
+
+  <!-- =========== VIEW 1: FLOW =========== -->
+  <text x="20" y="68" fill="#7AB7C2" font-size="11" font-weight="600" letter-spacing="2">F · FLOW (default)</text>
+  <rect x="20" y="76" width="460" height="380" fill="#0A1F24" rx="6"/>
+  <rect x="20" y="76" width="460" height="24" fill="#08191D" rx="6 6 0 0"/>
+  <text x="32" y="92" fill="#7AB7C2" font-size="8" letter-spacing="1.5">USER</text>
+  <text x="120" y="92" fill="#7AB7C2" font-size="8" letter-spacing="1.5">MAIN AGENT</text>
+  <text x="280" y="92" fill="#7AB7C2" font-size="8" letter-spacing="1.5">REASN</text>
+  <text x="380" y="92" fill="#7AB7C2" font-size="8" letter-spacing="1.5">TOOLING</text>
+  <line x1="100" y1="100" x2="100" y2="456" stroke="#7AB7C2" stroke-opacity="0.18"/>
+  <line x1="260" y1="100" x2="260" y2="456" stroke="#7AB7C2" stroke-opacity="0.18"/>
+  <line x1="360" y1="100" x2="360" y2="456" stroke="#7AB7C2" stroke-opacity="0.18"/>
+
+  <g opacity="0.25">
+    <rect x="32" y="120" width="60" height="32" rx="8" fill="#0A84FF" fill-opacity="0.15" stroke="#0A84FF" stroke-opacity="0.5"/>
+    <text x="40" y="140" fill="#0A84FF" font-size="8">USER·1</text>
+  </g>
+  <g opacity="0.25">
+    <rect x="120" y="180" width="130" height="32" rx="8" fill="#64D2FF" fill-opacity="0.15" stroke="#64D2FF" stroke-opacity="0.5"/>
+    <text x="128" y="200" fill="#64D2FF" font-size="8">MAIN·411</text>
+  </g>
+  <!-- ACTIVE node (file_edit) -->
+  <g transform="translate(370,280)">
+    <circle cx="50" cy="16" r="40" fill="#0A84FF" opacity="0.20"/>
+    <circle cx="50" cy="16" r="32" fill="none" stroke="#0A84FF" stroke-width="1.5" opacity="0.4">
+      <animate attributeName="r" values="26;36;26" dur="1.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.5;0;0.5" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <rect width="100" height="32" rx="8" fill="url(#fileFillF)" stroke="#0A84FF" stroke-width="2"/>
+    <text x="8" y="20" fill="#0A84FF" font-size="8" font-weight="600">EDIT·412 ★</text>
+  </g>
+  <path d="M 250 196 C 320 196, 320 296, 370 296" stroke="#64D2FF" stroke-width="1.5" fill="none"/>
+  <circle r="3" fill="#0A84FF"><animateMotion dur="0.8s" repeatCount="indefinite" path="M 250 196 C 320 196, 320 296, 370 296"/></circle>
+  <text x="32" y="440" fill="#7AB7C2" font-size="9" font-style="italic">Camera centered on active edge midpoint</text>
+
+  <!-- =========== VIEW 2: TIMELINE =========== -->
+  <text x="500" y="68" fill="#FFD60A" font-size="11" font-weight="600" letter-spacing="2">T · TIMELINE (iter-1, vertical waterfall)</text>
+  <rect x="500" y="76" width="440" height="380" fill="#161719" rx="6"/>
+  <!-- rows -->
+  <g font-family="-apple-system" font-size="9" font-weight="500">
+    <g opacity="1"><rect x="500" y="100" width="440" height="22" fill="transparent"/>
+      <text x="510" y="115" fill="#9CA0A8">+14:18</text>
+      <circle cx="555" cy="111" r="3" fill="#0A84FF"/>
+      <text x="566" y="115" fill="#0A84FF">USER · 408</text>
+      <text x="640" y="115" fill="#D7D8DC">Refactor useEffect chain</text>
+    </g>
+    <g><rect x="500" y="124" width="440" height="22"/>
+      <text x="510" y="139" fill="#9CA0A8">+14:21</text>
+      <rect x="552" y="135" width="6" height="6" fill="#64D2FF"/>
+      <text x="566" y="139" fill="#64D2FF">MAIN · 409</text>
+      <text x="640" y="139" fill="#D7D8DC">Reading the file…</text>
+    </g>
+    <g><rect x="500" y="148" width="440" height="22"/>
+      <text x="510" y="163" fill="#9CA0A8">+14:23</text>
+      <circle cx="555" cy="159" r="3" fill="none" stroke="#BF5AF2" stroke-width="1.5"/>
+      <text x="566" y="163" fill="#BF5AF2">THINK · 410</text>
+      <text x="640" y="163" fill="#D7D8DC">deps issue is at line 18</text>
+    </g>
+    <g><rect x="500" y="172" width="440" height="22"/>
+      <text x="510" y="187" fill="#9CA0A8">+14:26</text>
+      <rect x="552" y="183" width="6" height="6" fill="#64D2FF"/>
+      <text x="566" y="187" fill="#64D2FF">MAIN · 411</text>
+      <text x="640" y="187" fill="#D7D8DC">Patching the deps</text>
+    </g>
+    <!-- PLAYHEAD ROW -->
+    <g>
+      <rect x="500" y="196" width="440" height="22" fill="#0A84FF22"/>
+      <rect x="500" y="196" width="2" height="22" fill="#0A84FF"/>
+      <text x="510" y="211" fill="#F4F5F7" font-weight="600">+14:29</text>
+      <circle cx="555" cy="207" r="4" fill="#0A84FF"/>
+      <text x="566" y="211" fill="#0A84FF" font-weight="600">EDIT · 412 ★</text>
+      <text x="640" y="211" fill="#F4F5F7">src/swimlane/Lane.tsx · 12 ch</text>
+    </g>
+    <!-- future rows (35% opacity) -->
+    <g opacity="0.35">
+      <text x="510" y="235" fill="#9CA0A8">+14:32</text>
+      <text x="566" y="235" fill="#F4F5F7">BASH · 413</text>
+      <text x="640" y="235" fill="#D7D8DC">bun typecheck</text>
+
+      <text x="510" y="259" fill="#9CA0A8">+14:38</text>
+      <text x="566" y="259" fill="#F4F5F7">BASH · 414</text>
+      <text x="640" y="259" fill="#D7D8DC">bun test</text>
+
+      <text x="510" y="283" fill="#9CA0A8">+14:42</text>
+      <text x="566" y="283" fill="#0A84FF">EDIT · 415</text>
+      <text x="640" y="283" fill="#D7D8DC">src/swimlane/Lane.tsx · 2 ch</text>
+
+      <text x="510" y="307" fill="#9CA0A8">+14:48</text>
+      <text x="566" y="307" fill="#64D2FF">MAIN · 416</text>
+      <text x="640" y="307" fill="#D7D8DC">Tests pass — finalizing</text>
+    </g>
+  </g>
+  <text x="510" y="440" fill="#FFD60A" font-size="9" font-style="italic">Same Step 412 highlighted as playhead row</text>
+
+  <!-- =========== VIEW 3: GRAPH =========== -->
+  <text x="960" y="68" fill="#BF5AF2" font-size="11" font-weight="600" letter-spacing="2">G · GRAPH (iter-1, React Flow DAG)</text>
+  <rect x="960" y="76" width="460" height="380" fill="#161719" rx="6"/>
+  <!-- nodes -->
+  <g opacity="0.5"><rect x="980" y="106" width="60" height="32" rx="6" fill="#0A84FF22" stroke="#0A84FF"/>
+    <text x="990" y="126" fill="#0A84FF" font-size="9">USER 408</text></g>
+  <g opacity="0.5"><rect x="1080" y="156" width="80" height="32" rx="6" fill="#64D2FF22" stroke="#64D2FF"/>
+    <text x="1090" y="176" fill="#64D2FF" font-size="9">MAIN 409</text></g>
+  <g opacity="0.5"><rect x="1200" y="206" width="80" height="32" rx="6" fill="#BF5AF222" stroke="#BF5AF2" stroke-dasharray="3 2"/>
+    <text x="1208" y="226" fill="#BF5AF2" font-size="9">THINK 410</text></g>
+  <g opacity="0.5"><rect x="1080" y="256" width="80" height="32" rx="6" fill="#64D2FF22" stroke="#64D2FF"/>
+    <text x="1090" y="276" fill="#64D2FF" font-size="9">MAIN 411</text></g>
+  <!-- ACTIVE -->
+  <g transform="translate(1200,300)">
+    <rect x="-8" y="-8" width="116" height="48" rx="10" fill="#0A84FF" opacity="0.18"/>
+    <rect width="100" height="32" rx="6" fill="#0A84FF22" stroke="#0A84FF" stroke-width="2"/>
+    <text x="10" y="20" fill="#0A84FF" font-size="9" font-weight="600">EDIT 412 ★</text>
+  </g>
+  <g opacity="0.35"><rect x="1080" y="356" width="80" height="32" rx="6" fill="#FFFFFF14" stroke="#D7D8DC"/>
+    <text x="1090" y="376" fill="#F4F5F7" font-size="9">BASH 413</text></g>
+  <g opacity="0.35"><rect x="1200" y="406" width="80" height="32" rx="6" fill="#FFFFFF14" stroke="#D7D8DC"/>
+    <text x="1208" y="426" fill="#F4F5F7" font-size="9">BASH 414</text></g>
+
+  <!-- edges -->
+  <g stroke="#26272B" fill="none" opacity="0.5">
+    <path d="M 1010 138 C 1080 138, 1080 156, 1080 172"/>
+    <path d="M 1120 188 C 1180 188, 1200 206, 1240 222"/>
+    <path d="M 1240 238 C 1180 238, 1080 256, 1120 272"/>
+    <path d="M 1120 288 C 1180 288, 1200 300, 1250 316"/>
+  </g>
+  <g stroke="#9CA0A8" fill="none">
+    <path d="M 1250 332 C 1180 332, 1100 356, 1120 372" stroke-dasharray="2 2"/>
+  </g>
+
+  <text x="980" y="440" fill="#BF5AF2" font-size="9" font-style="italic">Same Step 412 highlighted with 2 px ring + halo</text>
+
+  <!-- ============ Toolbar at bottom ============ -->
+  <rect x="20" y="500" width="1400" height="40" rx="8" fill="#1C1D20"/>
+  <g transform="translate(40,508)">
+    <rect width="32" height="24" rx="6" fill="#0A84FF"/>
+    <polygon points="10,6 10,18 24,12" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(80,508)">
+    <text x="0" y="16" fill="#9CA0A8" font-size="11">↻ ⊕</text>
+  </g>
+  <g transform="translate(140,508)">
+    <rect width="240" height="24" rx="6" fill="#26272B"/>
+    <text x="10" y="16" fill="#9CA0A8" font-size="10">0.25×</text>
+    <text x="46" y="16" fill="#9CA0A8" font-size="10">0.5×</text>
+    <rect x="76" y="2" width="32" height="20" rx="4" fill="#0A84FF22"/>
+    <text x="84" y="16" fill="#0A84FF" font-size="10" font-weight="600">1×</text>
+    <text x="118" y="16" fill="#9CA0A8" font-size="10">2×</text>
+    <text x="148" y="16" fill="#9CA0A8" font-size="10">4×</text>
+    <text x="178" y="16" fill="#9CA0A8" font-size="10">8×</text>
+  </g>
+  <g transform="translate(420,508)">
+    <rect width="200" height="24" rx="6" fill="#26272B"/>
+    <text x="6" y="16" fill="#9CA0A8" font-size="10" font-weight="600">key:</text>
+    <rect x="36" y="2" width="50" height="20" rx="4" fill="#0A84FF22"/>
+    <text x="61" y="16" fill="#0A84FF" font-size="10" font-weight="600" text-anchor="middle">F Flow</text>
+    <rect x="92" y="2" width="50" height="20" rx="4" fill="#FFD60A22"/>
+    <text x="117" y="16" fill="#FFD60A" font-size="10" font-weight="600" text-anchor="middle">T Time</text>
+    <rect x="148" y="2" width="50" height="20" rx="4" fill="#BF5AF222"/>
+    <text x="173" y="16" fill="#BF5AF2" font-size="10" font-weight="600" text-anchor="middle">G Graph</text>
+  </g>
+  <text x="640" y="524" fill="#9CA0A8" font-size="11">single keystroke to switch · ≤ 200ms cross-fade · playhead + selection preserved</text>
+
+  <!-- Caption strip -->
+  <rect x="20" y="560" width="1400" height="320" rx="8" fill="#161719"/>
+  <text x="40" y="588" fill="#7AB7C2" font-size="11" font-weight="600" letter-spacing="2">SHARED STATE (one Zustand store, three views)</text>
+
+  <g transform="translate(40,610)" font-size="11">
+    <text fill="#D7D8DC" y="0" font-weight="600">currentFrame</text>
+    <text fill="#9CA0A8" y="0" x="120">412 / 1247</text>
+
+    <text fill="#D7D8DC" y="22" font-weight="600">selection</text>
+    <text fill="#9CA0A8" y="22" x="120">file_edit Lane.tsx (Step 412)</text>
+
+    <text fill="#D7D8DC" y="44" font-weight="600">isPlaying</text>
+    <text fill="#9CA0A8" y="44" x="120">true · 1× speed</text>
+
+    <text fill="#D7D8DC" y="66" font-weight="600">view</text>
+    <text fill="#0A84FF" y="66" x="120" font-weight="600">'flow'</text>
+    <text fill="#9CA0A8" y="66" x="180">→ press T → 'timeline' → press G → 'graph' (no data refetch, no playhead drift)</text>
+
+    <text fill="#D7D8DC" y="88" font-weight="600">cameraOffset</text>
+    <text fill="#9CA0A8" y="88" x="120">{x: -120, y: -80}  (Flow only)</text>
+
+    <text fill="#D7D8DC" y="110" font-weight="600">expandedSubAgents</text>
+    <text fill="#9CA0A8" y="110" x="180">[ pm-subagent, dev-subagent ]</text>
+
+    <text fill="#D7D8DC" y="132" font-weight="600">bookmarks</text>
+    <text fill="#9CA0A8" y="132" x="120">[Step 88, Step 412 ★]</text>
+
+    <text fill="#D7D8DC" y="160" font-weight="600">demo guarantee</text>
+    <text fill="#9CA0A8" y="160" x="180">Pressing T mid-playback never moves the playhead.
+      Pressing F never resets the selection.
+      Pressing G never re-parses the session.</text>
+  </g>
+
+  <text x="40" y="850" fill="#FF9F0A" font-size="11" font-style="italic">All three views consume the same useReplayStore.
+    Only the rendering layer differs (FlowCanvas / TimelineView / GraphView). This is iter-2's hardest invariant — and the easiest one to break in code review.</text>
+
+  <defs>
+    <linearGradient id="fileFillF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A84FF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0A84FF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+</svg>

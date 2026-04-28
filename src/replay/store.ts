@@ -15,7 +15,7 @@ import { sortSpans, SPEED_PRESETS, type Speed, speedToTickMs, clampFrame } from 
 import type { Crumb } from './breadcrumb';
 import { popCrumb, pushCrumb, popToCrumb } from './breadcrumb';
 
-export type ReplayView = 'timeline' | 'graph';
+export type ReplayView = 'flow' | 'timeline' | 'graph';
 export type Density = 'compact' | 'default' | 'roomy';
 
 export interface Bookmark {
@@ -138,7 +138,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
   currentFrame: 0,
   isPlaying: false,
   speed: 1 as Speed,
-  view: 'timeline',
+  view: 'flow',
   density: 'default',
   selectedSpanId: null,
   drawerOpen: false,
