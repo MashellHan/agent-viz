@@ -10,6 +10,7 @@ import { SidebarTabs } from './components/SidebarTabs';
 import { ModeTabs, type CenterMode } from './replay/ModeTabs';
 import { ReplayShell } from './replay/ReplayShell';
 import { AgentDetail } from './replay/AgentDetail';
+import { LiveFlowShell } from './flow/LiveFlowShell';
 import { useReplayStore } from './replay/store';
 import { deriveTitle } from './replay/selectors/deriveTitle';
 import {
@@ -170,12 +171,11 @@ export default function App() {
         document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '1') {
         e.preventDefault();
-        recordPhaseSync('mode_switch.to_replay', () => setCenterMode('replay'));
+        recordPhaseSync('mode_switch.to_flow', () => setCenterMode('flow'));
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '2') {
-        // ⌘2 retired alias — routes to Overview (was Swimlane pre-retire).
-        // See docs/features/swimlane-retire/00-spec.md AC4.
+        // ⌘2 — Replay (was Flow pre-flow-live-activity split).
         e.preventDefault();
-        recordPhaseSync('mode_switch.to_overview', () => setCenterMode('overview'));
+        recordPhaseSync('mode_switch.to_replay', () => setCenterMode('replay'));
       } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === '3') {
         e.preventDefault();
         recordPhaseSync('mode_switch.to_overview', () => setCenterMode('overview'));
@@ -326,6 +326,12 @@ export default function App() {
   );
   const visibleSessions = sidebarBuckets[sidebarTab];
 
+  // AC26 — handler the Flow cockpit's <EndedBanner> calls when the user
+  // clicks "Open in Replay (⌘2) →". Same code path as the ⌘2 keymap.
+  const handleJumpToReplay = useCallback(() => {
+    recordPhaseSync('mode_switch.to_replay', () => setCenterMode('replay'));
+  }, []);
+
   // Iter-2 wiring: derive each sidebar row's title from the replay store's
   // hydrated frame cache when present. Sessions the user has not yet opened
   // fall through to deriveTitle's cwd basename, which the SessionList
@@ -374,7 +380,9 @@ export default function App() {
       </aside>
       <main className="center-pane">
         <ModeTabs mode={centerMode} onChange={setCenterMode} />
-        {selectedSessionId ? (
+        {centerMode === 'flow' ? (
+          <LiveFlowShell sessionId={selectedId} onJumpToReplay={handleJumpToReplay} />
+        ) : selectedSessionId ? (
           <AgentDetail sessions={sessions} spansBySession={spansBySession} />
         ) : (
           <ReplayShell onOpenChildSession={handleOpenChildSession} />

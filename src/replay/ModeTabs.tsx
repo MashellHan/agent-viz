@@ -1,10 +1,14 @@
-/** ModeTabs — Flow / Overview strip atop the center pane.
- *  Replaced by Breadcrumb when a cross-session breadcrumb stack is active.
- *  Swimlane tab retired in v0.4.4 (see docs/features/swimlane-retire). */
+/** ModeTabs — Flow / Replay / Overview strip atop the center pane.
+ *
+ * flow-live-activity v1: ⌘1 Flow = new live cockpit; ⌘2 Replay = the
+ * full-history surface that previously occupied ⌘1; ⌘3 Overview unchanged.
+ *
+ * Replaced by Breadcrumb when a cross-session breadcrumb stack is active.
+ */
 import { activeCrumb } from './breadcrumb';
 import { useReplayStore } from './store';
 
-export type CenterMode = 'replay' | 'overview';
+export type CenterMode = 'flow' | 'replay' | 'overview';
 
 interface Props {
   mode: CenterMode;
@@ -41,18 +45,26 @@ export function ModeTabs({ mode, onChange }: Props) {
   return (
     <div className="mode-tabs" data-testid="mode-tabs">
       <button
+        className={`mode-tab ${mode === 'flow' ? 'active' : ''}`}
+        onClick={() => onChange('flow')}
+        data-testid="mode-tab-flow"
+        title="Flow · live (⌘1)"
+      >
+        Flow
+      </button>
+      <button
         className={`mode-tab ${mode === 'replay' ? 'active' : ''}`}
         onClick={() => onChange('replay')}
         data-testid="mode-tab-replay"
-        title="Flow (⌘1)"
+        title="Replay · full session (⌘2)"
       >
-        Flow
+        Replay
       </button>
       <button
         className={`mode-tab ${mode === 'overview' ? 'active' : ''}`}
         onClick={() => onChange('overview')}
         data-testid="mode-tab-overview"
-        title="Overview (⌘2 / ⌘3)"
+        title="Overview (⌘3)"
       >
         Overview
       </button>

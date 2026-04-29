@@ -38,23 +38,67 @@
     "dev": {
       "doc": "03-tech.md",
       "iterations": [
-        {"n": 1, "status": "done", "summary": "Layers 1+2 landed (recordPhase TS + perf.rs Rust + PerfHud + ⌘⇧P + Cargo dev-profiling). Layer-3 partial (perf-budgets.json + tests/perf.budget.test.ts unit only).", "retry_count": 0, "max_retries": 3},
-        {"n": 2, "status": "done", "summary": "Layer-3 catch-up: tests/perf/{cold-start,mode-switch,session-switch}.bench.ts + scripts/synthesize-corpus.ts + bun run perf + .github/workflows/perf-guard.yml. AC6 retightened to 0.05ms median-of-7. AC11 routed to milestone-gate (jsdom noise floor).", "retry_count": 1, "max_retries": 3},
-        {"n": 3, "status": "done", "summary": "4× #[tracing::instrument] decorators on session_index.scan_root, parser.parse_line, ipc.list_sessions, ipc.get_session_spans (caught by Reviewer iter-2).", "retry_count": 2, "max_retries": 3}
+        {
+          "n": 1,
+          "status": "done",
+          "summary": "Layers 1+2 landed (recordPhase TS + perf.rs Rust + PerfHud + ⌘⇧P + Cargo dev-profiling). Layer-3 partial (perf-budgets.json + tests/perf.budget.test.ts unit only).",
+          "retry_count": 0,
+          "max_retries": 3
+        },
+        {
+          "n": 2,
+          "status": "done",
+          "summary": "Layer-3 catch-up: tests/perf/{cold-start,mode-switch,session-switch}.bench.ts + scripts/synthesize-corpus.ts + bun run perf + .github/workflows/perf-guard.yml. AC6 retightened to 0.05ms median-of-7. AC11 routed to milestone-gate (jsdom noise floor).",
+          "retry_count": 1,
+          "max_retries": 3
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "summary": "4× #[tracing::instrument] decorators on session_index.scan_root, parser.parse_line, ipc.list_sessions, ipc.get_session_spans (caught by Reviewer iter-2).",
+          "retry_count": 2,
+          "max_retries": 3
+        }
       ]
     },
     "qa": {
       "doc": "04-qa-report.md",
       "iterations": [
-        {"n": 1, "status": "done", "summary": "PARTIAL — CRITICAL B-1 Layer-3 unshipped; Layers 1+2 PASS.", "retry_count": 0, "max_retries": 3},
-        {"n": 2, "status": "done", "summary": "PASS — 33/33; Layer-3 CI guard real (bun run perf 13/13 deterministic).", "retry_count": 0, "max_retries": 3}
+        {
+          "n": 1,
+          "status": "done",
+          "summary": "PARTIAL — CRITICAL B-1 Layer-3 unshipped; Layers 1+2 PASS.",
+          "retry_count": 0,
+          "max_retries": 3
+        },
+        {
+          "n": 2,
+          "status": "done",
+          "summary": "PASS — 33/33; Layer-3 CI guard real (bun run perf 13/13 deterministic).",
+          "retry_count": 0,
+          "max_retries": 3
+        }
       ]
     },
     "reviewer": {
       "doc": "05-review.md",
       "iterations": [
-        {"n": 2, "status": "done", "verdict": "REQUEST_CHANGES", "summary": "B-Reviewer-1: AC2 instrument decorators missing; QA marked PASS by inference.", "retry_count": 0, "max_retries": 3},
-        {"n": 3, "status": "done", "verdict": "APPROVE_WITH_NITS", "summary": "All 4 decorators verified; N-Reviewer-3 (get_recent_spans also hot path) deferred.", "retry_count": 0, "max_retries": 3}
+        {
+          "n": 2,
+          "status": "done",
+          "verdict": "REQUEST_CHANGES",
+          "summary": "B-Reviewer-1: AC2 instrument decorators missing; QA marked PASS by inference.",
+          "retry_count": 0,
+          "max_retries": 3
+        },
+        {
+          "n": 3,
+          "status": "done",
+          "verdict": "APPROVE_WITH_NITS",
+          "summary": "All 4 decorators verified; N-Reviewer-3 (get_recent_spans also hot path) deferred.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
       ]
     }
   },
@@ -122,6 +166,11 @@
     {
       "agent": "unknown",
       "at": "2026-04-28T15:38:24Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T15:42:00Z",
       "handoff_logged": true
     }
   ],

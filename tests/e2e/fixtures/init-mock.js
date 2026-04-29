@@ -59,48 +59,49 @@
   var counter = 0;
   function sid(s) { counter += 1; return 'span-' + s.slice(0, 4) + '-' + String(counter).padStart(4, '0'); }
 
+  var liveBase = now - 30000;
   var liveSpans = [
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase, isSidechain: false,
       action: { kind: 'user_message', text: 'Refactor the jq lexer to be allocation-free, please.', isMeta: false }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 3000, isSidechain: false, durationMs: 1240,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 3000, isSidechain: false, durationMs: 1240,
       action: { kind: 'assistant_text', text: "I'll start by reading the existing lexer to understand the allocation patterns, then plan a zero-copy approach." }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 4000, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 4000, isSidechain: false,
       action: { kind: 'assistant_thinking', text: ('Looking at the lexer structure. I see that String is being allocated for each token. We could use &str slices into the source instead. ').repeat(8) }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 5000, isSidechain: false, durationMs: 38,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 5000, isSidechain: false, durationMs: 38,
       action: { kind: 'file_read', filePath: '/Users/dev/code/jq-rewrite/src/lexer.rs', offset: 1, limit: 400, bytesReturned: 3247 }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 6000, isSidechain: false, durationMs: 180,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 6000, isSidechain: false, durationMs: 180,
       action: { kind: 'bash', command: 'cargo test --lib lexer::', exitCode: 0, stdout: '47 tests passed\n', stderr: '', timedOut: false }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 7000, isSidechain: false, durationMs: 12,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 7000, isSidechain: false, durationMs: 12,
       action: { kind: 'skill_invoke', skillName: 'superpowers:tdd', args: { phase: 'red', target: 'lexer::tokenize' } }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 8000, isSidechain: false, durationMs: 245,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 8000, isSidechain: false, durationMs: 245,
       action: { kind: 'mcp_tool_call', server: 'linear-mcp', tool: 'createIssue', args: { title: 'lexer perf', team: 'MAI' }, result: { id: 'MAI-2231', url: 'https://linear.app/mai/issue/MAI-2231' }, ok: true }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 9000, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 9000, isSidechain: false,
       action: { kind: 'subagent_dispatch', agentType: 'dev', prompt: 'Implement zero-copy lexer for jq using &str slices and document the lifetime story.' }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 9500, isSidechain: true,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 9500, isSidechain: true,
       action: { kind: 'assistant_text', text: 'Subagent: starting on the zero-copy plan…' }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 10500, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 10500, isSidechain: false,
       action: { kind: 'subagent_return', parentSpanId: 'span-1111-0008', ok: true, resultPreview: 'Implementation complete. 12 files changed, all tests green.' }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 11000, isSidechain: false, durationMs: 22,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 11000, isSidechain: false, durationMs: 22,
       action: { kind: 'file_edit', filePath: '/Users/dev/code/jq-rewrite/src/lexer.rs', oldString: 'String::from(slice)', newString: '&source[start..end]', replaceAll: false }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 11500, isSidechain: false, durationMs: 8,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 11500, isSidechain: false, durationMs: 8,
       action: { kind: 'file_write', filePath: '/Users/dev/code/jq-rewrite/src/lexer/zero_copy.rs', bytesWritten: 3486 }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 12000, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 12000, isSidechain: false,
       action: { kind: 'todo_update', todos: [
         { content: 'Plan zero-copy approach', status: 'completed', activeForm: 'Planning zero-copy approach' },
         { content: 'Refactor lexer', status: 'in_progress', activeForm: 'Refactoring lexer' },
         { content: 'Update tests', status: 'pending', activeForm: 'Updating tests' },
       ] }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 13000, isSidechain: false, durationMs: 412,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 13000, isSidechain: false, durationMs: 412,
       action: { kind: 'web_fetch', url: 'https://jqlang.org/manual', ok: true }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 13500, isSidechain: false, durationMs: 14,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 13500, isSidechain: false, durationMs: 14,
       action: { kind: 'grep', pattern: 'alloc', path: 'src/', matchCount: 47 }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 14000, isSidechain: false, durationMs: 9,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 14000, isSidechain: false, durationMs: 9,
       action: { kind: 'glob', pattern: '**/*.rs', matchCount: 238 }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 14500, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 14500, isSidechain: false,
       action: { kind: 'web_search', query: 'rust zero copy lexer', resultCount: 10 }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 15000, isSidechain: false,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 15000, isSidechain: false,
       action: { kind: 'hook_fired', hookEvent: 'PreToolUse', payload: { tool: 'Bash', cwd: '/Users/dev/code/jq-rewrite' } }, raw: {} },
-    { id: sid(liveId), sessionId: liveId, timestamp: now - 5*60000 + 15500, isSidechain: false, durationMs: 30,
+    { id: sid(liveId), sessionId: liveId, timestamp: liveBase + 15500, isSidechain: false, durationMs: 30,
       action: { kind: 'tool_other', toolName: 'custom-linter', input: { file: 'lexer.rs' }, output: { warnings: 0 }, ok: true }, raw: {} },
   ];
 
@@ -172,6 +173,18 @@
             return Promise.resolve(spans.filter(function (s) { return s.timestamp >= args.since; }));
           }
           return Promise.resolve(spans);
+        }
+        case 'get_session_tail': {
+          var sidT = (args && (args.sessionId || args.session_id));
+          var spansT = (window.__MOCK_FIXTURE__.spansBySession[sidT] || []);
+          var maxSpansT = (args && (args.maxSpans || args.max_spans)) || 500;
+          var tailT = spansT.slice(Math.max(0, spansT.length - maxSpansT));
+          return Promise.resolve({
+            spans: tailT,
+            bytesRead: Math.min(256*1024, JSON.stringify(tailT).length),
+            fileSize: JSON.stringify(spansT).length,
+            trimmedPartialHead: false,
+          });
         }
         case 'rescan': {
           var n = window.__MOCK_FIXTURE__.sessions.length;

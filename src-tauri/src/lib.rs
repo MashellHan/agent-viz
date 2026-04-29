@@ -14,6 +14,7 @@ pub mod model;
 mod parser;
 pub mod perf;
 pub mod session_index;
+pub mod tail_reader;
 mod watcher;
 
 use crate::model::{Session, Span};
@@ -59,6 +60,59 @@ fn get_session_spans(
     since: Option<i64>,
 ) -> Vec<Span> {
     state.index.get_spans(&session_id, since)
+}
+
+/// Bounded tail-from-EOF read for the Flow live cockpit cold render
+/// (flow-live-activity AC4). Reads at most `max_bytes` from the END of the
+/// session's jsonl, parses complete lines, returns the last `max_spans`
+/// parsed spans plus the actual `bytes_read` so the cockpit can assert the
+/// budget held.
+///
+/// Defaults (when caller passes `None`): 256 KB / 500 spans, per spec § 4.2.
+#[tauri::command]
+#[tracing::instrument(skip_all, fields(name = "ipc.get_session_tail", session_id = %session_id, max_bytes = ?max_bytes, max_spans = ?max_spans))]
+fn get_session_tail(
+    state: tauri::State<AppState>,
+    session_id: String,
+    max_bytes: Option<u64>,
+    max_spans: Option<usize>,
+) -> SessionTailPayload {
+    let cap_bytes = max_bytes.unwrap_or(crate::tail_reader::DEFAULT_MAX_BYTES);
+    let cap_spans = max_spans.unwrap_or(crate::tail_reader::DEFAULT_MAX_SPANS);
+    let path = match state.index.file_path_for_session(&session_id) {
+        Some(p) => p,
+        None => {
+            return SessionTailPayload {
+                spans: Vec::new(),
+                bytes_read: 0,
+                file_size: 0,
+                trimmed_partial_head: false,
+            };
+        }
+    };
+    let res = crate::tail_reader::read_tail_spans(&path, cap_bytes, cap_spans);
+    // AC4 guard — fail loud in dev if the reader ever overshoots its budget.
+    debug_assert!(
+        res.bytes_read <= cap_bytes,
+        "tail reader overshot byte budget ({} > {})",
+        res.bytes_read,
+        cap_bytes
+    );
+    SessionTailPayload {
+        spans: res.spans,
+        bytes_read: res.bytes_read,
+        file_size: res.file_size,
+        trimmed_partial_head: res.trimmed_partial_head,
+    }
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SessionTailPayload {
+    spans: Vec<Span>,
+    bytes_read: u64,
+    file_size: u64,
+    trimmed_partial_head: bool,
 }
 
 /// Batch primer used by the swimlane: one IPC fetches recent spans for N
@@ -113,6 +167,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             list_sessions,
             get_session_spans,
+            get_session_tail,
             get_recent_spans,
             rescan,
             crate::perf::get_perf_buffer

@@ -1,15 +1,19 @@
 /**
  * tests/perf/mode-switch.bench.ts — Layer-3 perf guard for the mode-switch
- * surface (`mode_switch.to_replay`, `mode_switch.to_overview`).
+ * surface (`mode_switch.to_flow`, `mode_switch.to_replay`,
+ * `mode_switch.to_overview`).
  *
  * Method: render <App/> once with the synthesized corpus, then fire the
- * ⌘1 / ⌘3 keyboard shortcuts N=5 times each. Each `recordPhaseSync` call
- * the App makes around `setCenterMode` lands a perf event in the store;
- * we read the durations back and assert the median is within budget × 1.10.
+ * ⌘1 / ⌘2 / ⌘3 keyboard shortcuts N=5 times each. Each `recordPhaseSync`
+ * call the App makes around `setCenterMode` lands a perf event in the
+ * store; we read the durations back and assert the median is within
+ * budget × 1.10.
  *
- * Toggle pattern: ⌘1 → Replay, ⌘3 → Overview, repeat. We measure the time
- * the React re-render takes (including child-tree memoization). Whatever
- * the keystroke handler synchronously runs is what shows up in the budget.
+ * Toggle pattern: post flow-live-activity split, ⌘1 = Flow (live cockpit),
+ * ⌘2 = Replay (full-history), ⌘3 = Overview. To exercise every budgeted
+ * transition, each measured iteration does:
+ *   ⌘2 (→ replay)  → ⌘3 (→ overview)  → ⌘1 (→ flow)  → ⌘3 (→ overview again).
+ * That yields N samples for each of the three `to_*` markers per loop.
  *
  * Why this matters: mode-switch is the most-frequently exercised cross-
  * surface transition (Designer §0). A 30 ms regression here is keyboard-
@@ -41,7 +45,7 @@ vi.mock('@tauri-apps/api/event', () => ({
 }));
 
 function dispatchKey(key: string): void {
-  // App.tsx wires keydown on `window`. ⌘ is `metaKey`. Plain '1' / '3' keys
+  // App.tsx wires keydown on `window`. ⌘ is `metaKey`. Plain '1' / '2' / '3'
   // route to the mode-switch handlers (ctrl is also accepted by the App).
   window.dispatchEvent(
     new KeyboardEvent('keydown', { key, metaKey: true, bubbles: true, cancelable: true }),
@@ -49,7 +53,7 @@ function dispatchKey(key: string): void {
 }
 
 describe('perf bench: mode-switch', () => {
-  it('mode_switch.to_replay + to_overview medians ≤ budget × 1.10', async () => {
+  it('mode_switch.to_flow / to_replay / to_overview medians ≤ budget × 1.10', async () => {
     vi.resetModules();
     const { render, act } = await import('@testing-library/react');
     const React = await import('react');
@@ -61,33 +65,45 @@ describe('perf bench: mode-switch', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
 
-    // Warm-up: one round of ⌘3 → ⌘1 to JIT the toggle path. Then reset the
-    // store so the warm-up samples don't pollute the measurement.
+    // Warm-up: cycle through every mode once to JIT the toggle paths. Then
+    // reset the store so the warm-up samples don't pollute the measurement.
     await act(async () => {
+      dispatchKey('2');
+      await new Promise((r) => setTimeout(r, 0));
       dispatchKey('3');
       await new Promise((r) => setTimeout(r, 0));
       dispatchKey('1');
       await new Promise((r) => setTimeout(r, 0));
+      dispatchKey('3');
+      await new Promise((r) => setTimeout(r, 0));
     });
     perfStore.reset();
 
-    // Measured rounds. We alternate ⌘3, ⌘1 so each surface gets N samples.
+    // Measured rounds. Each iteration touches all three transitions.
     const N = 5;
     for (let i = 0; i < N; i++) {
       await act(async () => {
-        dispatchKey('3');
+        dispatchKey('2'); // → replay (mode_switch.to_replay)
         await new Promise((r) => setTimeout(r, 0));
-        dispatchKey('1');
+        dispatchKey('3'); // → overview (mode_switch.to_overview)
+        await new Promise((r) => setTimeout(r, 0));
+        dispatchKey('1'); // → flow (mode_switch.to_flow)
+        await new Promise((r) => setTimeout(r, 0));
+        dispatchKey('3'); // → overview again (extra to_overview sample)
         await new Promise((r) => setTimeout(r, 0));
       });
     }
 
     const snap = perfStore.snapshot();
+    const toFlow = snap.filter((e) => e.name === 'mode_switch.to_flow').map((e) => e.durationMs);
     const toReplay = snap.filter((e) => e.name === 'mode_switch.to_replay').map((e) => e.durationMs);
     const toOverview = snap
       .filter((e) => e.name === 'mode_switch.to_overview')
       .map((e) => e.durationMs);
 
+    if (toFlow.length === 0) {
+      throw new Error('No mode_switch.to_flow events recorded');
+    }
     if (toReplay.length === 0) {
       throw new Error('No mode_switch.to_replay events recorded');
     }
@@ -95,6 +111,7 @@ describe('perf bench: mode-switch', () => {
       throw new Error('No mode_switch.to_overview events recorded');
     }
 
+    assertWithinBudget('mode_switch.to_flow', toFlow);
     assertWithinBudget('mode_switch.to_replay', toReplay);
     assertWithinBudget('mode_switch.to_overview', toOverview);
 

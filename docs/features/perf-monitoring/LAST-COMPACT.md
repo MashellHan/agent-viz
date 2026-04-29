@@ -14,30 +14,203 @@ understand what was in flight.
   "slug": "perf-monitoring",
   "brief": "下一个feature就是监控和优化perf,检测启动和切换page perf,还有如何优化,后续如何防止regression等等. 你持续安排和优化 (Build perf monitoring + optimization + regression-prevention. Cover cold-start + page/mode switch perf. Land both observability and a guard so future regressions are caught.)",
   "started_at": "2026-04-28T07:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "current_iteration": 1,
-  "current_phase": "pm",
+  "current_phase": "shipped",
   "phases": {
-    "pm":       { "doc": "00-spec.md",      "iterations": [{ "n": 1, "status": "in_progress", "started_at": "2026-04-28T07:00:00Z", "summary": "", "retry_count": 0, "max_retries": 3 }] },
-    "designer": { "doc": "02-design.md",    "iterations": [] },
-    "dev":      { "doc": "03-tech.md",      "iterations": [] },
-    "qa":       { "doc": "04-qa-report.md", "iterations": [] },
-    "reviewer": { "doc": "05-review.md",    "iterations": [] }
+    "pm": {
+      "doc": "00-spec.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T07:00:00Z",
+          "completed_at": "2026-04-28T07:30:00Z",
+          "summary": "Three-layer perf system: (1) always-on coarse phase markers (Rust perf::emit_phase + TS perf.recordPhase), (2) on-demand Tracy fine-grain spans behind dev-profiling cargo feature + ?perf=hud overlay, (3) checked-in perf-budgets.json + Vitest harness fails CI on >10% p95 regression. Iter-1 includes mandatory baselining (AC18) — no arbitrary numbers. 5 competitors (VS Code telemetry, Lighthouse CI, CodSpeed, Sentry Perf, Tauri Tracy). 7 open questions (2 designer, 5 dev).",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "designer": {
+      "doc": "02-design.md",
+      "iterations": [
+        {
+          "n": 1,
+          "status": "done",
+          "started_at": "2026-04-28T08:00:00Z",
+          "completed_at": "2026-04-28T08:30:00Z",
+          "summary": "Confirmed PM HUD position (fixed bottom-right) but bumped font 8px→11px (8px unreadable at 2× DPI). Added ⌘⇧P toggle so HUD can be hidden for screenshots. Quake-r_speeds aesthetic — no DS chrome. 9 new tokens (--perf-hud-bg/fg/dim/good/ok/warn/bad/row-flash/--z-perf-hud), <PerfHud /> component. 3 ASCII sketches (idle/measuring/regression-flagged). RISK: phase-name vocab — Dev should cap at 24 chars to avoid truncation.",
+          "retry_count": 0,
+          "max_retries": 3
+        }
+      ]
+    },
+    "dev": {
+      "doc": "03-tech.md",
+      "iterations": [
+        {"n": 1, "status": "done", "summary": "Layers 1+2 landed (recordPhase TS + perf.rs Rust + PerfHud + ⌘⇧P + Cargo dev-profiling). Layer-3 partial (perf-budgets.json + tests/perf.budget.test.ts unit only).", "retry_count": 0, "max_retries": 3},
+        {"n": 2, "status": "done", "summary": "Layer-3 catch-up: tests/perf/{cold-start,mode-switch,session-switch}.bench.ts + scripts/synthesize-corpus.ts + bun run perf + .github/workflows/perf-guard.yml. AC6 retightened to 0.05ms median-of-7. AC11 routed to milestone-gate (jsdom noise floor).", "retry_count": 1, "max_retries": 3},
+        {"n": 3, "status": "done", "summary": "4× #[tracing::instrument] decorators on session_index.scan_root, parser.parse_line, ipc.list_sessions, ipc.get_session_spans (caught by Reviewer iter-2).", "retry_count": 2, "max_retries": 3}
+      ]
+    },
+    "qa": {
+      "doc": "04-qa-report.md",
+      "iterations": [
+        {"n": 1, "status": "done", "summary": "PARTIAL — CRITICAL B-1 Layer-3 unshipped; Layers 1+2 PASS.", "retry_count": 0, "max_retries": 3},
+        {"n": 2, "status": "done", "summary": "PASS — 33/33; Layer-3 CI guard real (bun run perf 13/13 deterministic).", "retry_count": 0, "max_retries": 3}
+      ]
+    },
+    "reviewer": {
+      "doc": "05-review.md",
+      "iterations": [
+        {"n": 2, "status": "done", "verdict": "REQUEST_CHANGES", "summary": "B-Reviewer-1: AC2 instrument decorators missing; QA marked PASS by inference.", "retry_count": 0, "max_retries": 3},
+        {"n": 3, "status": "done", "verdict": "APPROVE_WITH_NITS", "summary": "All 4 decorators verified; N-Reviewer-3 (get_recent_spans also hot path) deferred.", "retry_count": 0, "max_retries": 3}
+      ]
+    }
   },
   "lead_decisions": [
     "User explicitly named two perf surfaces to instrument: cold-start (Tauri launch → first interactive paint) and page/mode switch (sidebar session pick + ⌘1/⌘2/⌘3 mode toggle). Per existing perf logs in App.tsx, granular checkpoints already exist; this feature should productize those into a real harness + budgets + CI guard.",
     "Regression prevention is in scope — explicit user ask. Implies an automated check (perf budget file + CI/precommit assertion) not just observability."
   ],
   "open_questions": [],
-  "history": [],
-  "ships": []
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:05:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:06:11Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:06:30Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:11:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T11:16:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T12:38:53Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T13:03:29Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T14:21:11Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T14:25:34Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T14:49:51Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T15:37:31Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T15:38:24Z",
+      "handoff_logged": true
+    }
+  ],
+  "ships": [
+    {
+      "iteration": 1,
+      "shipped_at": "2026-04-28T16:00:00Z",
+      "commit_sha": "b7b874a",
+      "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/perf-monitoring.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md"
+    }
+  ]
 }
 ```
 
 ## HANDOFFS.md (last 60 lines)
 
 ```markdown
-(no handoffs yet)
+
+---
+
+## unknown @ 2026-04-28T11:06:30Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T11:11:06Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T11:16:22Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T12:38:53Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T13:03:29Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T14:21:11Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T14:25:34Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T14:49:51Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T15:37:31Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T15:38:24Z
+
+(empty — subagent returned no text)
 ```
 
 ## OPEN-QUESTIONS.md

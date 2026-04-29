@@ -20,6 +20,32 @@ export async function getSessionSpans(
 }
 
 /**
+ * Bounded tail-from-EOF read for the Flow live cockpit cold render
+ * (flow-live-activity AC4). Returns at most `maxSpans` parsed spans and the
+ * actual disk bytes consumed so the cockpit can verify the budget held.
+ *
+ * Defaults (Rust side, when null): 256 KB / 500 spans per spec § 4.2.
+ */
+export interface SessionTailPayload {
+  spans: Span[];
+  bytesRead: number;
+  fileSize: number;
+  trimmedPartialHead: boolean;
+}
+
+export async function getSessionTail(
+  sessionId: string,
+  maxBytes?: number,
+  maxSpans?: number,
+): Promise<SessionTailPayload> {
+  return invoke<SessionTailPayload>('get_session_tail', {
+    sessionId,
+    maxBytes: maxBytes ?? null,
+    maxSpans: maxSpans ?? null,
+  });
+}
+
+/**
  * Batch primer: prime N session frame caches in one round-trip rather than
  * fanning out N parallel `get_session_spans` calls. Returns sessionId →
  * Span[] (sessions with no spans since `since` are simply absent from the map).

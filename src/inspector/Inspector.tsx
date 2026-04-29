@@ -30,6 +30,7 @@ import type { Span, AgentAction } from '../types/agent';
 import { kindVerbs } from './kindVerbs';
 import { resolveSubtitle } from './subtitle';
 import { formatBreadcrumb, BREADCRUMB_SEPARATOR } from './breadcrumb';
+import { liveBodyFor } from './liveBodies';
 import './inspector.css';
 
 interface InspectorProps {
@@ -181,6 +182,10 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
           onNext={() => stepFrame(1)}
           onNavigateChild={onNavigateChild}
         />
+      ) : selection?.kind === 'agent' ? (
+        <div className="inspector-body" data-testid="inspector-body" aria-live="polite">
+          {liveBodyFor(selection.agentId)}
+        </div>
       ) : (
         <InspectorEmpty />
       )}

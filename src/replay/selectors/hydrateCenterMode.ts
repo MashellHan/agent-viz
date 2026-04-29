@@ -20,7 +20,7 @@ export interface ModeStorage {
 const MODE_KEY = 'agent-viz.mode';
 
 function coerce(raw: string | null | undefined): CenterMode | null {
-  if (raw === 'replay' || raw === 'overview') return raw;
+  if (raw === 'flow' || raw === 'replay' || raw === 'overview') return raw;
   // Silent migration from the retired swimlane mode.
   if (raw === 'swimlane') return 'overview';
   return null;

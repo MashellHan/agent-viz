@@ -1152,3 +1152,263 @@ Self-contained dev-tooling component. Mounted only when `URLSearchParams.get('pe
 - No new radius. Inline `border-radius: 2px` (deliberately not `--radius-sm`) marks the HUD as not-a-card.
 - No new motion tokens. `--motion-standard` covers row flash and footer-strip toggle.
 - No drag, no resize, no dismiss-to-pill. URL param is the install affordance; `⌘⇧P` is the visibility toggle. Iter-2 may revisit if dev usage demands it.
+
+---
+
+## Live Flow extensions (NEW — flow-live-activity iter-1, 2026-04-28)
+
+The `⌘1 Flow` tab is reframed from "session replay scrubber" to "live agent
+ops cockpit": a main agent strip on top, a horizontal swimlane of
+`<LiveAgentTile>` instances for spawned subagents below, and a drag-resizable
+files-touched ticker at the bottom. The shipped Replay surface (formerly at
+`⌘1`) inherits the dagre + scrubber + Inspector experience verbatim at `⌘2`,
+re-headered cosmetically only. This section adds **only** what the live
+cockpit needs; the canonical kind palette / shape table / motion tokens /
+Inspector chrome / `<NodeBody>` registry / `<FilesTouchedPanel>` /
+`<MainAgentStrip>` / `<LivePill>` / `<NewSpansChip>` / `<KbdHint>` are all
+reused.
+
+### Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--live-tile-w-default` | `288px` | LiveAgentTile default width (≥ 1280px viewport) |
+| `--live-tile-w-compact` | `256px` | LiveAgentTile compact width (1024–1279px viewport) |
+| `--live-tile-h` | `168px` | LiveAgentTile height (fixed) |
+| `--live-tile-pad` | `--space-3` (12px) | LiveAgentTile internal padding |
+| `--live-tile-gap` | `--space-3` (12px) | Gap between tiles in swimlane row |
+| `--live-main-strip-h` | `140px` | MAIN AGENT strip height — taller than session-agent-detail's 72px because it carries the active tool slot too |
+| `--live-swimlane-h` | `188px` | Subagent swimlane row height |
+| `--live-ended-strip-h` | `24px` | Collapsed ended-tile strip |
+| `--live-ticker-h-default` | `220px` | Files ticker default height |
+| `--live-ticker-h-min` | `120px` | Files ticker min after drag-resize |
+| `--live-ticker-h-max` | `40vh` | Files ticker max after drag-resize |
+| `--live-ctx-bar-h` | `6px` | Per-tile context bar height |
+| `--live-ctx-warn-pct` | `70` | Amber threshold (numeric, consumed by JS for fill color + tick stroke position) |
+| `--live-ctx-danger-pct` | `90` | Red threshold |
+| `--live-tool-slot-h` | `32px` | Active tool slot row height |
+| `--live-tool-slot-stack-max` | `3` | Max in-flight slots before "+N" chip |
+| `--live-exit-grace-ms` | `30000` | Exited-tile grace period (ms) |
+| `--live-exit-fade-window-ms` | `5000` | Last N ms of grace where opacity ramps 1 → 0.4 linearly |
+| `--live-tail-reanchor-ms` | `200` | Swimlane right-edge re-anchor animation |
+| `--live-newchip-lifetime-ms` | `2000` | +N-new chip total lifetime (200 in / 1600 hold / 200 out) — matches AC10 |
+| `--live-perfhud-reserve-w` | `104px` | Right-padding reserve on last ticker row to avoid PerfHud overlap |
+| `--live-perfhud-reserve-h` | `56px` | Bottom-padding reserve in ticker for the same reason |
+| `--state-running-glyph-spin-ms` | `1000` | `◐` spinner rotation period for running tool slot |
+| `--state-completed-fade-window-ms` | `5000` | `✓` opacity ramp 1 → 0.55 for completed-within-window slot |
+
+No new color palette entries. No new typography. No new shape primitives in
+the `Dot` family (tiles are panels, not dots). No multi-pass glow/bloom.
+The `pulse-soft` keyframe is reused for the LIVE pill dot.
+
+### Components — additions
+
+#### `<LiveFlowShell>`
+Top-level wrapper for `⌘1 Flow`. Composes `<SessionHeader>` (reused) +
+`<LiveHeaderBar>` + `<MainAgentLiveStrip>` + `<SubagentSwimlane>` +
+(optional) `<EndedTileStrip>` + `<LiveFilesTicker>`. Owns the rAF loop
+that drives all `<ActiveToolSlot>` elapsed-time tickers via direct DOM
+mutation (out-of-React) so React re-renders only fire on span events,
+not on every 100ms tick. Subscribes to a new `useLiveFlowStore`
+(reusing `src/replay/store.ts` selection atom per AC31).
+
+#### `<LiveHeaderBar>`
+Right-anchored 28px row inside the SessionHeader's row 1. Carries the
+`<LivePill>` (extended states) + Pause/Resume button + slot for
+`<NewSpansChip>`. Spacebar handler attached at this level when Flow is
+focused; toggles pause/resume.
+
+#### `<MainAgentLiveStrip>`
+140px panel — taller variant of `<MainAgentStrip>` (session-agent-detail).
+Composition: header row (MAIN AGENT label + status `<Badge>`) → active
+tool slot (1+, stacks) → model + token line (`opus-4 · 38.4k → 5.1k`)
+→ context bar. Click → opens `<NodeBody kind="subagent-live">` for the
+main thread.
+
+#### `<SubagentSwimlane>`
+Horizontal flex container, `overflow-x:auto`, `scroll-snap-type: x mandatory`,
+snaps on `--live-tile-w-default + --live-tile-gap`. Children =
+`<LiveAgentTile>` instances. Live tail re-anchors right edge over
+`--live-tail-reanchor-ms` (cubic-out). 16px `--bg-panel`-to-transparent
+fade-mask on left edge when scrolled. `← N earlier` chip appears when
+any tile has scrolled out of view.
+
+#### `<LiveAgentTile>`
+288×168px (default) / 256×168 (compact) / full-width (< 1024px viewport)
+panel. `--bg-panel`, `--radius-lg`, 1px `--border-hairline`. Composition:
+- Header row (28px): agent-type chip (`--font-mono --type-micro`) +
+  spawn relative time (`+4.2s`) + status `<Badge>` right.
+- Active tool slot(s) (`<ActiveToolSlot>`, 32px each, max 3 stacked,
+  then "+N" chip).
+- Model + token line (`--type-meta`): `<modelShort> · <inK> → <outK>`.
+- Context bar (`<ContextBar>`, 6px) + label (`<usedK> / <maxK> (NN%)`
+  in `--type-meta`).
+
+States: default, hover (`--bg-row-hover`), selected
+(`--bg-row-selected` + 2px `--accent` left strip), ended (text →
+`--text-tertiary`, bar → 1px hairline only, opacity ramp 1 → 0.4 over
+last `--live-exit-fade-window-ms` of grace). Failed badge (`--state-failed`
+variant on the `<Badge>`) adds a 4px `--state-error` left stripe.
+
+Click → opens Inspector with `<NodeBody kind="subagent-live">`.
+
+#### `<ActiveToolSlot>`
+32px row inside a tile. State-driven shape glyph + status text + (when
+running) live elapsed-time ticker (100ms tick via shell-owned rAF, direct
+DOM mutation). Stacks to a max of `--live-tool-slot-stack-max` slots
+before collapsing into a "+N" chip.
+
+State table (color-blind-safe channel multiplexing — shape + motion +
+text + color, in that order of dominance):
+
+| State | Shape glyph | Text | Animation | Background |
+|---|---|---|---|---|
+| `running` | `◐` rotating `--state-running-glyph-spin-ms` linear | `<tool> · 1.4s elapsed` (live ticker) | spinner only | `--bg-row-hover` |
+| `just-completed` | `✓` static | `<tool> · 142 ms` | opacity 1 → 0.55 over `--state-completed-fade-window-ms` | none |
+| `failed` | `✕` static | `<tool> · failed (exit 1)` | static | `--state-error @ 6%` + 1.5px `--state-error` outline on slot row |
+| `awaiting-result` | `◌` hollow | `<tool> · awaiting…` | hollow ring slow-pulse 2.4s | `--state-waiting @ 6%` |
+
+Click → opens Inspector with `<NodeBody kind="inflight-tool-call">` (or
+the canonical kind body, with an in-flight banner if still running).
+
+#### `<ContextBar>`
+6px tall (`--live-ctx-bar-h`), full-tile-width minus padding.
+`--gray-3` track. Fill tinted `--accent` (0–69%) → `--warn` (70–89%) →
+`--state-error` (≥ 90%). A 1.5px tick stroke in `--text-secondary`
+renders at the threshold transition position (clamped to
+`[bar-end-2px, bar-end+2px]` band) so achromatic users see the
+threshold without color cues. Unknown context window (model not in
+the static table): track renders as 1px hairline only, label reads
+`<usedK> / ?` with `?` in `--text-tertiary` italic.
+
+#### `<EndedTileStrip>`
+24px (`--live-ended-strip-h`) collapsed row at the bottom of
+`<SubagentSwimlane>`. Lists exited subagents as `<agentType> · <relTime>`
+chips, separated by 16px gaps, `--type-micro --text-tertiary`. Click a
+chip → re-expands a frozen `<LiveAgentTile>` in-place for forensic
+inspection. Hidden when zero exited subagents.
+
+#### `<LiveFilesTicker>`
+Composition wrapper around `<FilesTouchedPanel>` (extended with
+`mode="live"`). Adds the segmented sort control (`last-touched ▾ |
+count ▾`) in the header right, the live-window cap (50 visible rows
++ `+N more →` slide-up sheet), and the drag-resize handle on top.
+Bottom-right reserves `--live-perfhud-reserve-w` × `--live-perfhud-reserve-h`
+no-paint zone for PerfHud overlap (unconditional — no layout shift on
+`?perf=hud` toggle). Persists height to
+`localStorage['agent-viz.flow.tickerHeight']`.
+
+#### `<LiveTickerResizeHandle>`
+4px tall row-resize handle, `--gray-3`, full-width, between
+`<SubagentSwimlane>` and `<LiveFilesTicker>` header. Cursor
+`row-resize`. Bounds: `--live-ticker-h-min` to `--live-ticker-h-max`.
+On window resize, persisted height re-clamped against `--live-ticker-h-max`
+(40vh).
+
+### Components — extensions
+
+#### `<LivePill>` — new states
+Adds two states beyond `live-auto` / `live-manual`:
+- `paused` — `--bg-panel` fill, `--text-secondary` text, 1px
+  `--border-strong`. Label: `▣ PAUSED · T-Xs`. The `▣` square glyph
+  carries the shape channel (color-blind safety triple: color +
+  shape + text).
+- `ended` — `--bg-panel` fill, `--text-tertiary` text, 1px
+  `--border-hairline`. Label: `■ ENDED`. Filled square glyph.
+
+Both new states are static (no pulse). The 4px square glyph itself is
+the third channel beyond color and motion.
+
+#### `<FilesTouchedPanel>` — `mode` prop
+Adds `mode: "session" | "live"` (default `"session"` for backwards
+compatibility with session-agent-detail). When `"live"`:
+- Header gains the segmented sort control.
+- Cap of 50 visible rows; overflow opens an inline slide-up sheet.
+- Registers `flow.live.files_ticker_repaint` perf marker on every
+  render (consumed by PerfHud + `perf-budgets.json`).
+- Op-mix glyph row capped at 8 visible glyphs with `+N` suffix.
+
+#### `<NodeBody>` — three new kind extensions
+Registered through the existing kind dispatch (no Inspector chrome
+fork — AC22). All three live in `src/inspector/bodies/`.
+
+- **`subagent-live`** — opened from a tile click. Composition:
+  `<StepIdentityCard>` (kind=subagent_dispatch) + 3-stat aggregates
+  strip (input / output / context %) + ACTIVE section (in-flight
+  `<ActionChip>` rows) + RECENT timeline (last 8 spans owned by this
+  agent, `<TimelineRow>` compact density) + a filtered inline
+  `<FilesTouchedPanel>`.
+- **`inflight-tool-call`** — opened from a tile's active tool slot.
+  Reuses the canonical kind body (e.g., `<BashOutputPanel>`,
+  `<DiffViewer>`) with an in-flight banner row (4px `--state-live`
+  left stripe + `◐ RUNNING · Xs elapsed · pid <N>`). Body content
+  streams as data arrives. On resolution, banner cross-fades to
+  `✓ COMPLETED · X ms` over `--motion-standard`; body unchanged
+  (no re-mount).
+- **`file-touched-live`** — opened from a files-ticker row click.
+  Identity card (kind=file_edit, primary=path) + vertical timeline
+  of last 10 ops on that path within the live window. Each row is
+  a compact `<TimelineRow>` clickable to drill to the canonical
+  span body.
+
+### Reuse from existing system
+
+- `<SessionHeader>`, `<MainAgentStrip>`, `<FilesTouchedPanel>`,
+  `<Badge>`, `<KindIcon>`, `<KindFilterChip>`, `<EmptyState>`,
+  `<Tooltip>`, `<KbdHint>`, `<NewSpansChip>`, `<LivePill>`,
+  `<TimelineRow>`, `<DiffViewer>`, `<BashOutputPanel>`,
+  `<McpExchangePanel>`, `<StepIdentityCard>`, `<ActionChip>` — all
+  used as-is or via the `mode`/extension props above.
+- All density tokens, motion tokens, kind palette, kind shape table —
+  reused identically.
+
+### Keyboard additions
+
+| Key | Action | Mode |
+|---|---|---|
+| `Space` | Toggle pause/resume of the live tail | Flow (cockpit focused) |
+| `⌘⇧E` | Toggle "freeze exited tiles" (stops the 30s grace fade) | Flow |
+| `↑` / `↓` | Move selection between MAIN strip ↔ subagent row ↔ files ticker | Flow |
+| `←` / `→` | Move selection within subagent row or files ticker | Flow |
+| `Enter` | Open Inspector for the selected tile / row | Flow |
+| `Esc` | Cascading: clear selection → clear ticker filter → snap to live → blur to sidebar | Flow |
+
+Spacebar's mapping in Flow does NOT collide with Replay's Space (play/pause)
+because the two surfaces are different tabs; Space is always "the dominant
+toggle" for the focused tab — consistent mental model.
+
+### Accessibility additions
+
+- Status conveyed via shape (◐ / ✓ / ✕ / ◌ / ▣ / ■) + motion + text +
+  color. No information color-only, including the LIVE / PAUSED /
+  ENDED pill states.
+- Context-bar threshold transitions also marked by a 1.5px tick stroke
+  (achromatic discriminability).
+- `aria-live="polite"` on a hidden region announces subagent spawn /
+  exit, throttled to 1 per 1.5s. Active-tool-slot text changes are
+  NOT announced (too noisy).
+- `prefers-reduced-motion`: `◐` spinner becomes static; opacity ramps
+  clamp to 1 frame; live-tail re-anchor becomes a discrete jump;
+  pulse → static.
+
+### What we deliberately did NOT add
+
+- No new color palette entries. Threshold tints for the context bar
+  reuse `--accent` / `--warn` / `--state-error`.
+- No new typography tokens. `--type-title` / `--type-body` /
+  `--type-meta` / `--type-micro` / `--type-mono-sm` cover everything.
+- No new shape primitives in the `Dot` family. Tiles are panels, not
+  dots; the active-tool-slot's glyphs are text characters (`◐` `✓`
+  `✕` `◌`), not new SVG primitives.
+- No multi-pass glow / bloom. The single-channel `--state-error`
+  outline on failed slots is the strongest visual emphasis we use.
+- No new motion tokens. Existing `--motion-micro` / `--motion-standard`
+  cover all transitions; new `--state-running-glyph-spin-ms` and
+  `--state-completed-fade-window-ms` are component-local timing
+  constants, not generalized motion tokens.
+- No primary-button style upgrade (the design system still notes
+  "no primary button style yet"). The session-ended state's "Open in
+  Replay (⌘2) →" CTA reuses the existing `<button>` styling +
+  `--accent` text + 1px `--accent` border — flagged as a RISK in
+  `02-design.md` § 11. If a true primary-button style lands later,
+  this CTA upgrades for free.

@@ -253,6 +253,16 @@ impl SessionIndex {
         out
     }
 
+    /// Returns the absolute file path for the given session, if known.
+    /// Used by the bounded tail reader (`get_session_tail` IPC) to locate the
+    /// underlying jsonl without re-scanning the projects root.
+    pub fn file_path_for_session(&self, session_id: &str) -> Option<PathBuf> {
+        let g = self.inner.read();
+        g.sessions
+            .get(session_id)
+            .map(|(s, _)| PathBuf::from(&s.file_path))
+    }
+
     pub fn get_spans(&self, session_id: &str, since: Option<i64>) -> Vec<Span> {
         let g = self.inner.read();
         match g.sessions.get(session_id) {

@@ -1,0 +1,363 @@
+/* flow-live-activity — cockpit styles. Tokens reference DESIGN-SYSTEM.md
+ * additions; falls back inline so the cockpit renders even if a token isn't
+ * registered yet (defensive — Designer adds tokens but Dev cannot guarantee
+ * load order on the first ship). */
+
+.live-flow-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-app, #1a1a1c);
+  color: var(--text-body, #d7d8dc);
+}
+
+.live-flow-empty {
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.live-flow-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-hairline, #2a2a2e);
+  flex-shrink: 0;
+}
+
+.live-flow-spacer {
+  flex: 1;
+}
+
+/* Header bar (LIVE / Pause / +N) ------------------------------------------- */
+.live-header-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.live-pill-tailing {
+  background: var(--state-live, #34c759);
+  color: #000;
+}
+.live-pill-tailing .live-pill-glyph {
+  animation: live-pulse 1.5s ease-in-out infinite;
+}
+.live-pill-paused {
+  background: var(--bg-panel, #25252a);
+  color: var(--text-secondary, #9ca0a8);
+  border: 1px solid var(--border-strong, #3a3a3e);
+}
+.live-pill-offset {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-pill-tailing .live-pill-glyph {
+    animation: none;
+  }
+}
+
+.live-pause-btn {
+  height: 24px;
+  padding: 0 12px;
+  font-size: 11px;
+  background: var(--bg-panel, #25252a);
+  border: 1px solid var(--border-strong, #3a3a3e);
+  color: var(--text-body, #d7d8dc);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.live-pause-btn:hover { background: var(--bg-row-hover, #2e2e33); }
+
+.live-newchip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-panel, #25252a);
+  border: 1px solid var(--border-strong, #3a3a3e);
+  color: var(--accent, #0a84ff);
+  font-size: 11px;
+  font-weight: 600;
+  animation: live-newchip-fade 2000ms ease-out forwards;
+}
+@keyframes live-newchip-fade {
+  0% { opacity: 0; transform: translateY(-4px); }
+  10% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-2px); }
+}
+
+/* Tiles ------------------------------------------------------------------- */
+.live-main-agent-strip {
+  padding: 12px 16px;
+  flex-shrink: 0;
+}
+
+.live-main-agent-empty {
+  color: var(--text-secondary, #9ca0a8);
+  font-size: 12px;
+}
+
+.live-subagent-swimlane {
+  padding: 12px 16px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-hairline, #2a2a2e);
+}
+.live-subagent-swimlane-header {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary, #6a6e76);
+  margin-bottom: 8px;
+}
+.live-subagent-swimlane-row {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 4px;
+}
+.live-subagent-swimlane-empty {
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.live-tile {
+  width: 288px;
+  height: 168px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: var(--bg-panel, #25252a);
+  border: 1px solid var(--border-hairline, #2a2a2e);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+}
+.live-tile:hover {
+  background: var(--bg-row-hover, #2e2e33);
+}
+.live-tile-main {
+  width: 100%;
+  height: 140px;
+}
+.live-tile[data-exited='true'] {
+  opacity: 0.55;
+}
+.live-tile[data-exited='true']:hover {
+  opacity: 0.85;
+}
+
+.live-tile-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-tile-label {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #9ca0a8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-tile-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.live-tile-badge-running {
+  background: var(--state-live, #34c759);
+  color: #000;
+}
+.live-tile-badge-idle {
+  background: var(--state-idle, #6a6e76);
+  color: #fff;
+}
+.live-tile-badge-ended {
+  background: var(--state-ended, #444);
+  color: var(--text-secondary, #9ca0a8);
+}
+
+.live-tile-tool-slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary, #f4f5f7);
+  height: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-tile-spinner {
+  display: inline-block;
+  animation: live-spin 1s linear infinite;
+}
+@keyframes live-spin {
+  from { transform: rotate(0); }
+  to   { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-tile-spinner { animation: none; }
+}
+
+.live-tile-tool-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-tile-tokens {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary, #9ca0a8);
+}
+.live-tile-model {
+  color: var(--text-tertiary, #6a6e76);
+}
+
+.live-tile-ctx-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+
+/* Context bar ------------------------------------------------------------- */
+.ctx-bar {
+  width: 100%;
+  height: 6px;
+}
+.ctx-bar-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  background: var(--border-hairline, #2a2a2e);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ctx-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 200ms ease-out;
+}
+.ctx-bar-unknown .ctx-bar-track {
+  background: transparent;
+  border-top: 1px solid var(--border-strong, #3a3a3e);
+  height: 1px;
+  border-radius: 0;
+}
+.live-tile-ctx-label {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary, #6a6e76);
+}
+
+/* Files ticker ------------------------------------------------------------ */
+.live-files-ticker {
+  flex: 1;
+  min-height: 120px;
+  border-top: 1px solid var(--border-hairline, #2a2a2e);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 56px; /* PerfHud reservation (R-DEV-4) */
+}
+.live-files-ticker-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-hairline, #2a2a2e);
+  flex-shrink: 0;
+}
+.live-files-ticker-spacer { flex: 1; }
+.live-sort-pill {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary, #9ca0a8);
+  border: 1px solid var(--border-hairline, #2a2a2e);
+  cursor: pointer;
+}
+.live-sort-pill.active {
+  background: var(--bg-row-hover, #2e2e33);
+  color: var(--text-primary, #f4f5f7);
+  border-color: var(--border-strong, #3a3a3e);
+}
+.live-files-ticker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+.live-files-ticker-empty {
+  padding: 12px 16px;
+}
+.live-files-ticker-row {
+  border-bottom: 1px solid var(--border-hairline, #2a2a2e);
+}
+.live-files-ticker-row-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto 104px;
+  gap: 12px;
+  padding: 6px 16px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  align-items: center;
+}
+.live-files-ticker-row-btn:hover { background: var(--bg-row-hover, #2e2e33); }
+.live-files-ticker-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+.live-files-ticker-glyphs {
+  font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+  letter-spacing: 0.1em;
+  color: var(--text-secondary, #9ca0a8);
+}
+.live-files-ticker-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary, #6a6e76);
+}
+.live-files-ticker-time {
+  font-variant-numeric: tabular-nums;
+}
+.live-files-ticker-more {
+  padding: 4px 16px;
+  color: var(--text-tertiary, #6a6e76);
+}

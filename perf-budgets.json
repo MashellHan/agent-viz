@@ -38,6 +38,31 @@
       "p95_ms": 30,
       "samples": 5
     },
+    "mode_switch.to_flow": {
+      "p50_ms": 8,
+      "p95_ms": 30,
+      "samples": 5
+    },
+    "flow.live.cold_render": {
+      "p50_ms": 250,
+      "p95_ms": 800,
+      "samples": 5
+    },
+    "flow.live.tail_tick": {
+      "p50_ms": 6,
+      "p95_ms": 16,
+      "samples": 5
+    },
+    "flow.live.tile_repaint": {
+      "p50_ms": 3,
+      "p95_ms": 8,
+      "samples": 5
+    },
+    "flow.live.ticker_re": {
+      "p50_ms": 3,
+      "p95_ms": 8,
+      "samples": 5
+    },
     "replay.enter": {
       "p50_ms": 30,
       "p95_ms": 120,
