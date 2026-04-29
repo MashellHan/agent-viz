@@ -22,3 +22,5 @@ Append-only intent log. Each line: `<ISO8601> <STATE> <phase> — <note>`.
 2026-04-29T00:00:00Z RESOLVED qa iter-2 — PASS; 12/12 PW + 501/501 vitest + 5/5 Rust; 4 new iter-2 hero shots; 0 open bugs
 2026-04-29T00:00:00Z INTENT reviewer — final gate; verify B-1 fix on disk (literal grep on get_session_tail + #[tracing::instrument] + LiveFlowShell call site); spot-check QA's Playwright assertions actually exercise the new code paths (lessons from perf-monitoring iter-2 where QA marked PASS by inference)
 2026-04-29T00:00:00Z DISPATCHED reviewer
+2026-04-29T00:30:00Z RESOLVED reviewer — APPROVE_WITH_NITS; 0 blockers, 2 LOW nits (provisional baselines, AC33 real-shell)
+2026-04-29T00:35:00Z SHIPPED — committed 18b8189; milestone entry + obsidian digest written

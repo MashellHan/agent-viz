@@ -3,8 +3,8 @@
   "slug": "flow-live-activity",
   "brief": "其实第一个tab flow想体现的一个点是当前session agent正在做什么 subagent, tool, file, 甚至包含token等的状态可视化 包括subagent的model context等信息 都展示出来. 不需要加载全部的log. 可以加一个新的页面就叫replay, 可以加载全部内容. flow应该是一个非常整体的 看到main agent是怎么干活的 在干什么, 启动了哪些subagent, 做什么事情等等. 而且是正在做什么 不是整个replay. 和前面perf-monitoring feature可以结合.",
   "started_at": "2026-04-28T16:30:00Z",
-  "status": "in_progress",
-  "current_phase": "reviewer",
+  "status": "shipped",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "status": "done",
@@ -138,8 +138,8 @@
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "18b8189",
+    "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/flow-live-activity.md",
+    "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md"
   }
 }
