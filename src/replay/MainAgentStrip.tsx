@@ -13,6 +13,7 @@
  * presentational.
  */
 import type { Session, Span } from '../types/agent';
+import { useReplayStore } from './store';
 import { deriveSidebarTab, type SidebarTab } from './selectors/deriveSidebarTab';
 import {
   deriveMainAgentCounters,
@@ -31,25 +32,63 @@ interface Props {
   spans: Span[];
   /** Override "now" for deterministic tests / replay scrubbing. */
   now?: number;
+  /**
+   * When true, suppress the in-strip "MAIN AGENT" visible label and the
+   * status badge. Used by `<MainAgentTier>`, which lifts both up to the
+   * tier header (replay-two-tier-layout). The strip retains a
+   * visually-hidden "MAIN AGENT" span so screen-reader landmarks /
+   * region announcements survive (Q-DEV-2 resolution).
+   *
+   * Defaults to `false` so the strip remains self-contained when
+   * rendered outside a tier (existing tests, isolation contexts).
+   */
+  insideTier?: boolean;
 }
 
-export function MainAgentStrip({ session, spans, now }: Props) {
+export function MainAgentStrip({ session, spans, now, insideTier }: Props) {
   const tab = deriveSidebarTab(session);
   const nowMs = now ?? Date.now();
   const counters = deriveMainAgentCounters(session, spans);
+  const setSelection = useReplayStore((s) => s.setSelection);
+  const selection = useReplayStore((s) => s.selection);
+  const isSelected =
+    selection?.kind === 'agent' &&
+    selection.agentId === 'main' &&
+    selection.sessionId === session.id;
 
   return (
-    <section className="main-agent-strip" data-testid="main-agent-strip">
+    <section
+      className={`main-agent-strip ${isSelected ? 'main-agent-strip-selected' : ''}`}
+      data-testid="main-agent-strip"
+      data-selected={isSelected ? 'true' : 'false'}
+      role="button"
+      tabIndex={0}
+      onClick={() =>
+        setSelection({ kind: 'agent', sessionId: session.id, agentId: 'main' })
+      }
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setSelection({ kind: 'agent', sessionId: session.id, agentId: 'main' });
+        }
+      }}
+    >
       <div className="main-agent-strip-row1">
-        <span className="main-agent-label t-micro">MAIN AGENT</span>
-        <span
-          className={`main-agent-status badge badge-${tab}`}
-          data-testid="main-agent-status"
-          data-tab={tab}
-          aria-label={`main agent ${tab}`}
-        >
-          <span className="t-micro badge-label">{TAB_LABEL[tab]}</span>
-        </span>
+        {insideTier ? (
+          <span className="visually-hidden">MAIN AGENT</span>
+        ) : (
+          <>
+            <span className="main-agent-label t-micro">MAIN AGENT</span>
+            <span
+              className={`main-agent-status badge badge-${tab}`}
+              data-testid="main-agent-status"
+              data-tab={tab}
+              aria-label={`main agent ${tab}`}
+            >
+              <span className="t-micro badge-label">{TAB_LABEL[tab]}</span>
+            </span>
+          </>
+        )}
         <div
           className="main-agent-counters t-meta"
           data-testid="main-agent-counters"

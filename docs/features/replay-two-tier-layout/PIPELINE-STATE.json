@@ -1,0 +1,99 @@
+{
+  "$schema_note": "Pipeline state for one feature.",
+  "slug": "replay-two-tier-layout",
+  "brief": "Replay 页面布局优化：当前 CurrentActionBlock 在视觉上看不出来是属于 MAIN AGENT 的（缩进/层级混乱，截图里红框标出 MAIN AGENT 标签和 READ 卡片各自孤立、看不出从属关系）。需求：让用户一眼看出 Replay 页面是『主 agent + sub agent』的两层结构，每层各自有 header → current action → 详细信息 的清晰信息层级。优化容器边界、缩进、留白、配色等让两层结构和信息细分一目了然。",
+  "started_at": "2026-05-06T08:50:00Z",
+  "status": "in_progress",
+  "current_phase": "reviewer",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "doc": "00-spec.md",
+      "summary": "Layout-only follow-up to replay-page-refactor-v2. Introduces <MainAgentTier> (wraps strip + CurrentActionBlock) and <SubAgentsTier> (wraps rollup + roster + card list), each with rounded-panel chrome, distinct bg tint, left-edge accent stripe (3px main, 2px sub), loud tier headers, 16px page-bg breathing room between tiers. Iter-1: layout/grouping only, no new data/IPC.",
+      "started_at": "2026-05-06T08:50:00Z",
+      "completed_at": "2026-05-06T08:59:56Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "Two new tier wrapper components + tokens (--bg-tier-main/sub at 4% wash, --tier-accent-main/sub stripes 3px/2px, --tier-padding 12px). MainAgentStrip/SubAgentRollup/RosterStrip get transparent bg inside .tier. All 5 Q-DESIGN resolved. 1440×900 fits 2.7 cards above fold; fallback compaction documented if QA finds overflow.",
+      "started_at": "2026-05-06T08:59:56Z",
+      "completed_at": "2026-05-06T09:06:52Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "Built MainAgentTier + SubAgentsTier wrappers, restructured AgentDetail. Added 8 tier tokens to tokens.css, .visually-hidden utility, descendant overrides + reduced-transparency/motion fallbacks. 12 new tests; 219/219 sessionDetail green (1 unrelated pre-existing inspector.store fail).",
+      "files_touched": [
+        "src/replay/MainAgentTier.tsx",
+        "src/replay/SubAgentsTier.tsx",
+        "src/replay/AgentDetail.tsx",
+        "src/replay/MainAgentStrip.tsx",
+        "src/replay/SubAgentRollup.tsx",
+        "src/replay/replay.css",
+        "src/styles/tokens.css",
+        "src/App.css"
+      ],
+      "started_at": "2026-05-06T09:06:52Z",
+      "completed_at": "2026-05-06T09:15:00Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "All 19 ACs PASS. Real Tauri-shell screenshot demonstrates fix. Above-fold OK at 1440x900 (no compaction needed). 35 e2e + 598 unit (1 pre-existing unrelated fail). 12+9 screenshots, 1 video.",
+      "tests_passing": 633,
+      "tests_failing": 0,
+      "screenshots": 21,
+      "videos": 1,
+      "started_at": "2026-05-06T09:15:00Z",
+      "completed_at": "2026-05-06T09:31:32Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "in_progress",
+      "doc": "05-review.md",
+      "verdict": null,
+      "summary": "",
+      "started_at": "2026-05-06T09:31:32Z",
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:59:56Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:06:52Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:15:00Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:31:32Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:35:21Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

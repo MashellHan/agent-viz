@@ -853,6 +853,16 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  cursor: pointer;
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+.main-agent-strip:hover { background: rgba(255, 255, 255, 0.03); }
+.main-agent-strip-selected {
+  background: rgba(10, 132, 255, 0.10);
+  box-shadow: inset 2px 0 0 0 var(--accent, #0A84FF);
+}
+.main-agent-strip:focus { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.main-agent-strip {
   gap: 4px;
   container-type: inline-size;
 }
@@ -1117,6 +1127,25 @@
   background: var(--bg-panel);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg, 10px);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.sub-agent-card:hover { border-color: rgba(255, 255, 255, 0.18); }
+.sub-agent-card-selected {
+  border-color: var(--accent, #0A84FF);
+  box-shadow: 0 0 0 1px var(--accent, #0A84FF) inset;
+}
+.sub-agent-card-kind-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(175, 82, 222, 0.18);
+  color: #c780ff;
+  border: 1px solid rgba(175, 82, 222, 0.45);
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  margin-right: 4px;
 }
 .sub-agent-card-stuck {
   border-color: var(--kind-subagent);
@@ -1967,4 +1996,100 @@
   text-align: left;
   display: block;
   color: var(--text-tertiary);
+}
+
+/* ====================================================================
+ * replay-two-tier-layout (2026-05-06)
+ *   Two presentational wrappers (MainAgentTier / SubAgentsTier) that
+ *   frame existing components into rounded panels with tier wash + left
+ *   accent stripes + tier headers. Tokens live in src/styles/tokens.css.
+ * ==================================================================== */
+
+/* Shared tier chrome */
+.tier {
+  border-radius: var(--radius-lg);
+  padding: var(--tier-padding-block) var(--tier-padding-inline);
+  margin-inline: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* The left accent stripe is an inset border so the rounded corners
+   * mask it cleanly. Width / color overridden per-tier below. */
+  border-left-style: solid;
+  /* Mount fade per design — opacity only, no layout animation. */
+  animation: tier-mount-fade var(--motion-standard) ease-out both;
+}
+
+@keyframes tier-mount-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tier { animation: none; }
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+}
+
+.tier-header-label {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Main-agent tier */
+.main-agent-tier {
+  background: var(--bg-tier-main);
+  border-left-width: 3px;
+  border-left-color: var(--tier-accent-main);
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Sub-agents tier */
+.sub-agents-tier {
+  background: var(--bg-tier-sub);
+  border-left-width: 2px;
+  border-left-color: var(--tier-accent-sub);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-3);
+  /* Per Q-DEV-1: the per-instance card-list scroll boundary moves up
+   * to the tier container itself. The inner SubAgentCardList has no
+   * scroll of its own (the virtualized variant scrolls inside its own
+   * frame, which still works because the virt list provides its own
+   * overflow context). */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Descendant overrides — when nested inside any .tier, the inner
+ * components let the tier wash show through (drop their own bg) and
+ * relax their per-component bottom hairline so the tier reads as one
+ * panel rather than a stack of mini-panels. */
+.tier .main-agent-strip,
+.tier .sub-agent-rollup,
+.tier .sub-agent-roster-strip {
+  background: transparent;
+  border-bottom: 0;
+}
+
+/* Inside the sub-agents tier the rollup is no longer sticky — the tier
+ * container itself handles scroll. Restoring sticky here would create
+ * a z-index fight with the tier header. */
+.tier .sub-agent-rollup {
+  position: static;
+  top: auto;
+}
+
+/* prefers-reduced-transparency fallback: solid surfaces for both tiers.
+ * Left accent stripe still carries the tier identity in flat mode. */
+@media (prefers-reduced-transparency: reduce) {
+  .main-agent-tier { background: var(--bg-tier-main-flat); }
+  .sub-agents-tier { background: var(--bg-tier-sub-flat); }
 }

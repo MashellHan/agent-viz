@@ -128,6 +128,20 @@
   --lane-label-strip-h: 32px;
   --flow-node-radius: 6px;
   --flow-cluster-chip-h: 18px;
+
+  /* —— replay-two-tier-layout (2026-05-06) ——
+   * Tier wash tints + accent stripes + outer padding for the
+   * <MainAgentTier> / <SubAgentsTier> rounded-panel chrome. See
+   * docs/DESIGN-SYSTEM.md § replay-two-tier-layout and
+   * docs/features/replay-two-tier-layout/02-design.md. */
+  --bg-tier-main: color-mix(in srgb, var(--accent) 4%, var(--bg-panel));
+  --bg-tier-sub: color-mix(in srgb, var(--text-tertiary) 4%, var(--bg-panel));
+  --bg-tier-main-flat: var(--gray-2);
+  --bg-tier-sub-flat: var(--gray-2);
+  --tier-accent-main: var(--accent);
+  --tier-accent-sub: var(--text-tertiary);
+  --tier-padding-block: var(--space-3);
+  --tier-padding-inline: var(--space-3);
 }
 
 :root[data-theme='dark'] {

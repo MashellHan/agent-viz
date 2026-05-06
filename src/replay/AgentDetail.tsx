@@ -20,12 +20,21 @@ import { useReplayStore } from './store';
 import { SessionHeader } from './SessionHeader';
 import { MainAgentStrip } from './MainAgentStrip';
 import { CurrentActionBlock } from './CurrentActionBlock';
+import { MainAgentTier } from './MainAgentTier';
+import { SubAgentsTier } from './SubAgentsTier';
 import { SubAgentRollup } from './SubAgentRollup';
 import { SubAgentRosterStrip } from './SubAgentRosterStrip';
 import { SubAgentCardList } from './SubAgentCardList';
 import { FilesTouchedPanel } from './FilesTouchedPanel';
 import { ActivityMiniStrip } from './ActivityMiniStrip';
 import { deriveSubAgents } from './selectors/deriveSubAgents';
+import { deriveSidebarTab, type SidebarTab } from './selectors/deriveSidebarTab';
+
+const TAB_LABEL: Record<SidebarTab, string> = {
+  active: 'ACTIVE',
+  idle: 'IDLE',
+  ended: 'ENDED',
+};
 
 interface Props {
   sessions: Session[];
@@ -105,24 +114,38 @@ export function AgentDetail({
 
   if (!session) return null;
 
+  const tab = deriveSidebarTab(session);
+  const headerBadge = (
+    <span
+      className={`main-agent-status badge badge-${tab}`}
+      data-testid="main-agent-status"
+      data-tab={tab}
+      aria-label={`main agent ${tab}`}
+    >
+      <span className="t-micro badge-label">{TAB_LABEL[tab]}</span>
+    </span>
+  );
+
   return (
     <div className="agent-detail" data-testid="agent-detail">
       <SessionHeader session={session} spans={spans} />
-      <MainAgentStrip session={session} spans={spans} now={now} />
-      <CurrentActionBlock spans={spans} now={now} />
-      <SubAgentRollup subAgents={subAgents} />
-      <SubAgentRosterStrip
-        roles={agentRoster}
-        subAgents={subAgents}
-        now={now ?? Date.now()}
-      />
-      <div className="agent-detail-cards" data-testid="agent-detail-cards">
+      <MainAgentTier headerBadge={headerBadge}>
+        <MainAgentStrip session={session} spans={spans} now={now} insideTier />
+        <CurrentActionBlock spans={spans} now={now} />
+      </MainAgentTier>
+      <SubAgentsTier>
+        <SubAgentRollup subAgents={subAgents} />
+        <SubAgentRosterStrip
+          roles={agentRoster}
+          subAgents={subAgents}
+          now={now ?? Date.now()}
+        />
         <SubAgentCardList
           subAgents={subAgents}
           now={now ?? Date.now()}
           onOpenReplay={onOpenSubAgentInReplay}
         />
-      </div>
+      </SubAgentsTier>
       <FilesTouchedPanel spans={spans} now={now ?? Date.now()} />
       <ActivityMiniStrip spans={spans} now={now ?? Date.now()} />
     </div>

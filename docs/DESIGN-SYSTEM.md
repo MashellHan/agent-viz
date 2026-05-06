@@ -1685,3 +1685,258 @@ No new shortcuts. Cards are non-interactive in iter-1; the `Esc` cascade,
 - **No animated card breathing / glow.** Active dot pulse is sufficient
   liveness signal; full-card animation would compete with the
   `<CurrentActionBlock>` text updates above.
+
+---
+
+## replay-two-tier-layout (2026-05-06) — tier-container family
+
+The Replay session-detail page is a **two-tier topology** (parent main agent
++ team of sub-agents). To make that hierarchy read at a glance,
+`<MainAgentTier>` and `<SubAgentsTier>` wrap their respective inner
+components in rounded-panel chrome with distinct background washes, left-
+edge accent stripes, and loud uppercase tier headers. **No new color
+primitives, no new type tokens.** Two new wash recipes + two stripe-color
+aliases + two padding aliases + a flat-mode fallback for
+`prefers-reduced-transparency`.
+
+### New tokens — tier wash recipes
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg-tier-main` | `color-mix(in srgb, var(--accent) 4%, var(--bg-panel))` | Background of `<MainAgentTier>`. Subtle blue cast — the main-agent tier is the protagonist of the page, so its wash leans toward the canonical macOS system-blue identity. |
+| `--bg-tier-sub` | `color-mix(in srgb, var(--text-tertiary) 4%, var(--bg-panel))` | Background of `<SubAgentsTier>`. Calm gray cast — the sub-agents tier is the secondary subject; using `--text-tertiary` as the mix base avoids competing with `--kind-subagent` orange already used inside the tier. |
+| `--bg-tier-main-flat` | `var(--gray-2)` | `prefers-reduced-transparency` fallback for `--bg-tier-main`. Solid neutral elevation. The left accent stripe carries tier identity in flat mode. |
+| `--bg-tier-sub-flat` | `var(--gray-2)` | Counterpart fallback for `--bg-tier-sub`. |
+
+The 4 % mix is **locked**. Verified against the inner
+`<CurrentActionBlock>` 10 % kind-tint: the inner block's background is
+mixed against `--bg-panel` (not against the parent tier wash) and fully
+covers the wash beneath it, so the kind-tint reads at its designed
+strength without compounding. 6 % begins to compete with the inner
+block; 8 % loses the rounded-panel reading on the gray sub-agents tier.
+
+### New tokens — tier accent stripes
+
+| Token | Aliases | Width | Use |
+|---|---|---|---|
+| `--tier-accent-main` | `var(--accent)` | **3 px** `border-left` | Main-agent tier left identity stripe. Heavier stripe = primary subject. |
+| `--tier-accent-sub` | `var(--text-tertiary)` | **2 px** `border-left` | Sub-agents tier left identity stripe. Thinner = secondary subject. |
+
+The width difference (3 vs 2 px) is the secondary signal beyond color.
+The eye reads "thicker stripe = more important" without instruction
+(matches the macOS Activity Monitor process-tree convention).
+`--kind-subagent` (orange) was rejected for the sub-agents tier accent
+to avoid a "double-orange" reading with the orange `subagent_dispatch`
+spans inside the tier.
+
+### New tokens — tier padding rhythm
+
+| Token | Value | Use |
+|---|---|---|
+| `--tier-padding-block` | `var(--space-3)` (12 px) | Outer top + bottom padding of both tier containers. |
+| `--tier-padding-inline` | `var(--space-3)` (12 px) | Outer left + right padding of both tier containers. The 3 px / 2 px left accent stripe is *inset* (border-left), so the visible content column starts `--tier-padding-inline` past the stripe. |
+
+Inner vertical gaps between a tier's children (header → strip, strip →
+block, etc.) use `--space-2` (8 px). Inter-tier gap (between the two
+tier containers — the topology breathing room) uses `--space-4` (16 px).
+
+If QA finds a vertical-budget overflow at 1440 × 900 (first sub-agent
+card clipping below the fold), the **fallback compaction** is to drop
+`--tier-padding-block` from 12 px → 8 px (saves 16 px total) and
+optionally tighten select inner gaps from 8 px → 4 px. Apply only when
+measured overflow > 0; do not apply preemptively.
+
+### Tier-header typography
+
+**No new token.** Tier headers reuse `--type-micro` (11 px / 14 px,
+0.02em letter-spacing, uppercase) with a one-property override:
+`font-weight: 600` (instead of the default 500). Color
+`--text-secondary`. This gives the tier header visible "punch" versus
+the existing 500-weight uppercase labels inside the inner components
+(kind label in `<CurrentActionBlock>`, role name in roster cards), and
+the hierarchy reads top-down: tier header (11 / 600) > kind / role
+label (11 / 500) > body text (13 / 400).
+
+### Components
+
+#### `MainAgentTier` (NEW)
+
+Pure presentational wrapper. Composes `<MainAgentStrip>` and
+`<CurrentActionBlock>` into a single visually-grouped panel.
+
+- Container: `--bg-tier-main` background, `--radius-lg` corners,
+  3 px solid `--tier-accent-main` border-left, `--tier-padding-block`
+  vertical, `--tier-padding-inline` horizontal.
+- Margin: 12 px top (below SessionHeader), 16 px bottom (the topology
+  gap above SubAgentsTier).
+- First child = tier header row (28 px): `MAIN AGENT` label
+  (`--type-micro` weight 600, `--text-secondary`, uppercase) + inline
+  status `<Badge>`. `data-testid="main-agent-tier-header"`,
+  `id="main-agent-tier-label"`.
+- Inner gaps between tier children: `--space-2`.
+- Inner components (`<MainAgentStrip>`, `<CurrentActionBlock>`) get
+  `background: transparent` when nested via descendant selector
+  `.tier .main-agent-strip` so the tier wash shows through.
+- `<section aria-labelledby="main-agent-tier-label">`.
+- `data-testid="main-agent-tier"`.
+- Mount motion: `opacity 0 → 1` over `--motion-standard`, ease-out.
+  `prefers-reduced-motion` clamps to 1 frame.
+
+#### `SubAgentsTier` (NEW)
+
+Pure presentational wrapper. Composes `<SubAgentRollup>`,
+`<SubAgentRosterStrip>`, and `<SubAgentCardList>`.
+
+- Container: `--bg-tier-sub` background, `--radius-lg`, 2 px
+  `--tier-accent-sub` border-left, shared `--tier-padding-*`.
+- Margin: 16 px top (the topology gap), 12 px bottom.
+- First child = tier header row (28 px): `SUB-AGENTS` label, same
+  typography as main-agent tier header (AC12 — both headers MUST
+  match in font / letter-spacing / case). No badge.
+  `data-testid="sub-agents-tier-header"`, `id="sub-agents-tier-label"`.
+- Scroll boundary: `overflow-y: auto` on the tier container so the
+  card list scrolls inside the tier with the header / rollup / roster
+  staying above. The legacy `agent-detail-cards` wrapper either
+  disappears or becomes a `display: contents` shim.
+- Inner components get `background: transparent` when nested.
+- `<section aria-labelledby="sub-agents-tier-label">`.
+- `data-testid="sub-agents-tier"`.
+- Mount motion same as main-agent tier (fades in simultaneously).
+
+#### `MainAgentStrip` (modified — minor)
+
+- The visible `MAIN AGENT` text node is replaced by a visually-hidden
+  `<span class="visually-hidden">MAIN AGENT</span>` (preserves AT
+  semantics; visible label is now in the tier header).
+- When nested in `.tier`, background becomes `transparent` (descendant
+  selector). Outside a tier, retains its `--bg-panel`. No regression
+  to standalone test renders.
+
+#### `SubAgentRollup` (modified — minor)
+
+- The leading `SUB-AGENTS` prefix label inside the rollup body is
+  dropped. The tier header carries the identity now. Filter pills
+  start at the left edge of the inner content column.
+- Same `transparent` background trick when nested in `.tier`.
+
+#### `SubAgentRosterStrip` (modified — minor)
+
+- Same `transparent` background trick when nested. No other changes.
+
+### Cross-tier rhythm (the 4-slot pattern)
+
+Both tiers compose the same 4 slots so the user learns the pattern once:
+
+| Slot | Main-agent tier | Sub-agents tier |
+|---|---|---|
+| 1. Tier header (loud, identity) | `MAIN AGENT` + status badge | `SUB-AGENTS` |
+| 2. Aggregate (calm) | `<MainAgentStrip>` counters | `<SubAgentRollup>` filter pills |
+| 3. Live focal | `<CurrentActionBlock>` | `<SubAgentRosterStrip>` |
+| 4. Drill-in | (none, iter-1) | `<SubAgentCardList>` |
+
+Future surfaces that introduce additional tiers (e.g. an Insights view)
+should follow this same 4-slot composition for cross-feature consistency.
+
+### What we deliberately did NOT add
+
+- **No new color primitives.** Both tier washes derive from existing
+  semantic tokens (`--accent`, `--text-tertiary`) via `color-mix`.
+- **No new type tokens.** Tier headers reuse `--type-micro` with a
+  weight override.
+- **No new motion tokens.** The tier mount fade reuses
+  `--motion-standard`.
+- **No tier-header icons.** The existing `KindIcon` vocabulary is for
+  *actions*; inventing agent-tier glyphs would open a thread that doesn't
+  ship the layout fix. Text-only headers are sufficient.
+- **No sticky tier headers** when the card list scrolls inside the
+  sub-agents tier. The whole tier scrolls together; sticky introduces
+  z-index and stacking questions worth deferring.
+- **No collapsible tiers.** Always-expanded in iter-1. Adding a
+  chevron is a separate UX question (defaults per persona, animation
+  budget, keyboard semantics).
+- **No tier-level action menu.** All controls remain inline on their
+  existing components.
+
+---
+
+## Inspector-agent-conversation extensions (2026-05-06)
+
+Added during the `inspector-agent-conversation` feature. Two patterns
+promoted to cross-feature reuse: `ResizeHandle` (any side panel that
+exposes width drag) and `IdentityBadge` (any surface that needs to call
+out main-vs-sub agent identity above-the-fold).
+
+### `ResizeHandle` (NEW — cross-feature pattern)
+
+Standard treatment for vertical drag-to-resize edges on side panels.
+First adopted by `inspector-agent-conversation`. Use anywhere a panel
+exposes a width (or, rotated, a height) drag affordance.
+
+Anatomy:
+- Outer hit zone: 8 px wide, anchored to the panel's edge with -4 px
+  overhang so the user can grab from just outside the panel.
+  `cursor: col-resize`, `role="separator"`, `aria-orientation="vertical"`,
+  `tabIndex={0}`, `aria-valuemin/max/now`, `aria-label="Resize <panel>"`.
+- Inner stripe child: 1 px at rest (`--border-strong` @ 0.6),
+  2 px on hover / focus / drag (`--accent` @ 0.7 → 0.9 active).
+- Transition: `--motion-micro` on width, color, opacity. Reduced motion
+  clamps to instant.
+- Keyboard: `←/→` ±16 px, `Shift+←/→` ±64 px, `Home`/`End` to min/max.
+- Double-click: snap to component-defined default.
+
+Why hairline-with-rest-stripe and not a 3-dot grip glyph: matches
+macOS first-party panels (Finder column splitter, Mail thread, Xcode
+utility area). Discoverability comes from the always-visible 1 px
+stripe + the wide hit zone, not from a foreign visual primitive.
+
+Tokens: `--border-strong`, `--accent`, `--focus-ring`,
+`--motion-micro`. No new tokens introduced.
+
+Reference implementation: `src/inspector/inspector.css`
+`.inspector-resize` + `.inspector-resize-stripe` (see
+`docs/features/inspector-agent-conversation/02-design.md` §5).
+
+### `IdentityBadge` (NEW — cross-feature pattern)
+
+A small uppercase pill that calls out an agent's role (main vs. sub)
+in chrome where the user needs persistent identity above-the-fold.
+First adopted by `inspector-agent-conversation`'s Inspector header.
+Reusable on any list row, header, or status surface where main/sub
+distinction matters.
+
+Anatomy:
+- Height: 22 px. Padding: 0 8 px. Radius: `--radius-sm` (4 px).
+- Typography: `--type-micro` weight 700, uppercase, letter-spacing 0.10em.
+- Variants:
+  - `main`: bg `--accent` @ 13%, fg `--accent`, border 1 px `--accent` @ 45%.
+  - `sub`:  bg `--violet` @ 13%, fg `--violet`, border 1 px `--violet` @ 45%.
+- Trailing text after the pill is rendered by the consumer (the
+  agent's specific label, e.g. `subagent · designer`), not inside the pill.
+- AT semantics: `aria-label="Main agent"` / `aria-label="Sub-agent"`
+  on the wrapping element so screen readers speak it as a phrase, not
+  a string of letters.
+
+Why a small inline pill and not a full-width tinted strip: the
+`PartialParseBanner` already owns the full-width strip slot at the top
+of the right pane. A second strip would dilute that signal and waste
+vertical real estate in panels whose primary failure mode is
+"not enough room to read."
+
+Tokens: `--accent`, `--accent-soft` (alias for `--accent` @ 13%),
+`--violet`, `--type-micro`, `--radius-sm`. Two semantic alias
+triplets recommended for future themability:
+
+| Token              | Maps to                          | Use |
+|--------------------|----------------------------------|-----|
+| `--badge-main-bg`  | `--accent` @ 13% (`--accent-soft`) | Main-agent badge fill |
+| `--badge-main-fg`  | `--accent`                       | Main-agent badge text + border |
+| `--badge-main-bd`  | `--accent` @ 45%                 | Main-agent badge border |
+| `--badge-sub-bg`   | `--violet` @ 13%                 | Sub-agent badge fill |
+| `--badge-sub-fg`   | `--violet`                       | Sub-agent badge text |
+| `--badge-sub-bd`   | `--violet` @ 45%                 | Sub-agent badge border |
+
+Cross-reference: distinct from `Badge` (status pill —
+live/idle/waiting/ended) and `SourceBadge` (adapter chip —
+claude-code/codex-cli/cursor-agent). Identity, status, and source are
+three orthogonal axes; each has its own pill family. Lists and headers
+may compose all three side-by-side.
