@@ -10,6 +10,7 @@
  * Roles map to canonical names case-insensitively (matches deriveRoleStatus).
  */
 import type { SubAgentDerived } from './deriveSubAgents';
+import { OTHER_ROLE_KEY } from './deriveRoleStatus';
 
 function normalizeRole(name: string): string {
   return name.trim().toLowerCase();
@@ -22,6 +23,7 @@ export function deriveRoleToActiveDispatch(
   const out = new Map<string, string[]>();
   // Initialize empty arrays so callers can safely .get(role) for any role.
   for (const r of roles) out.set(r, []);
+  out.set(OTHER_ROLE_KEY, []);
 
   // Build a lookup: lower-cased role → original casing (first wins).
   const canonical = new Map<string, string>();
@@ -34,8 +36,11 @@ export function deriveRoleToActiveDispatch(
     if (sa.status !== 'active' && sa.status !== 'stuck') continue;
     const key = normalizeRole(sa.agentType);
     const role = canonical.get(key);
-    if (!role) continue;
-    out.get(role)!.push(sa.id);
+    if (role) {
+      out.get(role)!.push(sa.id);
+    } else {
+      out.get(OTHER_ROLE_KEY)!.push(sa.id);
+    }
   }
 
   return out;

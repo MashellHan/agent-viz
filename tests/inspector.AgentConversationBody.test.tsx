@@ -15,10 +15,16 @@ import { render, act, fireEvent } from '@testing-library/react';
 import type { Span } from '../src/types/agent';
 
 // Mock IPC before importing the component so its initial fetch resolves
-// to the spans we control.
+// to the spans we control. Default getSessionSpans serves `fetchedSpans`
+// for every sessionId; tests can swap to a per-session map by assigning
+// `spansBySession` (key by sessionId).
 const fetchedSpans: Span[] = [];
+const spansBySession: Map<string, Span[]> = new Map();
 vi.mock('../src/ipc/sessions', () => ({
-  getSessionSpans: vi.fn(async () => fetchedSpans.slice()),
+  getSessionSpans: vi.fn(async (sid: string) => {
+    if (spansBySession.has(sid)) return spansBySession.get(sid)!.slice();
+    return fetchedSpans.slice();
+  }),
   onSessionUpdated: vi.fn(async () => () => {}),
 }));
 
@@ -37,6 +43,7 @@ function mkSpan(id: string, ts: number, text = 'hello'): Span {
 
 beforeEach(() => {
   fetchedSpans.length = 0;
+  spansBySession.clear();
 });
 
 async function flush() {
@@ -75,6 +82,55 @@ describe('AgentConversationBody — empty state', () => {
     );
     await flush();
     expect(container.textContent).toContain('No turns yet — waiting for first message.');
+  });
+});
+
+describe('AgentConversationBody — sub-agent empty-state variants (B3)', () => {
+  function mkDispatch(id: string, ts: number, opts: { childSessionId?: string }): Span {
+    return {
+      id,
+      sessionId: 's',
+      timestamp: ts,
+      isSidechain: false,
+      action: {
+        kind: 'subagent_dispatch',
+        childSessionId: opts.childSessionId,
+        agentType: 'dev',
+        prompt: 'do the thing',
+      },
+      raw: {},
+    } as Span;
+  }
+
+  it('renders the no-child variant with dispatch preview when dispatch lacks childSessionId', async () => {
+    fetchedSpans.push(mkDispatch('disp-1', Date.now(), {}));
+    const { getByTestId } = render(
+      <AgentConversationBody sessionId="s" agentId="disp-1" />,
+    );
+    await flush();
+    const empty = getByTestId('agent-convo-empty');
+    expect(empty.getAttribute('data-variant')).toBe('no-child');
+    // Dispatch row preview is rendered (so the user sees the prompt).
+    expect(getByTestId('agent-convo-dispatch-preview')).toBeTruthy();
+  });
+
+  it('renders the zero-turns variant when child loaded but no spans returned', async () => {
+    fetchedSpans.push(
+      mkDispatch('disp-2', Date.now(), { childSessionId: 'child-empty' }),
+    );
+    // Per-session map: explicitly serve [] for the child.
+    spansBySession.set('s', [
+      mkDispatch('disp-2', Date.now(), { childSessionId: 'child-empty' }),
+    ]);
+    spansBySession.set('child-empty', []);
+    const { getByTestId } = render(
+      <AgentConversationBody sessionId="s" agentId="disp-2" />,
+    );
+    // Allow the dispatch fetch + the child-session fetch to settle.
+    await flush();
+    await flush();
+    const empty = getByTestId('agent-convo-empty');
+    expect(empty.getAttribute('data-variant')).toBe('zero-turns');
   });
 });
 

@@ -14,6 +14,7 @@ import { memo, useMemo } from 'react';
 import type { SubAgentDerived } from './selectors/deriveSubAgents';
 import {
   deriveRoleStatus,
+  OTHER_ROLE_KEY,
   type RoleStatus,
 } from './selectors/deriveRoleStatus';
 import { deriveRoleToActiveDispatch } from './selectors/deriveRoleToActiveDispatch';
@@ -55,6 +56,28 @@ export function SubAgentRosterStrip({ roles, subAgents, now }: Props) {
     setSelection({ kind: 'agent', sessionId, agentId: id });
   };
 
+  // OTHER bucket — non-canonical agentTypes aggregated into a single
+  // synthetic card at the right end of the strip. Hidden when empty so the
+  // strip never carries a permanent placeholder.
+  const otherStatus = statusByRole.get(OTHER_ROLE_KEY);
+  const canonicalSet = useMemo(
+    () => new Set(roles.map((r) => r.trim().toLowerCase())),
+    [roles],
+  );
+  const otherAgentTypes = useMemo(() => {
+    if (!otherStatus) return '';
+    const counts = new Map<string, number>();
+    for (const sa of subAgents) {
+      const k = sa.agentType.trim().toLowerCase();
+      if (k && canonicalSet.has(k)) continue;
+      const label = sa.agentType.trim() || 'subagent';
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([t, n]) => (n > 1 ? `${t} ×${n}` : t))
+      .join(', ');
+  }, [otherStatus, subAgents, canonicalSet]);
+
   return (
     <section
       className="sub-agent-roster-strip"
@@ -78,6 +101,18 @@ export function SubAgentRosterStrip({ roles, subAgents, now }: Props) {
           />
         );
       })}
+      {otherStatus && (
+        <RoleCard
+          key={OTHER_ROLE_KEY}
+          role={OTHER_ROLE_KEY}
+          displayLabel="OTHER"
+          status={otherStatus}
+          now={nowMs}
+          liveCount={(activeByRole.get(OTHER_ROLE_KEY) ?? []).length}
+          onClick={() => onRoleClick(OTHER_ROLE_KEY)}
+          tooltipBucket={otherAgentTypes}
+        />
+      )}
     </section>
   );
 }
@@ -92,6 +127,10 @@ const FALLBACK_IDLE: RoleStatus = {
 
 interface RoleCardProps {
   role: string;
+  /** Optional override for the visible label; defaults to role.toUpperCase().
+   *  Used by the synthetic OTHER aggregator card so the label reads "OTHER"
+   *  instead of the synthetic key. */
+  displayLabel?: string;
   status: RoleStatus;
   now: number;
   /** inspector-agent-conversation: number of currently-live (active+stuck)
@@ -99,17 +138,33 @@ interface RoleCardProps {
    *  dispatch in the Inspector. */
   liveCount: number;
   onClick: () => void;
+  /** OTHER card: comma-separated list of agent types in the bucket;
+   *  surfaced in the title attribute so the user can see what's aggregated. */
+  tooltipBucket?: string;
 }
 
-const RoleCard = memo(function RoleCard({ role, status, now, liveCount, onClick }: RoleCardProps) {
+const RoleCard = memo(function RoleCard({
+  role,
+  displayLabel,
+  status,
+  now,
+  liveCount,
+  onClick,
+  tooltipBucket,
+}: RoleCardProps) {
   const action = status.currentAction;
   const meta = action ? KIND_META[action.kind] : null;
   const Icon = meta?.icon;
+  const visibleLabel = displayLabel ?? role.toUpperCase();
+  const ariaName = displayLabel ? displayLabel.toLowerCase() : role;
 
-  const ariaLabel = `${role}, ${status.state}${
+  const ariaLabel = `${ariaName}, ${status.state}${
     action ? `, ${action.kindLabel} ${action.summary}` : ''
   }`;
 
+  // active card body shows ×N when count >=2 OR when this is the OTHER card
+  // and total bucket size is >=2 (helps the user see how many agents are
+  // hidden behind the aggregator).
   const showCount = status.state === 'active' && status.count >= 2;
   const countLabel =
     status.count > COUNT_CAP ? `×${COUNT_CAP}+` : `×${status.count}`;
@@ -131,9 +186,12 @@ const RoleCard = memo(function RoleCard({ role, status, now, liveCount, onClick 
   let titleText: string | undefined;
   if (action) titleText = `${action.kindLabel}: ${action.summary}`;
   if (liveCount >= 2) {
-    titleText = `${role} has ${liveCount} active instances. Pick one from the cards below to inspect its conversation.`;
+    titleText = `${ariaName} has ${liveCount} active instances. Pick one from the cards below to inspect its conversation.`;
   } else if (liveCount === 0 && status.state === 'idle') {
-    titleText = `${role} has no active instances yet.`;
+    titleText = `${ariaName} has no active instances yet.`;
+  }
+  if (tooltipBucket) {
+    titleText = `${tooltipBucket} — click cards below to inspect.`;
   }
 
   return (
@@ -161,7 +219,7 @@ const RoleCard = memo(function RoleCard({ role, status, now, liveCount, onClick 
           data-state={status.state}
           aria-hidden
         />
-        <span className="role-card-name t-micro">{role.toUpperCase()}</span>
+        <span className="role-card-name t-micro">{visibleLabel}</span>
         {showCount && (
           <span
             className="role-card-count-badge t-micro"
@@ -172,7 +230,12 @@ const RoleCard = memo(function RoleCard({ role, status, now, liveCount, onClick 
         )}
       </header>
       <div className="role-card-body t-meta">
-        {status.state === 'idle' || !action ? (
+        {status.state === 'active' && !action ? (
+          // Defensive (AC7 fallback): active state but currentAction null
+          // (data race or empty child session). Still render a non-em-dash
+          // body so the active card never reads as "—".
+          <span className="role-card-summary t-secondary">working…</span>
+        ) : status.state === 'idle' || !action ? (
           <span className="role-card-em-dash t-tertiary" aria-hidden>
             —
           </span>

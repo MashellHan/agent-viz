@@ -6,7 +6,7 @@
 :root {
   --inspector-w-default: 560px;
   --inspector-w-min: 320px;
-  --inspector-w-max: 1100px;
+  --inspector-w-max: 1600px;
   --inspector-rail-w: 32px;
   --inspector-header-h: 44px;
   --inspector-agent-header-h: 48px;
@@ -158,12 +158,12 @@
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
-  color: var(--text-body);
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 .convo-row-summary {
-  color: var(--text-body);
+  color: var(--text-primary);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -519,6 +519,66 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .agent-convo-jump-pill { transition: none; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+ * replay-content-density §B3: three honest empty states.
+ * loading | no-child | zero-turns | main-empty.
+ * ────────────────────────────────────────────────────────────────────── */
+.agent-convo-empty-loading,
+.agent-convo-empty-no-child,
+.agent-convo-empty-zero-turns {
+  padding: 18px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.agent-convo-empty-copy {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+.agent-convo-empty-secondary {
+  margin: 0;
+  color: var(--text-tertiary);
+}
+.agent-convo-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.agent-convo-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.agent-convo-skeleton-row {
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: agent-convo-skel-shimmer 1.4s linear infinite;
+}
+@keyframes agent-convo-skel-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-convo-skeleton-row { animation: none; }
+}
+.agent-convo-dispatch-preview {
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+  margin-top: 4px;
 }
 
 /* Roster role-card clickable affordance */

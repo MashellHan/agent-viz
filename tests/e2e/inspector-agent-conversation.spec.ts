@@ -4,7 +4,7 @@
  *
  * Acceptance criteria covered (see 00-spec.md, 26 ACs):
  *   AC1-AC8  — Resize handle: hit zone, drag, persistence, default 560,
- *              clamp 320..1100, keyboard, dblclick reset.
+ *              clamp 320..1600, keyboard, dblclick reset.
  *   AC9-AC14 — Selection wiring: MainAgentStrip, SubAgentCard, RosterStrip
  *              (1-active vs 0/multi), auto-follow guard, Esc clear, Flow node click.
  *   AC15-AC22 — Conversation header (badge, label, count, breadcrumb), body,
@@ -53,7 +53,7 @@ async function expectWidth(page: Page, expected: number, opts: { tolerance?: num
 
 // ─── Resize handle (B1, AC1-AC8) ──────────────────────────────────────────
 test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => {
-  test('AC1/AC5/AC6: handle exists with role=separator, default width 560, valuemin/max 320/1100', async ({ page }) => {
+  test('AC1/AC5/AC6: handle exists with role=separator, default width 560, valuemin/max 320/1600', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('/');
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
@@ -63,7 +63,7 @@ test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => 
     await expect(handle).toHaveAttribute('role', 'separator');
     await expect(handle).toHaveAttribute('aria-orientation', 'vertical');
     await expect(handle).toHaveAttribute('aria-valuemin', '320');
-    await expect(handle).toHaveAttribute('aria-valuemax', '1100');
+    await expect(handle).toHaveAttribute('aria-valuemax', '1600');
     await expectWidth(page, 560);
     await expect(handle).toHaveAttribute('aria-valuenow', '560');
   });
@@ -102,8 +102,8 @@ test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => 
     await expectWidth(page, 720);
   });
 
-  test('AC6: width clamps to [320, 1100]', async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 900 });
+  test('AC6: width clamps to [320, 1600]', async ({ page }) => {
+    await page.setViewportSize({ width: 2000, height: 900 });
     await page.goto('/');
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
     await page.evaluate(() => window.localStorage.setItem('agent-viz.inspector.width', '99'));
@@ -113,11 +113,11 @@ test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => 
     await page.evaluate(() => window.localStorage.setItem('agent-viz.inspector.width', '5000'));
     await page.reload();
     await expect(page.getByTestId('inspector')).toBeVisible();
-    await expectWidth(page, 1100);
+    await expectWidth(page, 1600);
   });
 
   test('AC7: keyboard resize ←/→/Home/End on focused handle', async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.setViewportSize({ width: 2000, height: 900 });
     await page.goto('/');
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
     const handle = page.getByTestId('inspector-resize');
@@ -129,17 +129,17 @@ test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => 
     await page.keyboard.press('Home');
     await expectWidth(page, 320);
     await page.keyboard.press('End');
-    await expectWidth(page, 1100);
+    await expectWidth(page, 1600);
   });
 
   test('AC8: double-click resets to default 560', async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.setViewportSize({ width: 2000, height: 900 });
     await page.goto('/');
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
     const handle = page.getByTestId('inspector-resize');
     await handle.focus();
     await page.keyboard.press('End');
-    await expectWidth(page, 1100);
+    await expectWidth(page, 1600);
     await handle.dblclick();
     await expectWidth(page, 560);
   });

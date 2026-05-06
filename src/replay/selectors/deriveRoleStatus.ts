@@ -29,6 +29,13 @@ import { KIND_META } from '../../components/KindIcon';
 import { deriveLastAction } from './deriveLastAction';
 
 export const ROLE_COOL_DOWN_MS = 30_000;
+/**
+ * Synthetic role key used for the "OTHER" aggregator card
+ * (replay-content-density §B2 / Q-DESIGN-2). When sub-agents with
+ * `agentType` outside the canonical roster exist, the strip renders a
+ * 6th card at the right end whose status aggregates them all.
+ */
+export const OTHER_ROLE_KEY = '__other__';
 
 export type RoleState = 'idle' | 'active' | 'recently-finished' | 'error';
 
@@ -68,7 +75,23 @@ function findReturnTs(spans: Span[]): { ts: number; ok: boolean } | null {
 }
 
 function summarizeForCard(spans: Span[]): RoleCurrentAction | null {
-  const last = deriveLastAction(spans);
+  // Iter-2 (replay-content-density B2 fix / QA bug 2): when the sub-agent's
+  // span set includes child-session spans (isSidechain=true) AND a parent
+  // dispatch span, the dispatch's `subagent_dispatch` kind is "visible" but
+  // the child action is not (deriveLastAction filters isSidechain). The
+  // dispatch's "SUBAGENT → dev" then wins, defeating the spec's terminal-
+  // style summary. Lift the sidechain filter and exclude the dispatch
+  // meta-event so the child action surfaces as intended.
+  const lifted = spans
+    .filter((s) => s.action.kind !== 'subagent_dispatch')
+    .map<Span>((s) => (s.isSidechain ? { ...s, isSidechain: false } : s));
+  let last = deriveLastAction(lifted);
+  if (!last) {
+    // Fallback: nothing visible after lifting — fall back to the original
+    // span set so we still emit *something* (the dispatch label is better
+    // than null, e.g. when child preload hasn't happened yet).
+    last = deriveLastAction(spans);
+  }
   if (!last) return null;
   return {
     kind: last.kind,
@@ -90,9 +113,13 @@ export function deriveRoleStatus(
 
   // Bucket sub-agents by canonical role.
   const byRole = new Map<string, SubAgentDerived[]>();
+  const otherBucket: SubAgentDerived[] = [];
   for (const sa of subAgents) {
     const key = normalizeRole(sa.agentType);
-    if (!canonical.has(key)) continue;
+    if (!key || !canonical.has(key)) {
+      otherBucket.push(sa);
+      continue;
+    }
     const arr = byRole.get(key) ?? [];
     arr.push(sa);
     byRole.set(key, arr);
@@ -102,80 +129,87 @@ export function deriveRoleStatus(
   for (const role of roles) {
     const key = normalizeRole(role);
     const buckets = byRole.get(key) ?? [];
-    if (buckets.length === 0) {
-      out.set(role, {
-        state: 'idle',
-        count: 0,
-        lastSeenAt: null,
-        currentAction: null,
-        errorSummary: null,
-      });
-      continue;
-    }
+    out.set(role, computeBucketStatus(buckets, now));
+  }
 
-    // active wins over everything else.
-    const actives = buckets.filter(
-      (sa) => sa.status === 'active' || sa.status === 'stuck',
-    );
-    let lastSeenAt = 0;
-    for (const sa of buckets) if (sa.lastActivityAt > lastSeenAt) lastSeenAt = sa.lastActivityAt;
-
-    if (actives.length > 0) {
-      // Pick the most-recent active for currentAction summary.
-      let chosen = actives[0];
-      for (const sa of actives) {
-        if (sa.lastActivityAt > chosen.lastActivityAt) chosen = sa;
-      }
-      out.set(role, {
-        state: 'active',
-        count: actives.length,
-        lastSeenAt,
-        currentAction: summarizeForCard(chosen.spans),
-        errorSummary: null,
-      });
-      continue;
-    }
-
-    // No actives — look at the most-recent terminated bucket.
-    let mostRecent = buckets[0];
-    for (const sa of buckets) {
-      if (sa.lastActivityAt > mostRecent.lastActivityAt) mostRecent = sa;
-    }
-
-    if (mostRecent.status === 'failed') {
-      out.set(role, {
-        state: 'error',
-        count: 0,
-        lastSeenAt,
-        currentAction: summarizeForCard(mostRecent.spans),
-        errorSummary: mostRecent.title,
-      });
-      continue;
-    }
-
-    if (mostRecent.status === 'done') {
-      const ret = findReturnTs(mostRecent.spans);
-      const finishedAt = ret?.ts ?? mostRecent.lastActivityAt;
-      if (now - finishedAt < ROLE_COOL_DOWN_MS) {
-        out.set(role, {
-          state: 'recently-finished',
-          count: 0,
-          lastSeenAt,
-          currentAction: summarizeForCard(mostRecent.spans),
-          errorSummary: null,
-        });
-        continue;
-      }
-    }
-
-    out.set(role, {
-      state: 'idle',
-      count: 0,
-      lastSeenAt,
-      currentAction: summarizeForCard(mostRecent.spans),
-      errorSummary: null,
-    });
+  // Synthetic OTHER bucket — only emitted when non-canonical sub-agents
+  // exist. Consumer (<SubAgentRosterStrip>) renders this as a 6th card at
+  // the right end. Hidden when bucket is empty so the strip never carries
+  // a permanent "—" placeholder.
+  if (otherBucket.length > 0) {
+    out.set(OTHER_ROLE_KEY, computeBucketStatus(otherBucket, now));
   }
 
   return out;
+}
+
+function computeBucketStatus(
+  buckets: SubAgentDerived[],
+  now: number,
+): RoleStatus {
+  if (buckets.length === 0) {
+    return {
+      state: 'idle',
+      count: 0,
+      lastSeenAt: null,
+      currentAction: null,
+      errorSummary: null,
+    };
+  }
+  const actives = buckets.filter(
+    (sa) => sa.status === 'active' || sa.status === 'stuck',
+  );
+  let lastSeenAt = 0;
+  for (const sa of buckets) if (sa.lastActivityAt > lastSeenAt) lastSeenAt = sa.lastActivityAt;
+
+  if (actives.length > 0) {
+    let chosen = actives[0];
+    for (const sa of actives) {
+      if (sa.lastActivityAt > chosen.lastActivityAt) chosen = sa;
+    }
+    return {
+      state: 'active',
+      count: actives.length,
+      lastSeenAt,
+      currentAction: summarizeForCard(chosen.spans),
+      errorSummary: null,
+    };
+  }
+
+  let mostRecent = buckets[0];
+  for (const sa of buckets) {
+    if (sa.lastActivityAt > mostRecent.lastActivityAt) mostRecent = sa;
+  }
+
+  if (mostRecent.status === 'failed') {
+    return {
+      state: 'error',
+      count: 0,
+      lastSeenAt,
+      currentAction: summarizeForCard(mostRecent.spans),
+      errorSummary: mostRecent.title,
+    };
+  }
+
+  if (mostRecent.status === 'done') {
+    const ret = findReturnTs(mostRecent.spans);
+    const finishedAt = ret?.ts ?? mostRecent.lastActivityAt;
+    if (now - finishedAt < ROLE_COOL_DOWN_MS) {
+      return {
+        state: 'recently-finished',
+        count: 0,
+        lastSeenAt,
+        currentAction: summarizeForCard(mostRecent.spans),
+        errorSummary: null,
+      };
+    }
+  }
+
+  return {
+    state: 'idle',
+    count: 0,
+    lastSeenAt,
+    currentAction: summarizeForCard(mostRecent.spans),
+    errorSummary: null,
+  };
 }

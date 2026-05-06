@@ -29,6 +29,7 @@ import { FilesTouchedPanel } from './FilesTouchedPanel';
 import { ActivityMiniStrip } from './ActivityMiniStrip';
 import { deriveSubAgents } from './selectors/deriveSubAgents';
 import { deriveSidebarTab, type SidebarTab } from './selectors/deriveSidebarTab';
+import { useChildSessionPreloader } from './useChildSessionPreloader';
 
 const TAB_LABEL: Record<SidebarTab, string> = {
   active: 'ACTIVE',
@@ -129,9 +130,40 @@ export function AgentDetail({
 
   const spans = session ? spansBySession?.get(session.id) ?? [] : [];
 
+  // Iter-2 (B1+B2 fix): eagerly preload live sub-agent child sessions into
+  // the replay store so deriveCurrentActionDisplay's `parent-drilled` branch
+  // and the role-card body's terminal-style action both resolve. Without
+  // this, App.tsx's `spansBySession` only carries the parent and child
+  // selectors fall through to the dispatch-prompt fallback.
+  useChildSessionPreloader(session?.id ?? null, spans, now);
+
+  // Merge any preloaded child-session spans into the array passed to
+  // deriveSubAgents. deriveSubAgents groups child spans by sessionId
+  // (line 104 in deriveSubAgents.ts), so adding the in-store child spans
+  // here is sufficient for the active role-card body to surface the
+  // child's most-recent action instead of the dispatch span.
+  const mergedSpans = useMemo(() => {
+    if (!session || !spansBySession) return spans;
+    const childIds = new Set<string>();
+    for (const sp of spans) {
+      if (sp.action.kind === 'subagent_dispatch' && sp.action.childSessionId) {
+        childIds.add(sp.action.childSessionId);
+      }
+    }
+    if (childIds.size === 0) return spans;
+    const out = spans.slice();
+    for (const cid of childIds) {
+      const childSpans = spansBySession.get(cid);
+      if (childSpans && childSpans.length > 0) {
+        out.push(...childSpans);
+      }
+    }
+    return out;
+  }, [session, spans, spansBySession]);
+
   const subAgents = useMemo(
-    () => (session ? deriveSubAgents(session, spans, now ?? Date.now()) : []),
-    [session, spans, now],
+    () => (session ? deriveSubAgents(session, mergedSpans, now ?? Date.now()) : []),
+    [session, mergedSpans, now],
   );
 
   if (!session) return null;
@@ -153,7 +185,12 @@ export function AgentDetail({
       <SessionHeader session={session} spans={spans} />
       <MainAgentTier headerBadge={headerBadge}>
         <MainAgentStrip session={session} spans={spans} now={now} insideTier />
-        <CurrentActionBlock spans={spans} now={now} />
+        <CurrentActionBlock
+          spans={spans}
+          now={now}
+          spansBySession={spansBySession}
+          parentSessionId={session.id}
+        />
       </MainAgentTier>
       <SubAgentsTier>
         <SubAgentRollup subAgents={subAgents} />

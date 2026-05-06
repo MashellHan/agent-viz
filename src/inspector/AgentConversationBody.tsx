@@ -7,26 +7,40 @@
  *   - `agentId === 'main'`           → main agent (parent session, !isSidechain)
  *   - `agentId === <dispatchSpanId>` → sub-agent (child session spans)
  *
- * Behavior (inspector-agent-conversation):
- *   - Pinned-only auto-scroll: if the user is within 32 px of the bottom, new
- *     turns scroll the container to the bottom (instant — `scrollTop =
- *     scrollHeight`, `scroll-behavior: auto`). If the user has scrolled up,
- *     new turns instead increment a counter and surface a `↓ N new` pill;
- *     clicking the pill jumps to bottom and resets the counter.
- *   - Optional `chromeless` prop suppresses the in-component header so the
- *     Inspector can render its own `<InspectorAgentHeader>` (the only consumer
- *     today). Default `false` preserves backward compatibility.
- *   - Scroll container is focusable (`tabIndex=0`, `aria-label="Conversation
- *     transcript"`) so PgUp/PgDn work immediately. On agent change, focus
- *     moves to the container.
- *   - Empty-state copy: "No turns yet — waiting for first message."
+ * replay-content-density §B3 changes:
+ *   - Lazy-fetches the child session via `getSessionSpans(childSessionId)`
+ *     when the dispatch references a child not present in the parent's
+ *     frame cache. Keyed cache by (parentSessionId, agentId) for the
+ *     lifetime of the selection — second click on the same agent is
+ *     instant (Q-DEV-1: kept local to the body, not hoisted into the
+ *     store, to keep store responsibilities narrow).
+ *   - Three honest empty-states replace the single misleading
+ *     "No turns yet — waiting for first message." copy:
+ *       1. Loading transcript… (skeleton rows; while child-session fetch
+ *          in flight)
+ *       2. No child session was ever recorded (dispatch row preview at
+ *          70% opacity)
+ *       3. Child session loaded, zero non-meta spans
+ *     Each variant carries a status badge mirroring the sub-agent card
+ *     so the user knows in <1s why the body is empty.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Span } from '../types/agent';
+import { deriveState } from '../types/agent';
 import { getSessionSpans, onSessionUpdated } from '../ipc/sessions';
 import { summarizeSpan } from '../replay/flow/FlowNodeDom';
+import { useReplayStore } from '../replay/store';
+import { deriveSubAgentStatus, type SubAgentStatus } from '../replay/selectors/deriveSubAgentStatus';
 
 const PINNED_THRESHOLD_PX = 32;
+
+const STATUS_LABEL: Record<SubAgentStatus | 'active', string> = {
+  active: 'ACTIVE',
+  done: 'DONE',
+  failed: 'FAILED',
+  stuck: 'STUCK',
+  idle: 'IDLE',
+};
 
 interface Props {
   sessionId: string;
@@ -37,6 +51,14 @@ interface Props {
 
 export function AgentConversationBody({ sessionId, agentId, chromeless }: Props) {
   const [spans, setSpans] = useState<Span[]>([]);
+  // replay-content-density B3.2: lazy-fetched child session spans, keyed by
+  // childSessionId. Persists for the component's lifetime (re-mount on
+  // selection change clears it via useState) so a re-render doesn't re-fetch.
+  const [childSpans, setChildSpans] = useState<Span[]>([]);
+  const [childFetchState, setChildFetchState] = useState<
+    'idle' | 'loading' | 'loaded'
+  >('idle');
+
   useEffect(() => {
     let cancelled = false;
     let unlisten: (() => void) | null = null;
@@ -62,6 +84,68 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
   }, [sessionId]);
 
   const isMain = agentId === 'main';
+
+  // Find the dispatch span (sub-agent only) and its referenced child session.
+  const dispatch = useMemo<Span | null>(() => {
+    if (isMain) return null;
+    return spans.find((s) => s.id === agentId) ?? null;
+  }, [spans, agentId, isMain]);
+
+  const childSessionId =
+    dispatch && dispatch.action.kind === 'subagent_dispatch'
+      ? dispatch.action.childSessionId
+      : undefined;
+
+  // Lazy-fetch the child session if needed. Triggered when (a) dispatch
+  // exists, (b) childSessionId is set, (c) no spans with that sessionId
+  // are already in the parent's frame cache.
+  useEffect(() => {
+    if (isMain) return;
+    if (!childSessionId) {
+      setChildFetchState('idle');
+      setChildSpans([]);
+      return;
+    }
+    const inCache = spans.some((s) => s.sessionId === childSessionId);
+    if (inCache) {
+      // Parent's frame cache already has them — no IPC fetch needed.
+      setChildFetchState('loaded');
+      return;
+    }
+    let cancelled = false;
+    setChildFetchState('loading');
+    getSessionSpans(childSessionId)
+      .then((s) => {
+        if (cancelled) return;
+        setChildSpans(s);
+        setChildFetchState('loaded');
+      })
+      .catch(() => {
+        if (!cancelled) setChildFetchState('loaded');
+      });
+    // Subscribe to live updates for the child session too so an in-flight
+    // sub-agent's transcript continues to grow while the user watches.
+    let unlisten: (() => void) | null = null;
+    onSessionUpdated((sid) => {
+      if (sid !== childSessionId) return;
+      getSessionSpans(childSessionId)
+        .then((s) => {
+          if (!cancelled) setChildSpans(s);
+        })
+        .catch(() => {});
+    })
+      .then((u) => {
+        if (cancelled) u();
+        else unlisten = u;
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (unlisten) unlisten();
+    };
+  }, [isMain, childSessionId, spans]);
+
+  // Resolve the agent's spans for rendering.
   const { label, kindLabel, agentSpans } = useMemo(() => {
     if (isMain) {
       const own = spans
@@ -70,15 +154,18 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
         .sort((a, b) => a.timestamp - b.timestamp);
       return { label: 'Main session', kindLabel: 'MAIN AGENT' as const, agentSpans: own };
     }
-    const dispatch = spans.find((s) => s.id === agentId);
     let agentType = '';
-    let childId: string | undefined;
     if (dispatch && dispatch.action.kind === 'subagent_dispatch') {
       agentType = dispatch.action.agentType ?? '';
-      childId = dispatch.action.childSessionId;
     }
-    const child = childId ? spans.filter((s) => s.sessionId === childId) : [];
-    const own = (dispatch ? [dispatch, ...child] : child)
+    // Prefer the parent frame-cache child-spans (when present), then
+    // overlay lazy-fetched childSpans (for sub-agents whose child JSONL
+    // wasn't co-loaded).
+    const inCacheChild = childSessionId
+      ? spans.filter((s) => s.sessionId === childSessionId)
+      : [];
+    const merged = inCacheChild.length > 0 ? inCacheChild : childSpans;
+    const own = (dispatch ? [dispatch, ...merged] : merged)
       .slice()
       .sort((a, b) => a.timestamp - b.timestamp);
     return {
@@ -86,14 +173,35 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
       kindLabel: 'SUB AGENT' as const,
       agentSpans: own,
     };
-  }, [spans, agentId, isMain]);
+  }, [spans, childSpans, childSessionId, agentId, isMain, dispatch]);
+
+  // Derive sub-agent status (for the empty-state badge mirror).
+  const sessionMeta = useReplayStore((s) =>
+    s.sessions.get(sessionId) ? null : null,
+  );
+  void sessionMeta;
+  const subAgentStatus: SubAgentStatus | null = useMemo(() => {
+    if (isMain) return null;
+    if (!dispatch) return null;
+    // Determine parent liveness — pull session metadata via the store's
+    // selectedSessionId path. Since the store keyed sessions are frame
+    // caches, not Session metadata, we approximate parentLive by checking
+    // whether there's any span newer than 5 minutes ago. (The same
+    // heuristic underpins replay-page-refactor-v2's STUCK rule.)
+    const now = Date.now();
+    const newest = spans.reduce((m, s) => Math.max(m, s.timestamp), 0);
+    const parentLive = now - newest < 5 * 60_000;
+    const merged = childSessionId
+      ? [...spans.filter((s) => s.sessionId === childSessionId), ...childSpans]
+      : [];
+    const own = [dispatch, ...merged];
+    return deriveSubAgentStatus(own, parentLive, now);
+  }, [isMain, dispatch, spans, childSpans, childSessionId]);
 
   // Pinned-only auto-scroll state machine.
   const scrollRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(true);
   const [pillCount, setPillCount] = useState(0);
-  // Track the last span count we observed pinned at, so when a new turn
-  // arrives we can decide between scrolling-to-bottom vs. incrementing pill.
   const prevLenRef = useRef(0);
 
   const scrollToBottom = () => {
@@ -107,7 +215,6 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
     setPinned(true);
     setPillCount(0);
     prevLenRef.current = 0;
-    // Defer focus + scroll a tick so the DOM has the new rows.
     queueMicrotask(() => {
       scrollToBottom();
       scrollRef.current?.focus({ preventScroll: true });
@@ -121,7 +228,6 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
     prevLenRef.current = len;
     if (delta <= 0) return;
     if (pinned) {
-      // Jump instantly.
       scrollToBottom();
       setPillCount(0);
     } else {
@@ -137,7 +243,6 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
     setPinned((prev) => {
       if (prev === nowPinned) return prev;
       if (nowPinned) {
-        // Re-pinned: clear pill.
         setPillCount(0);
       }
       return nowPinned;
@@ -149,6 +254,27 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
     setPinned(true);
     setPillCount(0);
   };
+
+  // Resolve the empty-state variant. Per spec §B3.3 / design §3.a-c:
+  //   - 'loading'        : sub-agent + dispatch known + childFetchState=loading
+  //   - 'no-child'       : sub-agent + dispatch present + childSessionId is undefined
+  //   - 'zero-turns'     : sub-agent + child loaded with zero non-meta spans
+  //   - 'main-empty'     : main agent + zero spans (preserve old behavior)
+  //   - null (no banner) : we have content
+  type EmptyVariant = 'loading' | 'no-child' | 'zero-turns' | 'main-empty';
+  const emptyVariant: EmptyVariant | null = useMemo(() => {
+    if (agentSpans.length > 1) return null;
+    if (isMain) {
+      return agentSpans.length === 0 ? 'main-empty' : null;
+    }
+    if (!dispatch) return null;
+    if (childFetchState === 'loading') return 'loading';
+    if (!childSessionId) return 'no-child';
+    // childSessionId set + fetch resolved (or in cache) but no extra spans
+    // beyond the dispatch row → zero non-meta turns recorded.
+    if (agentSpans.length <= 1) return 'zero-turns';
+    return null;
+  }, [agentSpans.length, isMain, dispatch, childFetchState, childSessionId]);
 
   return (
     <div className="agent-convo" data-testid="agent-conversation">
@@ -176,10 +302,12 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
         style={{ scrollBehavior: 'auto', position: 'relative' }}
         onScroll={onScroll}
       >
-        {agentSpans.length === 0 ? (
-          <div className="agent-convo-empty t-meta">
-            No turns yet — waiting for first message.
-          </div>
+        {emptyVariant ? (
+          <EmptyState
+            variant={emptyVariant}
+            status={subAgentStatus}
+            dispatch={dispatch}
+          />
         ) : (
           agentSpans.map((s) => <ConvoRow key={s.id} span={s} />)
         )}
@@ -196,6 +324,103 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
           ↓ {pillCount > 99 ? '99+' : pillCount} new
         </button>
       </div>
+    </div>
+  );
+}
+
+void deriveState; // imported to keep symbol available for future use
+
+interface EmptyStateProps {
+  variant: 'loading' | 'no-child' | 'zero-turns' | 'main-empty';
+  status: SubAgentStatus | null;
+  dispatch: Span | null;
+}
+
+function EmptyState({ variant, status, dispatch }: EmptyStateProps) {
+  const badge = status ? (
+    <span
+      className={`agent-convo-empty-badge badge badge-${status}`}
+      data-testid="agent-convo-empty-badge"
+      data-status={status}
+    >
+      <span className="t-micro badge-label">{STATUS_LABEL[status]}</span>
+    </span>
+  ) : null;
+
+  if (variant === 'main-empty') {
+    return (
+      <div
+        className="agent-convo-empty t-meta"
+        data-testid="agent-convo-empty"
+        data-variant="main-empty"
+      >
+        No turns yet — waiting for first message.
+      </div>
+    );
+  }
+
+  if (variant === 'loading') {
+    return (
+      <div
+        className="agent-convo-empty agent-convo-empty-loading"
+        data-testid="agent-convo-empty"
+        data-variant="loading"
+      >
+        <div className="agent-convo-skeleton" aria-hidden>
+          <div className="agent-convo-skeleton-row" style={{ width: '60%' }} />
+          <div className="agent-convo-skeleton-row" style={{ width: '80%' }} />
+          <div className="agent-convo-skeleton-row" style={{ width: '40%' }} />
+        </div>
+        <p className="agent-convo-empty-copy t-meta">
+          Loading transcript… {badge}
+        </p>
+        <p className="agent-convo-empty-secondary t-meta t-tertiary">
+          Fetching child session log from disk.
+        </p>
+      </div>
+    );
+  }
+
+  if (variant === 'no-child') {
+    return (
+      <div
+        className="agent-convo-empty agent-convo-empty-no-child"
+        data-testid="agent-convo-empty"
+        data-variant="no-child"
+      >
+        <p className="agent-convo-empty-copy t-body">
+          This sub-agent finished without a separate conversation log. Only
+          the dispatch turn was recorded. {badge}
+        </p>
+        <p className="agent-convo-empty-secondary t-meta t-tertiary">
+          Showing dispatch turn below.
+        </p>
+        {dispatch && (
+          <div
+            className="agent-convo-dispatch-preview"
+            data-testid="agent-convo-dispatch-preview"
+            style={{ opacity: 0.7 }}
+          >
+            <ConvoRow span={dispatch} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // zero-turns
+  return (
+    <div
+      className="agent-convo-empty agent-convo-empty-zero-turns"
+      data-testid="agent-convo-empty"
+      data-variant="zero-turns"
+    >
+      <p className="agent-convo-empty-copy t-body">
+        This sub-agent has no recorded turns yet. {badge}
+      </p>
+      <p className="agent-convo-empty-secondary t-meta t-tertiary">
+        Either it never spoke, or the log file is empty.
+      </p>
     </div>
   );
 }

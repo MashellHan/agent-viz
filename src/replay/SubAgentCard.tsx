@@ -50,6 +50,10 @@ interface Props {
   titleSource?: TitleSource;
   /** Click handler for "Open in Replay" — wired by parent. */
   onOpenReplay?: (id: string) => void;
+  /** Click on the card body — opens sub-agent conversation in Inspector. */
+  onSelect?: (id: string) => void;
+  /** Whether this card is the currently selected agent in the Inspector. */
+  selected?: boolean;
 }
 
 function fmtRel(ms: number): string {
@@ -69,6 +73,8 @@ export function SubAgentCard({
   compact,
   titleSource,
   onOpenReplay,
+  onSelect,
+  selected,
 }: Props) {
   const { id, title, agentType, ordinal, taskDescription, status, lastActivityAt, filesTouched } =
     subAgent;
@@ -85,6 +91,7 @@ export function SubAgentCard({
     'sub-agent-card',
     `sub-agent-card-${status}`,
     compact ? 'sub-agent-card-compact' : null,
+    selected ? 'sub-agent-card-selected' : null,
   ]
     .filter(Boolean)
     .join(' ');
@@ -95,8 +102,10 @@ export function SubAgentCard({
         className={className}
         data-testid="sub-agent-card"
         data-status={status}
+        data-selected={selected ? 'true' : 'false'}
         role="article"
         aria-label={`sub-agent ${title}`}
+        onClick={() => onSelect?.(id)}
       >
         <span
           className={`badge badge-${status}`}
@@ -124,7 +133,10 @@ export function SubAgentCard({
           type="button"
           className="sub-agent-card-open"
           data-testid="card-open-replay"
-          onClick={() => onOpenReplay?.(id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenReplay?.(id);
+          }}
           aria-label="open in replay"
         >
           →
@@ -141,10 +153,18 @@ export function SubAgentCard({
       className={className}
       data-testid="sub-agent-card"
       data-status={status}
+      data-selected={selected ? 'true' : 'false'}
       role="article"
       aria-label={`sub-agent ${title}`}
+      onClick={() => onSelect?.(id)}
     >
       <div className="sub-agent-card-header">
+        <span
+          className="sub-agent-card-kind-badge t-micro"
+          data-testid="sub-agent-card-kind"
+        >
+          SUB AGENT
+        </span>
         <span
           className={`badge badge-${status}`}
           data-testid="card-status"
@@ -225,7 +245,10 @@ export function SubAgentCard({
           type="button"
           className="sub-agent-card-open t-meta"
           data-testid="card-open-replay"
-          onClick={() => onOpenReplay?.(id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenReplay?.(id);
+          }}
         >
           Open in Replay →
         </button>

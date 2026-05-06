@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { SubAgentCard } from '../src/replay/SubAgentCard';
 import type { SubAgentDerived } from '../src/replay/selectors/deriveSubAgents';
 
@@ -82,6 +82,30 @@ describe('SubAgentCard', () => {
   it('renders an Open in Replay button', () => {
     render(<SubAgentCard subAgent={base} now={NOW} />);
     expect(screen.getByTestId('card-open-replay')).toBeInTheDocument();
+  });
+
+  it('compact variant: clicking the card body invokes onSelect (B3a / AC13)', () => {
+    const onSelect = vi.fn();
+    render(<SubAgentCard subAgent={base} now={NOW} compact onSelect={onSelect} />);
+    fireEvent.click(screen.getByTestId('sub-agent-card'));
+    expect(onSelect).toHaveBeenCalledWith('d1');
+  });
+
+  it('compact variant: clicking the open button does NOT also fire onSelect (AC14)', () => {
+    const onSelect = vi.fn();
+    const onOpenReplay = vi.fn();
+    render(
+      <SubAgentCard
+        subAgent={base}
+        now={NOW}
+        compact
+        onSelect={onSelect}
+        onOpenReplay={onOpenReplay}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('card-open-replay'));
+    expect(onOpenReplay).toHaveBeenCalledWith('d1');
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it('passes title-source as a tooltip when provided via prop', () => {

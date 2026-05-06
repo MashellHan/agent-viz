@@ -332,6 +332,76 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   on the right-column surface; no overlap with the v0.4.4 / v0.4.5 left/
   main-column work.
 
+### replay-content-density — v0.4.7 hotfix (ADDED 2026-05-06, REGRESSION on v0.4.6)
+- **Why**: Real dogfood follow-up to the just-shipped `replay-page-refactor-v2`
+  + `inspector-agent-conversation`. Three concrete content-density failures
+  on the page that just got its layout right: (1) `<CurrentActionBlock>`
+  for the parent agent renders the literal string `subagent` because
+  `deriveLastAction` excludes sidechain spans and `summarize()` for
+  `subagent_dispatch` falls back to the empty `agentType` — meanwhile the
+  terminal shows the dispatched sub-agent's actual `Search(pattern: …)` /
+  `Read(src/styles/tokens.css)` / `+13 more tool uses`; (2) the new
+  `<SubAgentRosterStrip>` shows all 5 role cards as `—` even when an
+  agent is actively working, because `deriveRoleStatus` only matches
+  case-insensitive exact `agentType` and the canonical roster
+  (`pm/designer/dev/qa/reviewer`) doesn't catch `general-purpose` Task
+  dispatches; (3) clicking ANY of 10 stuck sub-agent cards leaves the
+  Inspector body empty — a regression on `inspector-agent-conversation`
+  (commit `cbf4dd3`/`18b8189`, shipped <1h before this report) caused by
+  three layered bugs: compact-variant `SubAgentCard` has no body click
+  handler, `<AgentConversationBody>` doesn't lazy-fetch the child session
+  JSONL when not in the parent's frame cache, and the empty-state copy
+  `"No turns yet — waiting for first message."` is misleading for
+  terminated sub-agents. Spec lands three coordinated fixes: (a) B1 —
+  CurrentActionBlock learns to drill into the most-active dispatched
+  sub-agent's latest tool call when the parent is waiting on a dispatch,
+  with a `<dispatch-stub> →` breadcrumb prefix; (b) B2 — active role cards
+  get an unmistakable accent ring + pulse + body row showing the real
+  current action, plus a synthetic `OTHER` aggregator card for
+  non-canonical agentTypes; (c) B3 — compact-variant card-body click,
+  lazy-load child session via existing `getSessionSpans` IPC, and three
+  honest empty-state copy variants (loading / no-child-session-recorded /
+  zero-turns) each with a mirrored status badge so the user knows in <1 s
+  why the transcript is empty. Page mission re-grounded: glanceable <2 s
+  monitoring of who is doing what across the agent team WITHOUT
+  alt-tabbing back to the terminal.
+- **Owner-ish hint**: UI-only, surgical. Touches `src/replay/
+  CurrentActionBlock.tsx` (drill-into-child branch),
+  `src/replay/selectors/deriveLastAction.ts` (or a new sibling selector
+  `deriveCurrentAction.ts` that knows about sidechains),
+  `src/replay/selectors/deriveRoleStatus.ts` (synthetic OTHER fallback),
+  `src/replay/SubAgentRosterStrip.tsx` (active accent ring + body row
+  always populated when active), `src/replay/SubAgentCard.tsx`
+  (compact-variant card-body onClick), `src/inspector/
+  AgentConversationBody.tsx` (lazy-fetch + 3-way empty-state copy +
+  mirrored status badge). No backend changes, no new IPC, no new Tauri
+  commands. Possibly one new selector for the parent→active-child
+  resolution.
+- **Complexity**: M (surface area is small but the lazy-fetch + 3 empty
+  states + drill-into-child semantics need to land coordinated).
+- **Source**: User dogfood feedback 2026-05-06 (screenshot-grounded, 3
+  concrete issues, partial regression on a feature shipped <1h earlier).
+- **Spec**: `docs/features/replay-content-density/00-spec.md` (24 ACs;
+  AC1–AC6 B1 CurrentActionBlock drill-in, AC7–AC12 B2 roster density,
+  AC13–AC20 B3 inspector populated incl. real-Tauri-shell hero on the
+  10-stuck-cards bug repro, AC21–AC24 cross-cutting + regression guards)
+- **Competitors**: `docs/features/replay-content-density/01-competitors.md`
+  (6 deep references: Claude Code terminal + open Anthropic feature
+  request #48246 as the gravitational reference; Vibe Island as the
+  third-party benchmark cited in the issue; Temporal Web UI for
+  active-step pulse rendering; LangSmith for trace-inspector baseline +
+  cancelled-run empty-state gap; Arize Phoenix for empty-attribute panel
+  behaviour; Cursor IDE Composer for single-agent reference)
+- **Stacks on**: `replay-page-refactor-v2` (shipped, commit `18b8189`/
+  `cbf4dd3`) + `inspector-agent-conversation` (shipped, partial
+  regression). All three issues live on the v0.4.6 surface.
+- **Regression note**: Issue 3 (inspector empty on stuck-card click) is a
+  regression on `inspector-agent-conversation` AC11/AC12. Treat with
+  Sev-2 hotfix urgency. The other two issues are missed depth in
+  `replay-page-refactor-v2` rather than regressions per se — both
+  components shipped with the wrong empty-state strategy.
+
+
 
 > **Sequencing note**: All seven Now items are P0 and may run in parallel.
 > session-agent-detail is a v0.4.1 hotfix layered on top of the shipped
@@ -403,6 +473,61 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 
 ## Recently added
 - **2026-05-06 (inspector-agent-conversation)** — Surgical UX hotfix
+- **2026-05-06 (replay-content-density)** — Surgical hotfix on the
+  just-shipped `replay-page-refactor-v2` + `inspector-agent-conversation`
+  surfaces. Three concrete content-density failures from immediate user
+  dogfood (screenshot-grounded): (1) `<CurrentActionBlock>` for the parent
+  agent renders the literal string `subagent` because `deriveLastAction`
+  excludes sidechain spans and `summarize()` for `subagent_dispatch` falls
+  back to the empty `agentType`, while the terminal shows the dispatched
+  sub-agent's actual `Search(pattern: …)` / `Read(...)` / `+13 more tool
+  uses` stream; (2) the new `<SubAgentRosterStrip>` shows all 5 role cards
+  as `—` because `deriveRoleStatus` only does case-insensitive exact match
+  on `agentType` against the canonical `pm/designer/dev/qa/reviewer`
+  roster, missing `general-purpose` Task dispatches entirely; (3) clicking
+  ANY of 10 stuck sub-agent cards leaves the Inspector body empty —
+  partial regression on `inspector-agent-conversation` (commit `cbf4dd3`/
+  `18b8189`, shipped <1h before this report) due to three layered bugs:
+  compact-variant `SubAgentCard` has no body click handler,
+  `<AgentConversationBody>` doesn't lazy-fetch the child session JSONL
+  when not in the parent's frame cache, and the empty-state copy is
+  misleading for terminated sub-agents. Spec lands three coordinated
+  fixes — B1 CurrentActionBlock drill-into-active-child, B2 active role
+  card density + synthetic OTHER aggregator, B3 compact-variant click
+  wiring + lazy-fetch + 3-way honest empty-state copy with mirrored
+  status badge. 24 ACs (B1 6 / B2 6 / B3 8 / cross-cutting 4) including
+  a real-Tauri-shell repro of the 10-stuck-cards bug. 6 deep competitors:
+  Claude Code terminal itself + open Anthropic feature request
+  [#48246](https://github.com/anthropics/claude-code/issues/48246) as the
+  gravitational reference (the request is exactly what we're shipping;
+  we get there first because our JSONL data plane is already typed);
+  Vibe Island as the third-party benchmark cited in that issue; Temporal
+  Web UI for the dashed-pulse active-step rendering; LangSmith for the
+  trace-inspector baseline + the unaddressed cancelled-run empty-state
+  gap ([langsmith-sdk #2172](https://github.com/langchain-ai/langsmith-sdk/discussions/2172));
+  Arize Phoenix for empty-attribute panel behaviour ("instrumentation
+  gap, not a UI defect" — exactly the wrong stance for our user);
+  Cursor IDE Composer for the single-agent reference. Differentiation:
+  only one of the six combining a parent live-action panel that drills
+  into the dispatched sub-agent's actual tool calls + a fixed-roster
+  status board + a click-to-conversation inspector with three honest
+  empty-state copies — in one column. Closes the loop on three of the
+  last four shipped features (`replay-detail-redesign`,
+  `replay-page-refactor-v2`, `replay-two-tier-layout`,
+  `inspector-agent-conversation`) which currently render as decorative
+  chrome around empty content. Nothing bumped — runs in parallel with
+  the existing P0 set; touched files (`CurrentActionBlock.tsx`,
+  `deriveLastAction.ts`, `deriveRoleStatus.ts`,
+  `SubAgentRosterStrip.tsx`, `SubAgentCard.tsx`,
+  `AgentConversationBody.tsx`) are all UI-only and don't overlap with
+  perf-monitoring or replay-node-graph iter-3. Effort M (small surface
+  area but B1 drill-into-child + B3 lazy-fetch + 3 empty states need to
+  land coordinated). Top risk: B1 Q-DEV-3 — the drill-into-child logic
+  needs the child session's spans available to a selector running on
+  the parent's render, which may need either a wider IPC payload or a
+  cross-session selector pass; spec leans toward selector-only (no IPC
+  change) but flags for Dev confirmation.
+
   on the right-column Inspector after the just-specced
   `replay-two-tier-layout`. Three concrete failures from user dogfood:
   (1) drag-handle is a 4-px invisible strip with default 480 px width

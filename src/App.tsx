@@ -318,16 +318,40 @@ export default function App() {
   // the same hydrated frame cache the Replay shell uses. Re-deriving the
   // Map identity only when the active session's frame array changes keeps
   // referential stability for AgentDetail's useMemo.
+  //
+  // replay-content-density iter-2 (B1+B2 fix): also include any in-store
+  // session whose id appears as a `subagent_dispatch.childSessionId` on
+  // the active parent's spans, so deriveCurrentActionDisplay's
+  // `parent-drilled` branch and the role-card body can resolve. The
+  // `useChildSessionPreloader` hook in <AgentDetail> populates these
+  // entries; this memo merely surfaces them.
   const replayFrames = useReplayStore((s) =>
     s.activeSessionId ? s.sessions.get(s.activeSessionId)?.frames : undefined,
   );
+  // Subscribe to the whole sessions map so a preload write triggers a
+  // re-render that picks up the freshly-loaded child frames. Selector
+  // identity changes only when the Map identity changes (which our
+  // setFrames action guarantees by allocating a new Map).
+  const allReplaySessions = useReplayStore((s) => s.sessions);
   const spansBySession = useMemo(() => {
     const m = new Map<string, Span[]>();
     if (replayActiveSessionId && replayFrames) {
       m.set(replayActiveSessionId, replayFrames);
+      // Walk the parent's spans for live child dispatches; if the store
+      // already has those children loaded, surface them here.
+      for (const sp of replayFrames) {
+        if (sp.action.kind !== 'subagent_dispatch') continue;
+        const childId = sp.action.childSessionId;
+        if (!childId) continue;
+        if (m.has(childId)) continue;
+        const cached = allReplaySessions.get(childId);
+        if (cached?.frames && cached.frames.length > 0) {
+          m.set(childId, cached.frames);
+        }
+      }
     }
     return m;
-  }, [replayActiveSessionId, replayFrames]);
+  }, [replayActiveSessionId, replayFrames, allReplaySessions]);
 
   // When leaving Replay mode, clear replay state so re-entry re-hydrates
   // fresh. (This also stops the rAF play loop.)

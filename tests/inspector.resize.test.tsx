@@ -32,7 +32,7 @@ describe('Inspector resize handle — ARIA & semantics', () => {
     expect(handle.getAttribute('role')).toBe('separator');
     expect(handle.getAttribute('aria-orientation')).toBe('vertical');
     expect(handle.getAttribute('aria-valuemin')).toBe('320');
-    expect(handle.getAttribute('aria-valuemax')).toBe('1100');
+    expect(handle.getAttribute('aria-valuemax')).toBe('1600');
     expect(handle.getAttribute('aria-valuenow')).toBe('560');
     expect(handle.getAttribute('aria-label')).toBe('Resize inspector');
   });
@@ -68,10 +68,10 @@ describe('Inspector resize handle — keyboard', () => {
     expect(useReplayStore.getState().inspectorWidth).toBe(320);
   });
 
-  it('End snaps to max (1100)', () => {
+  it('End snaps to max (1600)', () => {
     const { getByTestId } = render(<Inspector mode="replay" />);
     fireEvent.keyDown(getByTestId('inspector-resize'), { key: 'End' });
-    expect(useReplayStore.getState().inspectorWidth).toBe(1100);
+    expect(useReplayStore.getState().inspectorWidth).toBe(1600);
   });
 
   it('keys clamp at min when widening past 320 from min', () => {
@@ -92,9 +92,9 @@ describe('Inspector resize handle — dblclick reset', () => {
 });
 
 describe('Inspector store — new defaults & clamps', () => {
-  it('setInspectorWidth clamps to new max=1100', () => {
+  it('setInspectorWidth clamps to new max=1600', () => {
     useReplayStore.getState().setInspectorWidth(2000);
-    expect(useReplayStore.getState().inspectorWidth).toBe(1100);
+    expect(useReplayStore.getState().inspectorWidth).toBe(1600);
   });
 
   it('setInspectorWidth clamps to min=320', () => {

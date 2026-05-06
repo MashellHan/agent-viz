@@ -1940,3 +1940,89 @@ live/idle/waiting/ended) and `SourceBadge` (adapter chip —
 claude-code/codex-cli/cursor-agent). Identity, status, and source are
 three orthogonal axes; each has its own pill family. Lists and headers
 may compose all three side-by-side.
+
+---
+
+## Replay-content-density extensions (NEW — replay-content-density, 2026-05-06)
+
+Hotfix iteration adding three semantic alias tokens, one cross-feature
+text-formatting pattern, and one note on `Badge` reuse. No new color
+values, no new motion, no new components.
+
+### New alias tokens
+
+| Token | Resolves to | Use |
+|---|---|---|
+| `--current-action-caption-color` | `--text-tertiary` | The "via dev →" attribution caption inside `CurrentActionBlock` when the parent's current action is drilled into a child sub-agent |
+| `--current-action-drilled-border` | `<active-kind-color> @ 35%` | 1 px border tint on `CurrentActionBlock` when in `parent-drilled` state. Color is resolved per-render from the child action's `KIND_META[kind].color`; alpha is the constant 35% (matches `--border-hairline-stuck` precedent) |
+| `--role-card-active-ring` | `--state-live` | 1 px outer ring (via `box-shadow: 0 0 0 1px var(--role-card-active-ring)`) on `RoleCard` when `status.state === 'active'`. Reuses the live-state green so users read it as "live", not "selected" — selection still uses `--focus-ring` (cyan accent) per the keyboard-focus contract |
+
+### Terminal-style action line (NEW pattern)
+
+A reusable single-line text format for "what is happening right now"
+surfaces. First adopted by `CurrentActionBlock` Row B and the active
+`RoleCard` body in `replay-content-density`. Use it anywhere the user
+needs to read a single tool call at a glance and recognize it as the
+same thing they would see in their terminal.
+
+Format:
+
+```
+KindLabel(args)
+```
+
+Where:
+- `KindLabel` is the verb-form name from the canonical kind table
+  (Title-case, NOT all-caps): `Read`, `Edit`, `Write`, `Bash`, `Grep`,
+  `Glob`, `Search`, `WebFetch`, `Task`, `Skill`, `MCP`, `Hook`,
+  `Todo`. The all-caps `--type-micro` chip form (`READ`, `EDIT`, …)
+  remains the taxonomy / badge form; the Title-case verb form is the
+  human-action form. The two coexist on the same surface (taxonomy
+  chip on the left, action line below).
+- `args` is the per-kind summary, mirroring the rules in
+  `deriveLastAction.summarize()`:
+
+| kind | args format |
+|---|---|
+| `file_read` / `file_edit` / `file_write` | workspace-relative path, left-ellipsised to fit |
+| `bash` | command (leading `$` stripped), right-ellipsised to fit |
+| `grep` / `glob` | `pattern: '<p>'` (mirrors terminal keyword form) |
+| `web_fetch` | `<host>/<first-segment>` |
+| `web_search` | query string |
+| `subagent_dispatch` | agentType, or first 24 chars of prompt, or `subagent` |
+| `subagent_return` | `ok` or `failed` |
+| `mcp_tool_call` | `<server>.<tool>` |
+| `skill_invoke` | skill name |
+| `hook_fired` | hook event name |
+| `todo_update` | `N items` |
+| `assistant_text` / `user_message` | first 60 chars, single line |
+
+Visual rules:
+- KindLabel renders in the kind's color (`KIND_META[kind].color`).
+- Parentheses and `args` render in `--text-body`.
+- Font: `--type-mono` (12 px / 18 px). The monospace cue is
+  deliberate: it tells the user "this is real, like what you see in
+  your shell" — closing the gap the user named verbatim
+  ("terminal 显示的更具体 但是软件里面简单 信息空洞").
+- Single line; CSS `text-overflow: ellipsis` for overflow. Hover
+  tooltip surfaces the full untruncated text.
+- When rendered inside a kind-tinted background wash (≤ 6% alpha
+  fill — the existing pattern), the contrast against `--text-body`
+  passes WCAG AA in both themes; verified for the
+  `CurrentActionBlock` adoption.
+
+### `Badge` — extended reuse note
+
+`Badge` (existing status pill — `live` / `idle` / `waiting` / `ended`
+/ `stuck` / `failed` / `done` / `active`) is now also used as a
+**status mirror** inside two surfaces beyond cards:
+
+1. Inside the `AgentConversationBody` empty-state slot — the badge
+   sits to the right of the empty-state copy and answers "why is
+   this transcript empty?" in <1 s.
+2. Inside `<InspectorAgentHeader>` — the badge mirrors the selected
+   sub-agent's card status at all times so the user can read status
+   from the inspector header without re-finding the card.
+
+The badge is rendered identically in all three locations (no new
+variant); only the placement is new. No new tokens.

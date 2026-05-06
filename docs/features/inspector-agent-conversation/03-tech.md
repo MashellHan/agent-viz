@@ -384,3 +384,75 @@ test was green only because it mounted `<ReplayShell>` directly.
 ### ARCHITECTURE_PROPOSAL (iter-3)
 **none.** Same keyboard-handler pattern, same store API. Flagged the
 shared-hook refactor as a possible follow-up but not required.
+
+---
+
+## Iteration 4 — body-text contrast + wider inspector (2026-05-06)
+
+User dogfood feedback after iter-3 ship:
+> "这个 panel 字体颜色看不清楚，另外可以让 panel 更宽一点"
+
+Two surgical fixes, no new behavior.
+
+### Fix A — Brighten body text contrast
+
+The conversation transcript body rendered message content with
+`color: var(--text-body)` (= dark `--gray-7` = `#d7d8dc` in dark mode).
+Against the inspector's near-black `#0E1B1F` background, that read as
+washed-out gray. Switched the two transcript body rules to
+`var(--text-primary)` (= `--gray-8` = `#f4f5f7` in dark mode), the
+brightest semantic foreground token already documented in
+`docs/DESIGN-SYSTEM.md` (line 57: "Titles, session id"). No new tokens.
+
+Metadata (timestamp / kind / duration via `.convo-ts`, `.convo-kind`,
+`.convo-dur`) intentionally stays at `--text-tertiary` /
+`--text-secondary` so the message body wins the visual hierarchy.
+
+**Token chosen:** `--text-primary` (`--gray-8`).
+
+### Fix B — Wider max width
+
+Bumped `INSPECTOR_WIDTH_MAX` from 1100 → **1600** (default unchanged at
+560, min unchanged at 320). Single source of truth via the existing
+`INSPECTOR_WIDTH_LIMITS` export propagates to the keyboard handler,
+ARIA attrs, and store clamp automatically.
+
+The known P3 — `flow-layout-redesign`'s `<1100 px` viewport
+auto-collapse — is unaffected; that's a viewport breakpoint, not the
+panel-max-width clamp. Tauri default window is 1600 wide so a 1600 px
+inspector now consumes the full window width if the user maxes it; if
+that becomes a usability issue we can revisit (capped to viewport
+minus a min center column). Not addressed here per Lead's call.
+
+**New clamp:** `{ default: 560, min: 320, max: 1600 }`.
+
+### Files changed (iter-4)
+- `src/replay/store.ts` — `INSPECTOR_WIDTH_MAX` 1100 → 1600 (and
+  comment).
+- `src/inspector/inspector.css` — `--inspector-w-max: 1100px` → `1600px`;
+  `.convo-row-text` and `.convo-row-summary` color
+  `var(--text-body)` → `var(--text-primary)`.
+- `tests/inspector.store.test.ts` — clamp test retargeted to
+  `[320, 1600]`.
+- `tests/inspector.resize.test.tsx` — `aria-valuemax`, `End` snap,
+  and store-clamp tests updated to 1600.
+- `tests/e2e/inspector-agent-conversation.spec.ts` — AC1/AC5/AC6, AC6
+  clamp, AC7 keyboard, AC8 dblclick all updated to assert 1600. Three
+  of those tests bumped viewport to 2000×900 so the 1600 max is
+  reachable without flex-container squeeze.
+- `docs/features/inspector-agent-conversation/00-spec.md` — AC6 / AC7
+  text + B1.4 prose updated with the new max.
+
+### Verification
+- `bun run typecheck` ✓
+- `bun run test` ✓ **641 / 641** (no count change; existing tests
+  retargeted in place).
+- `bun run build` ✓
+- `bunx playwright test inspector-agent-conversation` ✓ **19 / 19**.
+- Tauri shell rebuilt + reinstalled per project convention so the
+  user can verify both the contrast bump and the new draggable max
+  visually on the real artifact.
+
+### ARCHITECTURE_PROPOSAL (iter-4)
+**none.** No new tokens introduced (re-uses documented `--text-primary`).
+Width bump is a constant change, no API surface delta.

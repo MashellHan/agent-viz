@@ -118,7 +118,8 @@ widens, width persists to next launch.
    `Home`/`End` = min/max). Defers to existing `setInspectorWidth`
    clamping (320-900 px).
 4. Default width raised from **480 px → 560 px**. Min stays 320; max
-   raised from 900 → 1100 to accommodate large displays.
+   raised from 900 → 1100 (iter-1) → **1600** (iter-4, user feedback
+   "panel 更宽一点") to accommodate large displays.
 5. Width continues to persist to `localStorage` under
    `agent-viz.inspector.width` (keep existing key, no migration needed).
 6. Double-click on the handle resets to the new 560 px default.
@@ -209,10 +210,10 @@ contains a main agent + ≥3 sub-agents.
   quit Tauri, relaunch, panel reopens at 720 (within ±2 px).
 - [ ] **AC5** Default width on first run (cleared `localStorage`) is
   560 px, not 480.
-- [ ] **AC6** Width clamps at 320 (min) and 1100 (max). Drags past
+- [ ] **AC6** Width clamps at 320 (min) and 1600 (max, iter-4). Drags past
   bounds are absorbed silently.
 - [ ] **AC7** Keyboard resize: focus the handle, `→` widens by 16 px,
-  `Shift+→` by 64 px, `Home` snaps to 320, `End` to 1100.
+  `Shift+→` by 64 px, `Home` snaps to 320, `End` to 1600.
 - [ ] **AC8** Double-click on handle resets to 560 px.
 
 ### Selection wiring (B2)

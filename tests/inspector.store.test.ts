@@ -54,11 +54,11 @@ describe('inspector width', () => {
     expect(useReplayStore.getState().inspectorWidth).toBe(380);
   });
 
-  it('clamps to [320, 1100]', () => {
+  it('clamps to [320, 1600]', () => {
     useReplayStore.getState().setInspectorWidth(100);
     expect(useReplayStore.getState().inspectorWidth).toBe(320);
-    useReplayStore.getState().setInspectorWidth(1500);
-    expect(useReplayStore.getState().inspectorWidth).toBe(1100);
+    useReplayStore.getState().setInspectorWidth(2000);
+    expect(useReplayStore.getState().inspectorWidth).toBe(1600);
     useReplayStore.getState().setInspectorWidth(400);
     expect(useReplayStore.getState().inspectorWidth).toBe(400);
   });
