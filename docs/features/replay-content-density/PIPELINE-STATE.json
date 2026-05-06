@@ -3,9 +3,9 @@
   "slug": "replay-content-density",
   "brief": "Replay page content density fixes after iter-4 ship: (1) main-agent current-action card shows only 'subagent' — should show concrete step like terminal does (tool name, target, file path, brief result); (2) SUB-AGENTS roster strip (PM/DESIGNER/DEV/QA/REVIEWER) shows all '—' even when an agent is actively working — should highlight active role with current action snippet; (3) clicking any of the 10 stuck sub-agent cards shows empty inspector right panel — REGRESSION on inspector-agent-conversation: stuck/done/failed sub-agents must still route to AgentConversationBody and render their (possibly truncated) transcript or a clear empty-state.",
   "started_at": "2026-05-06T10:50:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "pm",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
