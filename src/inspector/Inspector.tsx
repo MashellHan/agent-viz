@@ -14,13 +14,23 @@
  *   header (44 px) → identity card → body (NodeBody) → actions → context peek
  * Reuses iter-3 `step-identity-card`, `step-actions-row`, `step-context-row`
  * styles 1:1 — only the chrome (header bar) is new.
+ *
+ * inspector-agent-conversation extensions:
+ *   - When `selection.kind === 'agent'`, renders a dedicated
+ *     <InspectorAgentHeader> (MAIN/SUB badge + agent label + N turns chip)
+ *     in place of the generic chrome and routes the body to
+ *     <AgentConversationBody chromeless /> in BOTH Flow and Replay modes.
+ *   - Resize handle: 8 px hit zone, role=separator with aria-valuemin/max/now,
+ *     keyboard ←/→ ±16 px, Shift+←/→ ±64 px, Home/End to min/max, dblclick
+ *     resets to default.
  */
 import { useCallback, useMemo, useRef } from 'react';
-import { MousePointer2, ChevronRight, ChevronLeft } from 'lucide-react';
+import { MousePointer2, ChevronRight, ChevronLeft, Link2 } from 'lucide-react';
 import type { CenterMode } from '../replay/ModeTabs';
 import {
   useReplayStore,
   type Selection,
+  INSPECTOR_WIDTH_LIMITS,
 } from '../replay/store';
 import { KIND_META, KIND_META_HEX, KindIcon } from '../components/KindIcon';
 import { KbdHint } from '../components/KbdHint';
@@ -30,8 +40,11 @@ import type { Span, AgentAction } from '../types/agent';
 import { kindVerbs } from './kindVerbs';
 import { resolveSubtitle } from './subtitle';
 import { formatBreadcrumb, BREADCRUMB_SEPARATOR } from './breadcrumb';
-import { liveBodyFor } from './liveBodies';
+import { AgentConversationBody } from './AgentConversationBody';
 import './inspector.css';
+
+const RESIZE_STEP_PX = 16;
+const RESIZE_LARGE_STEP_PX = 64;
 
 interface InspectorProps {
   mode: CenterMode;
@@ -57,12 +70,15 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
     return s.sessions.get(sid)?.frames ?? EMPTY_FRAMES;
   });
 
-  // Resolve the selected span: prefer explicit selection, fall back to
-  // currentFrame (auto-follow) when in Flow mode and nothing was clicked.
+  // Resolve the selected span: prefer explicit span selection. Fall back to
+  // currentFrame (auto-follow) ONLY when no explicit selection of any kind
+  // is active — D1: agent selection must NOT fall through to currentFrame,
+  // otherwise the play tick would yank the inspector back to span detail.
   const span: Span | null = useMemo(() => {
     if (selection?.kind === 'span') {
       return frames.find((f) => f.id === selection.spanId) ?? null;
     }
+    if (selection?.kind === 'agent') return null;
     if (mode === 'replay' && autoFollow && frames.length > 0) {
       return frames[Math.min(currentFrame, frames.length - 1)] ?? null;
     }
@@ -91,6 +107,35 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
     },
     [width, setInspectorWidth],
   );
+
+  const onResizeKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const step = e.shiftKey ? RESIZE_LARGE_STEP_PX : RESIZE_STEP_PX;
+      switch (e.key) {
+        case 'ArrowLeft':
+          e.preventDefault();
+          setInspectorWidth(width + step);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          setInspectorWidth(width - step);
+          break;
+        case 'Home':
+          e.preventDefault();
+          setInspectorWidth(INSPECTOR_WIDTH_LIMITS.min);
+          break;
+        case 'End':
+          e.preventDefault();
+          setInspectorWidth(INSPECTOR_WIDTH_LIMITS.max);
+          break;
+      }
+    },
+    [width, setInspectorWidth],
+  );
+
+  const onResizeDblClick = useCallback(() => {
+    setInspectorWidth(INSPECTOR_WIDTH_LIMITS.default);
+  }, [setInspectorWidth]);
 
   // Persist selection when it changes (handled inside setSelection in store).
   // No-op effect kept for future telemetry hooks.
@@ -122,6 +167,8 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
   const crumbLabels = breadcrumb.map((c) => c.label);
   const crumbFmt = formatBreadcrumb(crumbLabels);
 
+  const isAgentSelection = selection?.kind === 'agent';
+
   return (
     <aside
       className="inspector"
@@ -136,41 +183,58 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
         data-testid="inspector-resize"
         role="separator"
         aria-orientation="vertical"
+        aria-valuemin={INSPECTOR_WIDTH_LIMITS.min}
+        aria-valuemax={INSPECTOR_WIDTH_LIMITS.max}
+        aria-valuenow={width}
+        aria-label="Resize inspector"
+        tabIndex={0}
         onMouseDown={onResizeMouseDown}
-      />
-      <header className="inspector-header" data-testid="inspector-header">
-        <div className="inspector-header-row1">
-          <h2 className="inspector-title" data-testid="inspector-title">Inspector</h2>
-          {crumbFmt.visible.length > 0 && (
-            <nav
-              className="inspector-breadcrumb"
-              data-testid="inspector-breadcrumb"
-              aria-label="Breadcrumb"
-              title={crumbFmt.fullChain}
+        onKeyDown={onResizeKeyDown}
+        onDoubleClick={onResizeDblClick}
+      >
+        <div className="inspector-resize-stripe" aria-hidden="true" />
+      </div>
+      {isAgentSelection ? (
+        <InspectorAgentHeader
+          selection={selection!}
+          onCollapse={toggleInspector}
+          parentSessionLabel={breadcrumb[breadcrumb.length - 1]?.label}
+        />
+      ) : (
+        <header className="inspector-header" data-testid="inspector-header">
+          <div className="inspector-header-row1">
+            <h2 className="inspector-title" data-testid="inspector-title">Inspector</h2>
+            {crumbFmt.visible.length > 0 && (
+              <nav
+                className="inspector-breadcrumb"
+                data-testid="inspector-breadcrumb"
+                aria-label="Breadcrumb"
+                title={crumbFmt.fullChain}
+              >
+                {crumbFmt.visible.map((label, i) => (
+                  <span key={i} className="inspector-crumb">
+                    {i > 0 && <span className="inspector-crumb-sep" aria-hidden="true">{BREADCRUMB_SEPARATOR}</span>}
+                    <span className="inspector-crumb-label">{label}</span>
+                  </span>
+                ))}
+              </nav>
+            )}
+            <button
+              type="button"
+              className="inspector-collapse-btn"
+              data-testid="inspector-collapse"
+              onClick={toggleInspector}
+              title="Collapse inspector (⌘B)"
+              aria-label="Collapse inspector"
             >
-              {crumbFmt.visible.map((label, i) => (
-                <span key={i} className="inspector-crumb">
-                  {i > 0 && <span className="inspector-crumb-sep" aria-hidden="true">{BREADCRUMB_SEPARATOR}</span>}
-                  <span className="inspector-crumb-label">{label}</span>
-                </span>
-              ))}
-            </nav>
-          )}
-          <button
-            type="button"
-            className="inspector-collapse-btn"
-            data-testid="inspector-collapse"
-            onClick={toggleInspector}
-            title="Collapse inspector (⌘B)"
-            aria-label="Collapse inspector"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-        <div className="inspector-subtitle t-meta" data-testid="inspector-subtitle">
-          {subtitle}
-        </div>
-      </header>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+          <div className="inspector-subtitle t-meta" data-testid="inspector-subtitle">
+            {subtitle}
+          </div>
+        </header>
+      )}
 
       {span ? (
         <InspectorBody
@@ -183,8 +247,12 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
           onNavigateChild={onNavigateChild}
         />
       ) : selection?.kind === 'agent' ? (
-        <div className="inspector-body" data-testid="inspector-body" aria-live="polite">
-          {liveBodyFor(selection.agentId)}
+        <div className="inspector-body inspector-body-convo" data-testid="inspector-body">
+          <AgentConversationBody
+            sessionId={selection.sessionId}
+            agentId={selection.agentId}
+            chromeless
+          />
         </div>
       ) : (
         <InspectorEmpty />
@@ -194,6 +262,118 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
 }
 
 const EMPTY_FRAMES: Span[] = [];
+
+/**
+ * Dedicated header for `selection.kind === 'agent'`. Replaces the generic
+ * "Inspector" chrome with the MAIN/SUB identity badge + agent label +
+ * turn-count chip. Row 2 carries the parent session breadcrumb tail and
+ * a (hidden-for-now) deep-link copy button. Per D4: no agentviz:// scheme
+ * exists yet, so the copy button is suppressed in iter-1.
+ */
+function InspectorAgentHeader({
+  selection,
+  onCollapse,
+  parentSessionLabel,
+}: {
+  selection: Extract<Selection, { kind: 'agent' }>;
+  onCollapse: () => void;
+  parentSessionLabel?: string;
+}) {
+  const isMain = selection.agentId === 'main';
+  // Resolve the agent label and turn count by reading frames from the
+  // active session's cache. This avoids a duplicate IPC fetch — the
+  // body is the source of truth, but the header gets a quick first paint
+  // from whatever spans the store already has.
+  const sessionFrames = useReplayStore((s) => {
+    return s.sessions.get(selection.sessionId)?.frames ?? EMPTY_FRAMES;
+  });
+  const { label, count } = useMemo(() => {
+    if (isMain) {
+      const own = sessionFrames.filter((sp) => !sp.isSidechain);
+      return { label: 'Main session', count: own.length };
+    }
+    const dispatch = sessionFrames.find((sp) => sp.id === selection.agentId);
+    let agentType = '';
+    let childId: string | undefined;
+    if (dispatch && dispatch.action.kind === 'subagent_dispatch') {
+      agentType = dispatch.action.agentType ?? '';
+      childId = dispatch.action.childSessionId;
+    }
+    // Header counts what the body would render: dispatch + child-session
+    // spans (when available in the parent's frame cache; for sub-agents
+    // whose child session lives in a separate cache, this defaults to 1
+    // — the dispatch itself — and the body's lazy fetch fills in detail).
+    const child = childId
+      ? sessionFrames.filter((sp) => sp.sessionId === childId)
+      : [];
+    const total = (dispatch ? 1 : 0) + child.length;
+    return {
+      label: agentType ? `subagent · ${agentType}` : 'subagent',
+      count: total,
+    };
+  }, [sessionFrames, selection.agentId, isMain]);
+
+  return (
+    <header
+      className="inspector-agent-header"
+      data-testid="inspector-agent-header"
+      data-agent-kind={isMain ? 'main' : 'sub'}
+    >
+      <div className="inspector-agent-header-row1">
+        <span
+          className={`inspector-agent-badge inspector-agent-badge-${isMain ? 'main' : 'sub'}`}
+          data-testid="inspector-agent-badge"
+          aria-label={isMain ? 'Main agent' : 'Sub-agent'}
+        >
+          {isMain ? 'MAIN AGENT' : 'SUB AGENT'}
+        </span>
+        <span
+          className="inspector-agent-label"
+          data-testid="inspector-agent-label"
+          title={label}
+        >
+          {label}
+        </span>
+        <span
+          className="inspector-agent-count t-meta"
+          data-testid="inspector-agent-count"
+        >
+          {count} {count === 1 ? 'turn' : 'turns'}
+        </span>
+        <button
+          type="button"
+          className="inspector-collapse-btn"
+          data-testid="inspector-collapse"
+          onClick={onCollapse}
+          title="Collapse inspector (⌘B)"
+          aria-label="Collapse inspector"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+      <div className="inspector-agent-header-row2">
+        <span
+          className="inspector-agent-crumb t-meta"
+          data-testid="inspector-agent-crumb"
+          title={parentSessionLabel ?? ''}
+        >
+          {parentSessionLabel ?? ''}
+        </span>
+        {/* D4: agentviz:// scheme not yet defined — copy-link hidden iter-1. */}
+        {false && (
+          <button
+            type="button"
+            className="inspector-agent-copy-link"
+            aria-label="Copy deep link to this agent"
+            title="Copy deep link to this agent"
+          >
+            <Link2 size={14} />
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}
 
 function InspectorEmpty() {
   return (

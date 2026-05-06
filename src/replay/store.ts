@@ -47,9 +47,16 @@ export type Selection =
 
 const INSPECTOR_WIDTH_KEY = 'agent-viz.inspector.width';
 const INSPECTOR_COLLAPSED_KEY = 'agent-viz.inspector.collapsed';
-const INSPECTOR_WIDTH_DEFAULT = 380;
+// inspector-agent-conversation: default 480→560 (readability floor),
+// max 900→1100 (large displays). Min unchanged.
+const INSPECTOR_WIDTH_DEFAULT = 560;
 const INSPECTOR_WIDTH_MIN = 320;
-const INSPECTOR_WIDTH_MAX = 520;
+const INSPECTOR_WIDTH_MAX = 1100;
+export const INSPECTOR_WIDTH_LIMITS = {
+  default: INSPECTOR_WIDTH_DEFAULT,
+  min: INSPECTOR_WIDTH_MIN,
+  max: INSPECTOR_WIDTH_MAX,
+} as const;
 
 function loadInspectorWidth(): number {
   if (typeof localStorage === 'undefined') return INSPECTOR_WIDTH_DEFAULT;

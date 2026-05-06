@@ -16,6 +16,8 @@ import {
   deriveRoleStatus,
   type RoleStatus,
 } from './selectors/deriveRoleStatus';
+import { deriveRoleToActiveDispatch } from './selectors/deriveRoleToActiveDispatch';
+import { useReplayStore } from './store';
 import { KIND_META } from '../components/KindIcon';
 import { relTime } from './selectors/relTime';
 
@@ -34,6 +36,24 @@ export function SubAgentRosterStrip({ roles, subAgents, now }: Props) {
     () => deriveRoleStatus(roles, subAgents, nowMs),
     [roles, subAgents, nowMs],
   );
+  // inspector-agent-conversation B2/AC11: clicking a role with exactly one
+  // active dispatch sets the agent selection so the Inspector flips to that
+  // sub-agent's transcript. 0 or ≥2 active instances → no-op (multi-instance
+  // picker is the inspector-conversation-superpowers follow-up).
+  const activeByRole = useMemo(
+    () => deriveRoleToActiveDispatch(roles, subAgents),
+    [roles, subAgents],
+  );
+  const setSelection = useReplayStore((s) => s.setSelection);
+  const onRoleClick = (role: string) => {
+    const ids = activeByRole.get(role) ?? [];
+    if (ids.length !== 1) return;
+    const id = ids[0];
+    const sa = subAgents.find((s) => s.id === id);
+    if (!sa) return;
+    const sessionId = sa.spans[0]?.sessionId ?? id;
+    setSelection({ kind: 'agent', sessionId, agentId: id });
+  };
 
   return (
     <section
@@ -46,7 +66,17 @@ export function SubAgentRosterStrip({ roles, subAgents, now }: Props) {
     >
       {roles.map((role) => {
         const st = statusByRole.get(role) ?? FALLBACK_IDLE;
-        return <RoleCard key={role} role={role} status={st} now={nowMs} />;
+        const liveCount = (activeByRole.get(role) ?? []).length;
+        return (
+          <RoleCard
+            key={role}
+            role={role}
+            status={st}
+            now={nowMs}
+            liveCount={liveCount}
+            onClick={() => onRoleClick(role)}
+          />
+        );
       })}
     </section>
   );
@@ -64,9 +94,14 @@ interface RoleCardProps {
   role: string;
   status: RoleStatus;
   now: number;
+  /** inspector-agent-conversation: number of currently-live (active+stuck)
+   *  dispatches for this role. When exactly 1, the card click selects that
+   *  dispatch in the Inspector. */
+  liveCount: number;
+  onClick: () => void;
 }
 
-const RoleCard = memo(function RoleCard({ role, status, now }: RoleCardProps) {
+const RoleCard = memo(function RoleCard({ role, status, now, liveCount, onClick }: RoleCardProps) {
   const action = status.currentAction;
   const meta = action ? KIND_META[action.kind] : null;
   const Icon = meta?.icon;
@@ -90,15 +125,35 @@ const RoleCard = memo(function RoleCard({ role, status, now }: RoleCardProps) {
     footer = status.lastSeenAt ? `idle ${relTime(status.lastSeenAt, now)}` : '—';
   }
 
+  // Tooltip text — explains the no-op for 0 / multi-instance cases so the
+  // user understands why nothing happened on click.
+  const clickable = liveCount === 1;
+  let titleText: string | undefined;
+  if (action) titleText = `${action.kindLabel}: ${action.summary}`;
+  if (liveCount >= 2) {
+    titleText = `${role} has ${liveCount} active instances. Pick one from the cards below to inspect its conversation.`;
+  } else if (liveCount === 0 && status.state === 'idle') {
+    titleText = `${role} has no active instances yet.`;
+  }
+
   return (
     <div
       className="role-card"
       data-testid="role-card"
       data-role={role}
       data-state={status.state}
-      role="status"
+      data-clickable={clickable ? 'true' : 'false'}
+      role={clickable ? 'button' : 'status'}
+      tabIndex={clickable ? 0 : undefined}
       aria-label={ariaLabel}
-      title={action ? `${action.kindLabel}: ${action.summary}` : undefined}
+      title={titleText}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (clickable && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
     >
       <header className="role-card-header">
         <span

@@ -60,10 +60,18 @@ export function AgentDetail({
   const setSelectedSessionId = useReplayStore((s) => s.setSelectedSessionId);
   const subAgentStatusFilter = useReplayStore((s) => s.subAgentStatusFilter);
   const setSubAgentStatusFilter = useReplayStore((s) => s.setSubAgentStatusFilter);
+  const selection = useReplayStore((s) => s.selection);
+  const setSelection = useReplayStore((s) => s.setSelection);
   const agentRoster = useReplayStore((s) => s.agentRoster);
 
   // Keyboard cascade — `f` focuses FilesTouchedPanel; `Esc` cascades
-  // filter → selection → sidebar (clears nothing further).
+  // filter → agent-selection → sidebar (clears nothing further).
+  //
+  // iter-3 (AC14): the agent-selection clear must fire on this surface
+  // because <AgentDetail> is what's mounted when centerMode='replay' AND
+  // selectedSessionId is set — i.e. the actual user path. ReplayShell's
+  // identical cascade (iter-2) only runs when no session is selected;
+  // we keep both as defense-in-depth (different mount conditions).
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
@@ -90,6 +98,13 @@ export function AgentDetail({
         if (subAgentStatusFilter) {
           e.preventDefault();
           setSubAgentStatusFilter(null);
+        } else if (selection?.kind === 'agent') {
+          // AC14 (iter-3): clear agent selection before falling through
+          // to selectedSessionId clear. This branch is the user-visible
+          // surface — ReplayShell's twin branch only fires when no
+          // session is selected.
+          e.preventDefault();
+          setSelection(null);
         } else if (selectedId) {
           e.preventDefault();
           setSelectedSessionId(null);
@@ -98,7 +113,14 @@ export function AgentDetail({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, subAgentStatusFilter, setSelectedSessionId, setSubAgentStatusFilter]);
+  }, [
+    selectedId,
+    subAgentStatusFilter,
+    selection,
+    setSelectedSessionId,
+    setSubAgentStatusFilter,
+    setSelection,
+  ]);
 
   const session = useMemo(
     () => (selectedId ? sessions.find((s) => s.id === selectedId) ?? null : null),

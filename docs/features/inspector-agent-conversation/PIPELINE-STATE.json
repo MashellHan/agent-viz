@@ -1,0 +1,169 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "inspector-agent-conversation",
+  "brief": "右侧边栏(Inspector)优化：(1) 宽度可调节当前无效，且默认宽度太窄看不清完整内容；(2) 重新定位功能：点击 Replay 页面中的主 agent 或 sub agent 后，右侧边栏展示该 agent 的完整对话历史，可上下滚动，像 terminal 一样直接展示到最新内容（不要动画）；(3) 在边栏顶部明确标注当前展示的是「主 agent」还是「sub agent」。",
+  "started_at": "2026-05-06T07:30:00Z",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "reviewer",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "_status_values": "pending | in_progress | done | reject",
+      "doc": "00-spec.md",
+      "summary": "Surgical UX hotfix on Inspector. 26 ACs across resize (8px hit area, 480→560 default, 900→1100 max, kbd resize, dblclick reset), selection wiring (MainAgentStrip + SubAgentCard + SubAgentRosterStrip → setSelection({kind:'agent'})), conversation chrome (MAIN/SUB badge + agent label + turns chip in dedicated header), and AgentConversationBody routing (both Flow + Replay modes when agent selected, scroll-behavior:auto, pinned-only auto-scroll with ↓N pill). 5 deep competitors (VS Code/react-resizable-panels, LangSmith, Phoenix, Cursor, Braintrust) with 12-row capability table. Differentiation: only one combining identity-aware single-panel flip (span↔transcript) + above-fold MAIN/SUB chrome + VS Code-grade resize. Top risk: Q-DESIGN-1 pinned-pill vs strict-always-jump auto-scroll.",
+      "started_at": "2026-05-06T07:30:00Z",
+      "completed_at": "2026-05-06T09:35:00Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "48px Inspector header flips on selection.kind==='agent' (MAIN/SUB inline chip + agent label + turn-count + collapse; row 2 crumb). AgentConversationBody gains scroll-behavior:auto + pinned-only auto-scroll w/ 24px ↓N new pill (32px threshold). Resize handle widened 4→8px hit zone, always-visible 1px stripe (hover→2px accent), keyboard ←/→/Home/End, dblclick reset to new 560px default (max 1100). DESIGN-SYSTEM gets ResizeHandle + IdentityBadge as cross-feature patterns. Q-DESIGN-1: pinned+pill (rejected strict-jump as Slack/iTerm anti-pattern). Q-DESIGN-2: inline chip (strip slot owned by PartialParseBanner). Q-DESIGN-3: hairline+rest-stripe (not 3-dot grip).",
+      "started_at": "2026-05-06T09:35:00Z",
+      "completed_at": "2026-05-06T09:50:00Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "Inspector flips chrome to MAIN/SUB header on agent selection (D1 guard added). Both Flow + Replay agent selections route to AgentConversationBody w/ chromeless prop (D2). Pinned-only auto-scroll + ↓N pill, scroll-behavior:auto, focus-on-agent-change tabIndex=0 (D3). Resize handle: 8px hit zone + 1px rest stripe + accent hover, kbd ←/→/Shift/Home/End, dblclick reset 560, ARIA. SubAgentRosterStrip wires single-active-instance click via new deriveRoleToActiveDispatch selector (0/multi → tooltip). Width clamps 480→560 default / 900→1100 max. Copy-link gated off (no agentviz:// scheme yet — D4). 36 new tests across 5 files; 635/635 passing; typecheck + build green.",
+      "files_touched": [
+        "src/replay/store.ts",
+        "src/inspector/Inspector.tsx",
+        "src/inspector/inspector.css",
+        "src/inspector/AgentConversationBody.tsx",
+        "src/replay/selectors/deriveRoleToActiveDispatch.ts",
+        "src/replay/SubAgentRosterStrip.tsx",
+        "tests/sessionDetail.deriveRoleToActiveDispatch.test.ts",
+        "tests/inspector.AgentConversationBody.test.tsx",
+        "tests/inspector.resize.test.tsx",
+        "tests/inspector.agentSelection.test.tsx",
+        "tests/sessionDetail.SubAgentRosterStrip.selection.test.tsx",
+        "tests/inspector.store.test.ts"
+      ],
+      "started_at": "2026-05-06T09:50:00Z",
+      "completed_at": "2026-05-06T10:05:00Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "PASS after 3 iterations. Iter-1: 25/26 ACs PASS, AC14 (Esc clears agent selection) FAIL. Iter-2 Dev fix landed in wrong component (ReplayShell — doesn't mount on user path). Iter-3 Dev ported branch to AgentDetail.tsx → AC14 now passes on real user path. Final: 26/26 ACs PASS, 641/641 unit, 17/17 e2e + 2 new iter-3 e2e. 6 screenshots (incl real Tauri shell), 3 videos. P3 cramping + P4 turn-count flash remain accepted/known.",
+      "tests_passing": 641,
+      "tests_failing": 0,
+      "screenshots": 6,
+      "videos": 3,
+      "started_at": "2026-05-06T10:05:00Z",
+      "completed_at": "2026-05-06T10:35:00Z",
+      "iteration": 3
+    },
+    "reviewer": {
+      "status": "pending",
+      "doc": "05-review.md",
+      "verdict": null,
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "at": "2026-05-06T09:35:00Z",
+      "by": "pm",
+      "decision": "Width persistence stays per-app (single localStorage key); per-session deferred.",
+      "rationale": "Out-of-Scope item #7. No real-user signal yet for per-session."
+    },
+    {
+      "at": "2026-05-06T09:35:00Z",
+      "by": "pm",
+      "decision": "Bypass Flow's liveBodyFor when an agent is selected in Flow mode — conversation wins in both Flow and Replay.",
+      "rationale": "Single, predictable agent-selection behavior; legacy live-status synopsis preserved for non-agent paths only. Out-of-Scope item #6."
+    },
+    {
+      "at": "2026-05-06T09:35:00Z",
+      "by": "pm",
+      "decision": "Roster-strip click selects iff exactly one active instance for that role; multi-instance is no-op + tooltip.",
+      "rationale": "Defers a multi-instance picker (out-of-scope #9) without leaving the surface dead."
+    }
+  ],
+  "open_questions": [
+    "Q-DESIGN-1: pinned-only-with-pill auto-scroll vs strict-always-jump (user's literal '直接展示到最新的内容')",
+    "Q-DESIGN-2: badge prominence — small chip in row 1 vs full-width tinted strip",
+    "Q-DESIGN-3: handle visual — hairline that brightens on hover vs Mac-Finder 3-dot grip",
+    "Q-DEV-1: where does role → activeDispatchSpanId lookup live (suggested new selector)",
+    "Q-DEV-2: header replacement vs composition (recommended: conditional render)",
+    "Q-DEV-3: focus management on selection switch (recommended: tabIndex={0} on scroll container)"
+  ],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:17:47Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "pm",
+      "at": "2026-05-06T09:35:00Z",
+      "phase_completed": "pm",
+      "next_phase": "designer",
+      "artifacts": [
+        "docs/features/inspector-agent-conversation/00-spec.md",
+        "docs/features/inspector-agent-conversation/01-competitors.md"
+      ],
+      "roadmap_updated": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:20:56Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:26:51Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:38:59Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:53:04Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T09:56:35Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T10:19:42Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T10:23:24Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T10:26:04Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T10:29:10Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

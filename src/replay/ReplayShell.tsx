@@ -48,6 +48,8 @@ export function ReplayShell({ onOpenChildSession }: Props) {
   const density = useReplayStore((s) => s.density);
   const breadcrumb = useReplayStore((s) => s.breadcrumb);
   const popBreadcrumb = useReplayStore((s) => s.popBreadcrumb);
+  const selection = useReplayStore((s) => s.selection);
+  const setSelection = useReplayStore((s) => s.setSelection);
   const _activeSessionId = useReplayStore((s) => s.activeSessionId);
   void _activeSessionId;
   const frames = useActiveFrames();
@@ -111,7 +113,7 @@ export function ReplayShell({ onOpenChildSession }: Props) {
         e.preventDefault();
         setDensity(density === 'compact' ? 'default' : 'roomy');
       } else if (k === 'Escape') {
-        // Cascading close: search → drawer → breadcrumb pop.
+        // Cascading close: search → drawer → breadcrumb pop → agent selection.
         if (searchOpen) {
           e.preventDefault();
           closeSearch();
@@ -121,6 +123,10 @@ export function ReplayShell({ onOpenChildSession }: Props) {
         } else if (breadcrumb.length > 1) {
           e.preventDefault();
           popBreadcrumb();
+        } else if (selection?.kind === 'agent') {
+          // AC14: Esc clears agent selection back to InspectorEmpty.
+          e.preventDefault();
+          setSelection(null);
         }
       } else if (k === 'Backspace' && breadcrumb.length > 1) {
         e.preventDefault();
@@ -148,6 +154,8 @@ export function ReplayShell({ onOpenChildSession }: Props) {
     density,
     breadcrumb.length,
     popBreadcrumb,
+    selection,
+    setSelection,
   ]);
 
   if (frames.length === 0) {

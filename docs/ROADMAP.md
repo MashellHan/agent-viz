@@ -138,7 +138,202 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 - **Open questions**: `docs/features/perf-monitoring/OPEN-QUESTIONS.md`
   (5 Q-DEV + 2 Q-DESIGN)
 
-> **Sequencing note**: All four Now items are P0 and may run in parallel.
+### replay-detail-redesign — v0.4.3 hotfix (ADDED 2026-05-06)
+- **Why**: Real-session dogfood (single prompt + 9 Task subagents) showed
+  the Replay session-detail page printing the prompt twice (header big
+  bold + main-agent strip body) and defaulting the subagent filter to
+  the empty `active` bucket while 9 subagents existed in `stuck` — page
+  rendered "No sub-agents match this filter" beside a `9 stuck` pill.
+  User verbatim: he wants to see "Claude Code 后面挂着多个 subagent
+  已经在跑了" — the parent + children topology, not the prompt twice.
+  Three fixes: (1) drop the prompt body from `<MainAgentStrip>` (header
+  keeps the title via `deriveTitle`; strip becomes a metadata + last-
+  action-breadcrumb row); (2) add a default-active "All" pill to
+  `<SubAgentRollup>` plus an inline auto-recovery notice when the
+  active filter resolves to 0 cards while total > 0; (3) reset
+  `subAgentStatusFilter` to `null` on session-switch so a stale filter
+  never carries across selections. Total chrome above the first card
+  drops from ~210 px to ~144 px — list becomes the hero on every
+  reference viewport. Out of scope: the underlying "stuck" misclassi-
+  fication in `deriveSubAgentStatus.ts` (separable; tracked as
+  `replay-subagent-status-classifier-fix` in Later) and the 10× topology-
+  card visualization (tracked as `replay-detail-topology-card` in Later).
+- **Owner-ish hint**: UI-heavy, small surface area. Touches
+  `src/replay/MainAgentStrip.tsx` (drop the intent row), `src/replay/
+  SubAgentRollup.tsx` (add "All" pill + recovery notice), `src/replay/
+  SubAgentCardList.tsx` (empty-state copy), `src/replay/store.ts`
+  (filter reset on session switch). No new IPC. No backend touched.
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-06 (screenshot-grounded).
+- **Spec**: `docs/features/replay-detail-redesign/00-spec.md` (14 ACs;
+  AC1–AC4 header/strip, AC5–AC9 filter/rollup, AC10–AC12 list-as-hero
+  + keyboard, AC13–AC14 regression guards)
+- **Competitors**: `docs/features/replay-detail-redesign/01-competitors.md`
+  (4 deep: LangSmith trace tree, Sentry waterfall, GitHub Actions
+  workflow run page, Linear sub-issues; comparison table + north-star)
+- **Open questions**: `docs/features/replay-detail-redesign/OPEN-QUESTIONS.md`
+  (3 Q-DESIGN + 2 Q-DEV)
+
+### replay-page-refactor-v2 — v0.4.4 hotfix (ADDED 2026-05-06)
+- **Why**: Real dogfood follow-up to `replay-detail-redesign` (still in
+  reviewer phase as of writing). Two failures remain visible on screen:
+  (1) the LAST action of the main agent (`BASH → bun run typecheck …`)
+  is squashed into the same 48 px row as the counters and gets ellipsis-
+  truncated to the right of the viewport — the single most-important
+  piece of information on the page is the one being clipped; (2) the
+  sub-agents area shows "No sub-agents yet" when nothing is dispatched,
+  even though the harness has a fixed canonical roster of 5 roles
+  (`pm / designer / dev / qa / reviewer`) registered at `.claude/agents/
+  *.md` — bottom 60% of the page is dead space when it should be a
+  status board. Two changes: (a) extract LAST-action into a dedicated
+  64–96 px tinted `<CurrentActionBlock>` with a 3-line wrap, kind-aware
+  background tint, and never mid-string-clipped; (b) introduce
+  `<SubAgentRosterStrip>` that always renders all 5 role cards in
+  states `idle / active / recently-finished / error`, sourced from the
+  filesystem agent registry (Tauri command at startup; hardcoded
+  fallback). Page mission, restated: real-time situational awareness of
+  who is doing what across the agent team, glanceable in <2 s. Out of
+  scope: backend changes, animated pulse, per-role drilldown panel,
+  Lead card (deferred), retiring `<SubAgentCardList>` (kept for
+  per-instance Task drilldown, sits below the roster strip).
+- **Owner-ish hint**: UI-only. New `src/replay/CurrentActionBlock.tsx`,
+  new `src/replay/SubAgentRosterStrip.tsx`, new selector
+  `src/replay/selectors/deriveRoleStatus.ts`, plus a small delete in
+  `MainAgentStrip.tsx` (drop the LAST breadcrumb row — its content moves
+  to the new block). Possibly one new Tauri command `list_agent_roles`
+  to read `.claude/agents/`; spec defers to Dev.
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-06 (screenshot-grounded).
+- **Spec**: `docs/features/replay-page-refactor-v2/00-spec.md` (18 ACs;
+  AC1–AC8 CurrentActionBlock, AC9–AC15 SubAgentRosterStrip,
+  AC16–AC18 coexistence + regression guards)
+- **Competitors**: `docs/features/replay-page-refactor-v2/01-competitors.md`
+  (5 deep: GitHub Actions parallel jobs, Vercel deploy live log,
+  Temporal pending-activities, Inngest functions list, LangSmith run
+  tree; comparison table + 3-sentence differentiation)
+- **Open questions**: `docs/features/replay-page-refactor-v2/OPEN-QUESTIONS.md`
+  (4 Q-DESIGN + 4 Q-DEV + 1 Q-LEAD)
+- **Stacks on**: `replay-detail-redesign` (currently in reviewer phase).
+  Assumes that ship lands first; if reviewer requests blocking changes
+  to `MainAgentStrip`, this iter rebases.
+
+### replay-two-tier-layout — v0.4.5 hotfix (ADDED 2026-05-06)
+- **Why**: Real dogfood follow-up to the just-shipped
+  `replay-page-refactor-v2`. The page now has all the right
+  *components* (`<CurrentActionBlock>`, `<SubAgentRosterStrip>`) but
+  they render as flat siblings on the page background, with the
+  `<MainAgentStrip>` counters row, the `<CurrentActionBlock>`, the
+  `<SubAgentRollup>`, the `<SubAgentRosterStrip>`, and the per-instance
+  card list all stacked as five sibling bands separated only by
+  hairlines. User verbatim with annotated screenshot (red box):
+  > 这块缩进有些奇怪 一眼看不出来 是 main agent 的输出. 页面布局优化一下
+  > 能快速看出来是 main agent 和 sub agent 的两层结构和信息细分
+  Pure visual restructuring: introduce two new wrapper components,
+  `<MainAgentTier>` (wraps strip + current-action) and `<SubAgentsTier>`
+  (wraps rollup + roster + card list), each with its own rounded-panel
+  chrome, distinct background tint, left-edge tier-accent stripe (3 px
+  for main-agent, 2 px for sub-agents), and loud `MAIN AGENT` /
+  `SUB-AGENTS` tier headers. The two tiers are separated by `--space-4`
+  of page-background breathing room so the parent/children topology
+  reads in <1 s without label parsing. The internal components
+  (`MainAgentStrip`, `CurrentActionBlock`, `SubAgentRollup`,
+  `SubAgentRosterStrip`, `SubAgentCardList`) are NOT modified beyond a
+  one-line move of the in-body "MAIN AGENT" label up to the new tier
+  header. No new selectors, no new IPC, no behavior changes.
+- **Owner-ish hint**: UI-only, layout-only. Two new presentational
+  wrappers in `src/replay/`, two new tier-wash + tier-accent token
+  pairs in `DESIGN-SYSTEM.md`, two new testids
+  (`main-agent-tier`, `sub-agents-tier`), one tiny edit inside
+  `MainAgentStrip.tsx`.
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-06 (screenshot-grounded,
+  red-box annotated).
+- **Spec**: `docs/features/replay-two-tier-layout/00-spec.md` (19 ACs;
+  AC1–AC2 tier containers exist, AC3–AC8 visual grouping + tier
+  separation, AC9–AC11 tier headers, AC12–AC14 cross-tier rhythm
+  consistency, AC15 the 1-second glance test, AC16–AC18 regression
+  guards, AC19 empty-state grace)
+- **Competitors**: `docs/features/replay-two-tier-layout/01-competitors.md`
+  (5 deep references for parent/children visual grouping at the layout
+  level: macOS Activity Monitor process tree, Datadog APM trace
+  waterfall, Temporal Workflow UI, Inngest function runs, Linear
+  sub-issues; comparison table + 3-sentence differentiation)
+- **Open questions**: `docs/features/replay-two-tier-layout/OPEN-QUESTIONS.md`
+  (5 Q-DESIGN + 4 Q-DEV + 1 Q-LEAD; all pre-called)
+- **Stacks on**: `replay-page-refactor-v2` (just shipped, commit
+  `cbf4dd3`/`18b8189`). Pure additive layout fix; if v2 needs
+  touch-ups, both can land together. Natural foundation for the
+  future `replay-detail-topology-card` (10× topology) — having
+  `<MainAgentTier>` and `<SubAgentsTier>` already factored out
+  means the topology card can later replace the sub-agents tier's
+  contents without re-touching the rest of the page.
+
+### inspector-agent-conversation — v0.4.6 hotfix (ADDED 2026-05-06)
+- **Why**: Real dogfood follow-up to the just-shipped `replay-two-tier-layout`.
+  Right-column Inspector on the Replay page has three concrete failures that
+  collectively neutralize the panel: (1) drag handle is a 4-px invisible strip
+  with default width 480 px — users sweep past it and conclude "调整无效", and
+  the 12-px monospace conversation rows wrap 3-4× at that width; (2) clicking
+  a main-agent or sub-agent on the Replay page does not reliably swap the
+  Inspector to that agent's full conversation transcript, even though
+  `<AgentConversationBody>` already exists and already auto-scrolls; (3) the
+  panel's chrome reads a generic "Inspector" + breadcrumb, with no above-the-
+  fold MAIN/SUB identity badge, so users can't tell which agent they're
+  inspecting after deep nesting. User verbatim: "右侧边栏宽度不能调节… 点击
+  Replay 页面的主 agent 或者 sub agent 之后,可以展示出来对应 agent 的对话
+  历史内容,可以上下滑动 就像看 terminal 一样… 要标注一下是主 agent 还是
+  sub agent". Spec lands three changes: (a) widen the drag-handle hit area
+  4 px → 8 px, raise the visible stripe to 60 % accent on hover, default
+  width 480 → 560, max 900 → 1100, add keyboard resize + double-click reset;
+  (b) audit and wire every agent-clickable surface on Replay
+  (`<MainAgentStrip>`, `<SubAgentCard>`, `<SubAgentRosterStrip>`) to call
+  `setSelection({kind:'agent', sessionId, agentId})`, with selection
+  surviving the auto-follow tick; (c) replace the Inspector header with a
+  dedicated agent-conversation header carrying a MAIN AGENT (blue) /
+  SUB AGENT (purple) badge + agent label + turn-count chip, and route both
+  Flow and Replay modes through `<AgentConversationBody>` when an agent is
+  selected (Flow's legacy `liveBodyFor` synopsis is bypassed only for agent
+  selections; non-agent paths untouched). Auto-scroll-to-bottom is preserved
+  (`scroll-behavior: auto`, no animation, jumps direct), with a pinned-only
+  refinement + "↓ N new" pill if user has scrolled up — Designer call vs.
+  strict-always-jump per Q-DESIGN-1. Out of scope: synced playhead ↔
+  conversation, transcript Cmd+F, role/kind filters, pop-out window, inline
+  diff inside scrollback, per-session width persistence, touch handle, and
+  the multi-instance roster picker (deferred to
+  `inspector-conversation-superpowers`).
+- **Owner-ish hint**: UI-only, small surface area. Touches
+  `src/inspector/Inspector.tsx` (header conditional + agent body branch
+  unification + handle width + double-click reset), `src/inspector/
+  inspector.css` (handle hit area + default/min/max tokens + body chrome),
+  `src/inspector/AgentConversationBody.tsx` (empty-copy nit, header-row
+  removal — header moves up), `src/replay/store.ts` (raise default 480 →
+  560 + max 900 → 1100), `src/replay/MainAgentStrip.tsx` +
+  `src/replay/SubAgentRosterStrip.tsx` (selection wiring parity audit),
+  new selector `src/replay/selectors/deriveRoleToActiveDispatch.ts` for
+  the roster-strip click. No backend changes, no new IPC, no new commands.
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-06.
+- **Spec**: `docs/features/inspector-agent-conversation/00-spec.md` (26 ACs;
+  AC1–AC8 resize, AC9–AC14 selection wiring, AC15–AC22 conversation view,
+  AC23–AC24 span-view preservation, AC25–AC26 cross-cutting incl. real-
+  Tauri-shell hero on ≥1 main + ≥3 sub-agents)
+- **Competitors**: `docs/features/inspector-agent-conversation/01-competitors.md`
+  (5 deep: VS Code + react-resizable-panels for the resize baseline,
+  LangSmith trace inspector, Arize Phoenix trace + sessions view, Cursor
+  IDE subagent chat, Braintrust multi-agent logs; comparison table across
+  12 capabilities + 3-sentence differentiation pitch)
+- **Open questions**: in-spec § Open Questions
+  (3 Q-DESIGN: auto-scroll vs. pinned-pill, badge prominence, handle
+  visual style; 3 Q-DEV: roster-strip lookup selector, header
+  composition strategy, focus management on selection switch)
+- **Stacks on**: `replay-two-tier-layout` (just specced, 2026-05-06). The
+  conversation component already exists from `flow-layout-redesign`; this
+  iter is wiring + chrome + a 4-px-to-8-px handle change. Pure additive
+  on the right-column surface; no overlap with the v0.4.4 / v0.4.5 left/
+  main-column work.
+
+
+> **Sequencing note**: All seven Now items are P0 and may run in parallel.
 > session-agent-detail is a v0.4.1 hotfix layered on top of the shipped
 > replay-node-graph v0.4; it reuses the same data plane and design system.
 > perf-monitoring is a v0.4.2 cross-cutting feature whose touched files
@@ -146,10 +341,14 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 > instrumentation hooks in `App.tsx`) overlap minimally with the other
 > three; landing it concurrently means each in-flight feature inherits
 > the budget guard from day one rather than baselining against a moving
-> target later. They share the data plane (session-foundation IPC) and
-> the design system (canonical kind→color table); no architectural
-> conflict. Dev can start replay-node-graph as soon as Designer hands
-> off 02-design.md, even while swimlane is still iterating.
+> target later. replay-detail-redesign is a v0.4.3 surgical UX hotfix on
+> the shipped session-agent-detail surface; touches 4 files in
+> `src/replay/`, no overlap with replay-node-graph iter-3's FlowCanvas
+> work or perf-monitoring's instrumentation. They share the data plane
+> (session-foundation IPC) and the design system (canonical kind→color
+> table); no architectural conflict. Dev can start replay-node-graph as
+> soon as Designer hands off 02-design.md, even while swimlane is still
+> iterating.
 
 ---
 
@@ -184,10 +383,147 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   adapters using the same `AgentAction` schema. The swimlane's source filter
   chip and the replay drawer's per-kind bodies already accommodate these from
   day one.
+- **replay-detail-topology-card** (v0.5) — the 10× version of replay-detail-
+  redesign. Replace the `<MainAgentStrip> + <SubAgentRollup> + <SubAgentCardList>`
+  vertical stack with a true parent → children topology card mirroring the
+  Overview Island pattern (`src/replay/overview/IslandMainCard.tsx` + friends).
+  Live status pulses on each child node, last-action breadcrumb on the parent,
+  inline drilldown without leaving the page. The current redesign (v0.4.3)
+  is the parity bridge; this is the leapfrog. Strongly enabled by overview's
+  existing cluster-layout primitives.
+- **replay-subagent-status-classifier-fix** (v0.5) — rebucket "stuck" subagents
+  whose completion event lives on the *child* session JSONL rather than as a
+  synthesized parent-side `subagent_return`. Today `deriveSubAgentStatus.ts`
+  treats parent-live + no-return + lastTs > 60s as "stuck" → false positives
+  on every Task subagent that finished cleanly. Three options sketched in
+  `replay-detail-redesign/OPEN-QUESTIONS.md → Q-DEV-STUCK-CLASSIFIER`. Owner:
+  Dev, after replay-detail-redesign ships.
 
 ---
 
 ## Recently added
+- **2026-05-06 (inspector-agent-conversation)** — Surgical UX hotfix
+  on the right-column Inspector after the just-specced
+  `replay-two-tier-layout`. Three concrete failures from user dogfood:
+  (1) drag-handle is a 4-px invisible strip with default 480 px width
+  — users sweep past it and conclude "调整无效"; (2) clicking a main-
+  agent or sub-agent on Replay does not reliably swap the Inspector to
+  that agent's full conversation, even though `<AgentConversationBody>`
+  already exists and already auto-scrolls; (3) panel chrome reads a
+  generic "Inspector" with no above-the-fold MAIN vs. SUB identity.
+  Spec lands: 8-px hit area + 60% accent hover + 560 default + 1100
+  max + keyboard resize + double-click reset; selection wiring audit
+  across `<MainAgentStrip>`, `<SubAgentCard>`, `<SubAgentRosterStrip>`
+  with selection surviving auto-follow ticks; dedicated
+  agent-conversation header carrying MAIN AGENT (blue) / SUB AGENT
+  (purple) badge + agent label + turn-count chip; route both Flow and
+  Replay through `<AgentConversationBody>` on agent-selection
+  (`scroll-behavior: auto`, no animation, jumps direct), with pinned-
+  only refinement + "↓ N new" pill if user has scrolled up (Designer
+  call vs. strict-always-jump per Q-DESIGN-1). 26 ACs. 5 deep
+  competitors (VS Code + react-resizable-panels for the resize
+  baseline, LangSmith trace inspector, Arize Phoenix Sessions view,
+  Cursor IDE subagent chat, Braintrust multi-agent logs).
+  Differentiation: only one of the five combining a resizable single
+  panel that flips identity-aware between span detail (Flow click)
+  and full-transcript scrollback (agent click); only one whose chrome
+  actually labels MAIN vs. SUB above the fold rather than burying it
+  in tree position. Where Phoenix has the transcript view but on a
+  separate page, and Cursor has the right resize affordance but loses
+  subagent identity entirely, this Inspector unifies both jobs in one
+  column. Resize handle + default width + persistence finally meet
+  VS Code's bar — the baseline expectation that none of the LLM-trace
+  tools (LangSmith / Phoenix / Braintrust) currently clear. Nothing
+  bumped — runs in parallel with the existing P0 set; touched files
+  (`Inspector.tsx`, `inspector.css`, `AgentConversationBody.tsx`,
+  `store.ts`, `MainAgentStrip.tsx`, `SubAgentRosterStrip.tsx`, plus
+  one new selector) don't overlap with the v0.4.4 / v0.4.5 left-
+  column work, replay-node-graph iter-3, or perf-monitoring. Effort
+  is S — the conversation component already exists; this is wiring
+  + chrome + a 4-px-to-8-px handle change. Estimated CC ~30 min;
+  human ~3-4 hours. Top risk: pinned-only-with-pill auto-scroll
+  (AC19) deviates from user's literal "直接展示到最新的内容" — flag
+  for Designer in Q-DESIGN-1 (one-line code flip either way).
+
+
+- **2026-05-06 (replay-two-tier-layout)** — Stacked iteration on top of
+  the just-shipped `replay-page-refactor-v2`. User-reported screenshot
+  with red box annotation: the new `<CurrentActionBlock>` looks
+  visually orphaned from the `MAIN AGENT` counters row above it
+  because every section on the page is rendered as a flat sibling
+  band on the same neutral background, separated only by hairlines.
+  The page IS a two-tier hierarchy (main-agent parent + sub-agent
+  children) but reads as a flat 5-row stack. Spec lands two new
+  presentational wrappers — `<MainAgentTier>` grouping strip +
+  current-action, `<SubAgentsTier>` grouping rollup + roster +
+  card list — each with rounded-panel chrome, distinct background
+  tint, left-edge tier-accent stripe, and loud tier header. The
+  two tiers are separated by `--space-4` of page background so the
+  parent/children topology reads in <1 s. 19 ACs including a
+  manual "1-second glance" test (AC15) where a fresh teammate
+  must point at the inter-tier boundary without reading any
+  labels. 5 deep competitors (Activity Monitor process tree,
+  Datadog APM trace waterfall, Temporal Workflow UI, Inngest
+  function runs, Linear sub-issues). Differentiation: only one
+  combining explicit tier-container chrome (Temporal/Datadog) +
+  left-edge tier-accent (Activity Monitor) + a live-action
+  callout inside the parent tier (no competitor) + a fixed-roster
+  status board inside the children tier (no competitor — Inngest
+  is closest but flat). Nothing bumped — runs in parallel with
+  the existing P0 set; pure additive layout, ≤4 hours of Dev. No
+  new selectors, IPC, or store changes. Natural scaffolding for
+  the future `replay-detail-topology-card` (10× version).
+
+- **2026-05-06 (replay-page-refactor-v2)** — Stacked iteration on top of
+  `replay-detail-redesign` (still in reviewer phase). Two screenshot-
+  grounded failures from the user's live dogfood: (1) the main agent's
+  current LAST action gets ellipsis-clipped on the same row as the
+  counters — the single most important text on the page is the one being
+  truncated; (2) the sub-agents area is dead space when no Task subagent
+  is dispatched, even though the harness has a fixed roster of 5
+  registered roles. Spec lands two visual additions: a dedicated
+  `<CurrentActionBlock>` (64–96 px, kind-tinted, 3-line wrap, never
+  mid-string-clipped) replacing the inline LAST breadcrumb, and a new
+  `<SubAgentRosterStrip>` that always renders all 5 role cards
+  (`pm / designer / dev / qa / reviewer`) sourced from `.claude/agents/
+  *.md`, with states `idle / active / recently-finished / error` and a
+  `×N` badge for multi-active. Page mission restated: real-time
+  situational awareness of who is doing what across the agent team,
+  glanceable in <2 s. 18 ACs. 5 deep competitors (GitHub Actions parallel
+  jobs, Vercel deploy live log, Temporal pending-activities, Inngest
+  functions list, LangSmith run tree). Differentiation: only one of the
+  five sources the worker roster from the user's own filesystem (the
+  registry IS the harness config); combines Vercel's tinted live-log
+  panel + Inngest's always-visible registered-function list in a single
+  page no competitor offers; explicitly fixes the "live action gets
+  ellipsis-clipped" failure shared by LangSmith, Inngest, and our own
+  prior iter. Nothing bumped — runs in parallel with the existing P0
+  set; touches `MainAgentStrip.tsx` (1-line delete), adds two new
+  components and one selector, plus possibly one new Tauri command for
+  the agent registry read. Stacks cleanly on `replay-detail-redesign`;
+  if its reviewer blocks, this holds.
+
+- **2026-05-06 (replay-detail-redesign)** — `replay-detail-redesign` inserted
+  as Now/P0 v0.4.3 surgical UX hotfix. Real-session dogfood (single prompt +
+  9 Task subagents) showed the Replay detail page printing the prompt twice
+  (header + main-agent strip) and defaulting the subagent filter to the empty
+  `active` bucket while 9 subagents existed in `stuck` — list rendered "No
+  sub-agents match this filter" beside a `9 stuck` pill. Spec lands three
+  fixes: drop prompt body from `<MainAgentStrip>`, add a default-active "All"
+  pill plus auto-recovery notice when the active filter empties out, and
+  reset `subAgentStatusFilter` on session-switch. 14 ACs. 4 deep competitors
+  (LangSmith trace tree, Sentry waterfall, GitHub Actions workflow run page,
+  Linear sub-issues). Differentiation: (a) intent-on-top + metadata-below
+  (no agent tool renders user prompt cleanly today — LangSmith uses class
+  names, GitHub uses commit SHA), (b) auto-recovery filter (Sentry / GitHub /
+  Linear all leave users staring at empty filtered lists), (c) last-action
+  breadcrumb on the parent (bridges to the topology-card 10× follow-up).
+  Two follow-ups added to Later: `replay-detail-topology-card` (v0.5 10×)
+  and `replay-subagent-status-classifier-fix` (v0.5 separable bug). Nothing
+  bumped — runs parallel with the existing P0 quartet; touched files
+  (`MainAgentStrip.tsx`, `SubAgentRollup.tsx`, `SubAgentCardList.tsx`,
+  `store.ts`) don't overlap with replay-node-graph iter-3 (FlowCanvas /
+  Step Inspector) or perf-monitoring (instrumentation hooks).
 
 - **2026-04-28 (perf-monitoring)** — `perf-monitoring` inserted as Now/P0
   v0.4.2 cross-cutting. Three-layer design: (1) always-on coarse phase
