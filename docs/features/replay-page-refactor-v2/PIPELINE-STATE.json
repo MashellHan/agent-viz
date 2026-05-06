@@ -1,0 +1,113 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition.",
+  "slug": "replay-page-refactor-v2",
+  "brief": "Replay page refactor v2: (1) main agent's current LAST action gets its own multi-line tinted band so user can clearly read what the agent is doing; (2) sub-agent area shows ALL registered roles (pm/designer/dev/qa/reviewer) as placeholders, dynamically highlighting whichever role is currently active. Page's purpose: real-time view of what main + sub agents are doing.",
+  "started_at": "2026-05-06T00:00:00Z",
+  "status": "in_progress",
+  "current_phase": "reviewer",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "doc": "00-spec.md",
+      "summary": "Two-part visual refactor: (1) extract LAST action into <CurrentActionBlock> 64-96px tinted band, 3-line wrap, no mid-string ellipsis; (2) replace empty state with <SubAgentRosterStrip> showing all 5 roles (pm/designer/dev/qa/reviewer) sourced from .claude/agents/, with idle/active/recently-finished/error states. Existing SubAgentCardList stays for per-instance drilldown.",
+      "started_at": "2026-05-06T00:00:00Z",
+      "completed_at": "2026-05-06T07:52:37Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "CurrentActionBlock 64-96px kind-tinted (10% color-mix), 3-line wrap, tooltip when clamped. SubAgentRosterStrip 96px row of 5 fixed cards (140x80) with idle/active/recently-finished(28s+2s fade)/error states, ×N badge (cap ×9+). MainAgentStrip slimmed 48→36px, LAST removed. New design tokens added; WCAG AA verified both themes; 16 baseline screenshots specified.",
+      "started_at": "2026-05-06T07:52:37Z",
+      "completed_at": "2026-05-06T08:07:59Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "Built CurrentActionBlock + SubAgentRosterStrip + selectors (deriveRoleStatus, roleRoster) + new Tauri command list_agent_roles. MainAgentStrip slimmed, LAST removed. 27 new tests; 587 total pass; typecheck + cargo check green.",
+      "files_touched": [
+        "src/replay/CurrentActionBlock.tsx",
+        "src/replay/SubAgentRosterStrip.tsx",
+        "src/replay/selectors/deriveRoleStatus.ts",
+        "src/replay/selectors/roleRoster.ts",
+        "src/ipc/roles.ts",
+        "src-tauri/src/lib.rs",
+        "src/replay/MainAgentStrip.tsx",
+        "src/replay/SubAgentCardList.tsx",
+        "src/replay/AgentDetail.tsx",
+        "src/replay/store.ts",
+        "src/App.tsx",
+        "src/replay/replay.css"
+      ],
+      "started_at": "2026-05-06T08:07:59Z",
+      "completed_at": "2026-05-06T08:20:12Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "All 18 ACs PASS. Real Tauri-shell launch confirmed. 22 e2e + 587 vitest passing. 8 screenshots, 1 video. No bugs.",
+      "tests_passing": 609,
+      "tests_failing": 0,
+      "screenshots": 8,
+      "videos": 1,
+      "started_at": "2026-05-06T08:20:12Z",
+      "completed_at": "2026-05-06T08:29:58Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "in_progress",
+      "doc": "05-review.md",
+      "verdict": null,
+      "summary": "",
+      "started_at": "2026-05-06T08:29:58Z",
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T07:52:37Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:07:59Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:18:33Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:20:12Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:29:58Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:33:00Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:33:23Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

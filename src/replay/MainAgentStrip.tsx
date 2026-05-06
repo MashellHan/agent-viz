@@ -1,14 +1,24 @@
 /**
- * MainAgentStrip — 72 px panel summarizing the parent agent's intent.
+ * MainAgentStrip — slim 36 px single-row metadata strip for the parent agent.
  *
- * Pass A renders: MAIN AGENT label · status chip (echoing sidebar tab) ·
- * task line (first non-meta user_message, ≤120 chars; em-dash fallback).
+ * replay-page-refactor-v2 rev: drops the LAST breadcrumb (now lives in
+ * <CurrentActionBlock> below). Renders a single row:
  *
- * Pass B will add: spans / files / tokens counters and the
- * "last-tool_use OR last-user_message" recency rule (AC19).
+ *   [MAIN AGENT] [Badge]   N spans · N files · N tok · started <relTime>
+ *
+ * The strip is intentionally thin — situational-awareness ownership moves
+ * to the kind-tinted CurrentActionBlock that sits directly below.
+ *
+ * Counters are derived by pure selectors; this component is purely
+ * presentational.
  */
 import type { Session, Span } from '../types/agent';
 import { deriveSidebarTab, type SidebarTab } from './selectors/deriveSidebarTab';
+import {
+  deriveMainAgentCounters,
+  formatTokens,
+} from './selectors/deriveMainAgentCounters';
+import { relTime } from './selectors/relTime';
 
 const TAB_LABEL: Record<SidebarTab, string> = {
   active: 'ACTIVE',
@@ -16,43 +26,17 @@ const TAB_LABEL: Record<SidebarTab, string> = {
   ended: 'ENDED',
 };
 
-const INTENT_MAX = 120;
-
-function deriveTaskLine(spans: Span[]): string {
-  // First non-meta user_message in chronological order.
-  let chosen: { ts: number; text: string } | null = null;
-  for (const sp of spans) {
-    if (sp.action.kind !== 'user_message') continue;
-    if (sp.action.isMeta) continue;
-    const cleaned = sp.action.text.replace(/\s+/g, ' ').trim();
-    if (!cleaned) continue;
-    if (!chosen || sp.timestamp < chosen.ts) {
-      chosen = { ts: sp.timestamp, text: cleaned };
-    }
-  }
-  if (!chosen) return '';
-  const t = chosen.text;
-  return t.length <= INTENT_MAX ? t : t.slice(0, INTENT_MAX) + '…';
-}
-
-function cwdBasename(cwd: string): string {
-  if (!cwd) return '';
-  const trimmed = cwd.replace(/\/+$/, '');
-  const idx = trimmed.lastIndexOf('/');
-  return idx >= 0 ? trimmed.slice(idx + 1) : trimmed;
-}
-
 interface Props {
   session: Session;
   spans: Span[];
+  /** Override "now" for deterministic tests / replay scrubbing. */
+  now?: number;
 }
 
-export function MainAgentStrip({ session, spans }: Props) {
+export function MainAgentStrip({ session, spans, now }: Props) {
   const tab = deriveSidebarTab(session);
-  // B2 hotpatch: when first user_message is whitespace-only (or absent),
-  // fall back to cwd basename rather than rendering an em-dash.
-  const taskLine = deriveTaskLine(spans);
-  const intent = taskLine || cwdBasename(session.cwd) || '—';
+  const nowMs = now ?? Date.now();
+  const counters = deriveMainAgentCounters(session, spans);
 
   return (
     <section className="main-agent-strip" data-testid="main-agent-strip">
@@ -66,13 +50,37 @@ export function MainAgentStrip({ session, spans }: Props) {
         >
           <span className="t-micro badge-label">{TAB_LABEL[tab]}</span>
         </span>
-      </div>
-      <div
-        className="main-agent-intent t-body"
-        data-testid="main-agent-intent"
-        title={intent === '—' ? undefined : intent}
-      >
-        {intent}
+        <div
+          className="main-agent-counters t-meta"
+          data-testid="main-agent-counters"
+          aria-live="polite"
+        >
+          <span className="counter">
+            <span className="counter-num">{counters.spans}</span>{' '}
+            <span className="counter-unit">spans</span>
+          </span>
+          <span className="counter-sep" aria-hidden>
+            ·
+          </span>
+          <span className="counter">
+            <span className="counter-num">{counters.files}</span>{' '}
+            <span className="counter-unit">files</span>
+          </span>
+          <span className="counter-sep" aria-hidden>
+            ·
+          </span>
+          <span className="counter">
+            <span className="counter-num">{formatTokens(counters.tokens)}</span>{' '}
+            <span className="counter-unit">tok</span>
+          </span>
+          <span className="counter-sep" aria-hidden>
+            ·
+          </span>
+          <span className="counter">
+            <span className="counter-unit">started</span>{' '}
+            <span className="counter-num">{relTime(counters.startedAt, nowMs)}</span>
+          </span>
+        </div>
       </div>
     </section>
   );

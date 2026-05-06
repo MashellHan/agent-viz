@@ -137,6 +137,42 @@ fn rescan(state: tauri::State<AppState>) -> Result<(usize, usize), String> {
     Ok(state.index.scan_root(&root))
 }
 
+/// replay-page-refactor-v2 — list canonical agent role names by enumerating
+/// `<cwd>/.claude/agents/*.md`. Returns the file stems (without `.md`) so
+/// the renderer can render one card per role. The renderer applies the
+/// canonical-order + alphabetical-extras sort itself (`roleRoster.ts`); on
+/// any error this command returns an empty Vec and the renderer falls back
+/// to the hardcoded canonical 5.
+///
+/// Read-only, one-shot — meant to be called once at app startup and cached.
+#[tauri::command]
+#[tracing::instrument(skip_all, fields(name = "ipc.list_agent_roles"))]
+fn list_agent_roles() -> Vec<String> {
+    let cwd = match std::env::current_dir() {
+        Ok(p) => p,
+        Err(_) => return Vec::new(),
+    };
+    let agents_dir = cwd.join(".claude").join("agents");
+    let entries = match std::fs::read_dir(&agents_dir) {
+        Ok(it) => it,
+        Err(_) => return Vec::new(),
+    };
+    let mut out = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|s| s.to_str()) != Some("md") {
+            continue;
+        }
+        if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
+            let trimmed = stem.trim();
+            if !trimmed.is_empty() {
+                out.push(trimmed.to_string());
+            }
+        }
+    }
+    out
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // perf-monitoring iter-1 (spec AC1): always-on tracing fmt subscriber so
@@ -170,6 +206,7 @@ pub fn run() {
             get_session_tail,
             get_recent_spans,
             rescan,
+            list_agent_roles,
             crate::perf::get_perf_buffer
         ])
         .run(tauri::generate_context!())

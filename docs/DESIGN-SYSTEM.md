@@ -1412,3 +1412,276 @@ toggle" for the focused tab — consistent mental model.
   `--accent` text + 1px `--accent` border — flagged as a RISK in
   `02-design.md` § 11. If a true primary-button style lands later,
   this CTA upgrades for free.
+
+
+---
+
+## Replay-detail-redesign extensions (NEW — replay-detail-redesign, 2026-05-06)
+
+Iteration tightens the `AgentDetail` composition shipped by `session-agent-detail`
+and `flow-live-activity`. Two existing components shrink, the rollup gains a
+default-active "All" pill + an inline empty-recovery notice, and the strip
+gains a last-action breadcrumb. **Zero new color, type, spacing, or motion
+tokens** — every visual piece reuses tokens already in this file.
+
+### Component revisions
+
+#### `MainAgentStrip` (revised — was 72 px, now 48 px single-row)
+
+- Height now 48 px (existing `--lane-h-default`); container chrome
+  unchanged (`--bg-panel`, 1 px `--border-hairline`, `--radius-lg`,
+  `--space-3` horizontal padding).
+- Body row removed (`main-agent-intent` no longer rendered — the prompt
+  lives in `SessionHeader` only).
+- Single row layout: left = `[MAIN AGENT]` micro-label + status `Badge`
+  + counter cluster (`<spans> spans · <files> files · <tokens> tok ·
+  started <relTime>`); right (flex-1, ellipsises) = `LAST` micro-label
+  + `<KindIcon 14px>` + kind label + ` → ` + summary + ` · ` + relTime.
+- Counter numerals `--type-meta` `--text-body`; unit labels and middot
+  separators `--text-secondary` / `--text-tertiary`. Numeral pulse on
+  change uses `--motion-micro` opacity step (existing rule).
+- Breadcrumb separator inside the crumb is `→` (single arrow glyph);
+  separator before relTime is ` · ` (matches the counter row separator).
+- Breadcrumb summary derivation is per-kind (bash → argv 60 chars,
+  file_* → workspace-relative path left-ellipsised, subagent_dispatch
+  → child agent type, mcp → `<server>.<tool>`, skill → skill name,
+  web_* → host + first path segment, conversation → first 60 chars).
+  No-data state collapses to `LAST   —` in `--text-tertiary`.
+- New child `data-testid`s: `main-agent-counters`, `main-agent-last-action`.
+  `data-testid="main-agent-strip"` retained.
+
+#### `SubAgentRollup` (revised — adds "All" + recovery notice)
+
+- Height 40 px unchanged. Sticky behavior unchanged.
+- Leading chip is now `All · N` (`data-testid="rollup-all"`,
+  `aria-pressed={subAgentStatusFilter === null}`,
+  `aria-label="Show all sub-agents"`). It is the **default-active**
+  filter on every cold session mount.
+- `All` chip uses the canonical `KindFilterChip` recipe — same shape
+  and selected-state visuals as bucket chips (`--accent-soft` fill +
+  1 px `--accent` border + `--text-primary` label when selected;
+  `--bg-panel` + `--border-hairline` + `--text-secondary` when not).
+  `All` is intentionally **dot-less** to signal "no status filter."
+- Bucket chips visually unchanged, with one refinement: the `stuck`
+  bucket dot is rendered as a hollow ring (`--state-error` 1.5 px
+  stroke, transparent fill) to distinguish "failed by silence" from
+  `failed`'s solid `--state-error` dot. Implemented via
+  `data-bucket="stuck"` selector — no new token.
+- When `total === 0`, the rollup renders only the `All · 0` chip
+  (no bucket chips, no `⋯ idle ▸` overflow).
+- Filter resets to `null` on `selectedSessionId` change (per-session
+  reset; no carry-over across sidebar selections). Locus is Dev's call;
+  contract is observable behavior.
+
+#### `RollupRecoveryNotice` (NEW micro-component — internal to `replay/`)
+
+- Mounts inside `<SubAgentRollup>` (below the chip row, same sticky
+  container) when the active non-null filter resolves to 0 cards *and*
+  `subAgents.length > 0`. Adds 32 px to the rollup zone for its
+  lifetime; never overlaps cards.
+- 32 px tall, full rollup-width. Background `--bg-panel`, top hairline
+  `--border-hairline`, `--space-3` horizontal padding.
+- Body text `--type-meta` `--text-secondary`. Copy:
+  `"No sub-agents are <bucket> right now."` (variant per bucket; "have
+  failed" replaces "are failed" for grammar). Trailing `right now` is
+  load-bearing — names the state as live, not a feature limitation.
+- Right-aligned `[ Show all ]` pill button: 24 px h, `--accent-soft`
+  fill, 1 px `--accent` border, `--type-micro` `--text-primary` label,
+  `--radius-pill`, `--focus-ring` 2 px outset on focus.
+- **Auto-recovery interaction**: 200 ms (`--motion-standard`) after
+  mount, the filter resets to `null` automatically; the notice fades
+  out (`--motion-standard` opacity, then 1 frame layout collapse) and
+  cards re-populate. Clicking `[ Show all ]` cancels the timer and
+  resets immediately. `prefers-reduced-motion` clamps both transitions
+  to 1 frame (the layout reflow remains the meaning).
+- `data-testid="rollup-empty-recovery"` on the notice container;
+  `data-testid="rollup-empty-recovery-cta"` on the button.
+- `aria-live="polite"` on the container, throttled to once per 2 s
+  (matches the swimlane policy).
+
+### Component extensions
+
+- **`KindFilterChip`** gains a documented "no-dot" variant: when used
+  for a meta-bucket (e.g., `All`) without a status identity, the chip
+  renders without a leading dot. Same selected-state recipe; same
+  hit-target; same focus ring. No new token.
+- **`Badge`** semantics unchanged. The `stuck` variant's in-rollup-chip
+  presentation as a hollow ring is a *chip* behavior, not a `Badge`
+  behavior — `Badge.stuck` on a `<SubAgentCard>` continues to render
+  a solid dot.
+- **`EmptyState`** is reused for the `total === 0` empty grid with copy:
+  > **No sub-agents yet**
+  > When the main agent dispatches a Task, it will appear here.
+  > (Hero icon: `git-branch`, 24 px, `--text-tertiary`.)
+
+### Keyboard additions
+
+| Key | Action | Mode |
+|---|---|---|
+| `Esc` (cascading, extends existing rule) | If `RollupRecoveryNotice` is visible → dismiss + reset filter. Else if non-null filter → clear filter (back to `All`). Else card deselect → blur to sidebar. | Center pane |
+
+### What we deliberately did NOT add
+
+- No new color tokens. The `stuck` hollow ring reuses `--state-error`.
+- No new typography tokens. `--type-micro` / `--type-meta` cover the
+  rollup, the strip, and the recovery notice.
+- No new motion tokens. `--motion-micro` (chip + numeral transitions)
+  and `--motion-standard` (auto-recovery beat + notice fade) cover
+  every animation.
+- No new shape primitives. `All` is a `KindFilterChip` body; the recovery
+  notice is a flex row, not a card; the breadcrumb is text + `KindIcon`.
+- No new badge variants. `last-action` is *not* a `Badge` — it is
+  `KindIcon` + text inside `MainAgentStrip`, intentionally lighter than
+  a chip to signal "live ticker" vs "categorical status."
+- No primary-button upgrade. `[ Show all ]` reuses the established
+  `--accent-soft` + `--accent` border recipe; if a true primary-button
+  style lands later, this button upgrades for free.
+
+---
+
+## Replay-page-refactor-v2 extensions (NEW — 2026-05-06)
+
+Two new presentational components on the Replay session-detail page —
+`<CurrentActionBlock>` (live action callout, kind-tinted) and
+`<SubAgentRosterStrip>` (fixed 5-card team roster) — introduce two new
+**families** to the system: a kind-tint mix recipe and an agent-state
+palette. No new color, type, or motion *primitive* tokens; everything
+composes existing semantic tokens via `color-mix`.
+
+### New tokens — kind tint recipe
+
+| Token | Value | Use |
+|---|---|---|
+| `--kind-tint-current-action` | `color-mix(in srgb, var(--current-kind-color) 10%, var(--bg-panel))` | Background of `<CurrentActionBlock>`. Component sets `--current-kind-color` inline from `KIND_META[kind].color`. |
+| `--bg-panel-elevated` | `var(--gray-2)` | Neutral wash one step elevated from `--bg-panel`; used by `<CurrentActionBlock>` empty state (no kind to tint with). Reuses the existing `--gray-2` raw value with a semantic alias. |
+
+The 10% mix is **locked across all kinds** after Designer pre-flight: 8%
+is sub-perceptible against the strip directly above; 12% reads as a
+status semantic and collides with the `--state-*` palette. 10% gives a
+ΔE ≈ 6 wash that is calm but unambiguous. The 3 px left accent on the
+block carries the full kind color identity — the wash is just enough to
+break horizontal banding.
+
+### New tokens — agent-state palette
+
+These are **semantic aliases** over existing `--state-*` tokens. They
+exist so future Replay surfaces (Insights, multi-session board) can
+re-derive role-card visuals without redefining the mapping per feature.
+
+| Token | Aliases | Use |
+|---|---|---|
+| `--agent-state-active` | `var(--state-live)` | Border + dot for an active role card. |
+| `--agent-state-recently-finished` | `var(--state-ended)` | Dot color for the 30 s cool-down state. |
+| `--agent-state-error` | `var(--state-error)` | Border + role-name text for a failed role card. |
+| `--agent-state-idle-ring` | `var(--text-tertiary)` | Hollow-ring dot stroke for idle cards. |
+
+Card background tints are derived per-state:
+
+| State | Background recipe |
+|---|---|
+| `idle` | `var(--bg-panel)` |
+| `active` | `color-mix(in srgb, var(--agent-state-active) 8%, var(--bg-panel))` |
+| `recently-finished` | `color-mix(in srgb, var(--agent-state-recently-finished) 12%, var(--bg-panel))` (12% so the just-finished gray reads as distinct from idle's plain panel) |
+| `error` | `color-mix(in srgb, var(--agent-state-error) 8%, var(--bg-panel))` |
+
+All four mixes verified WCAG AA against `--text-primary` / `--text-secondary`
+in both themes (worst case 4.6 : 1, see `02-design.md` contrast table).
+
+### Cool-down timing constant
+
+| Constant | Value | Use |
+|---|---|---|
+| `--agent-cooldown-hold-ms` | `28000` (logical, not a CSS var — held by the `deriveRoleStatus` selector) | Steady-state duration of the `recently-finished` state before the fade begins. |
+| `--agent-cooldown-fade-ms` | `2000` | CSS `transition-duration` on the role-card background when state flips `recently-finished → idle`. Linear easing. Locked in CSS at the role-card selector — NOT a `--motion-*` token because cool-down is a semantic event, not a UI transition. |
+
+Total cool-down window = 30 s (28 s steady + 2 s fade), per AC13 of
+`replay-page-refactor-v2 / 00-spec.md`. `prefers-reduced-motion` clamps
+the 2 s fade to a 1-frame snap; the selector still holds the state
+machine timing so AC13 passes regardless.
+
+### Components
+
+#### `CurrentActionBlock` (NEW)
+Pure presentational. Renders the result of `deriveLastAction(spans)` in a
+kind-tinted block between `<MainAgentStrip>` and `<SubAgentRollup>`.
+
+- Min-height **64 px**, max-height **96 px** (3-line summary clamp).
+- `--space-2` top + bottom, `--space-3` right, `--space-3` left after a
+  3 px border-left accent in `KIND_META[kind].color`.
+- Background: `--kind-tint-current-action` (10% kind on panel).
+- Top + bottom hairline `--border-hairline`; no border-radius (visually
+  continuous with strip + rollup).
+- Row 1: `KindIcon` 14 px + uppercase `--type-micro` kind label in kind
+  color; right-aligned `relTime` in `--type-meta` `--text-tertiary`.
+- Row 2 (body): full untruncated `summary` in `--type-body` `--text-primary`,
+  `white-space: pre-wrap`, `overflow-wrap: anywhere`, 3-line `-webkit-line-clamp`.
+  `title` attribute carries full text for native tooltip when clamped.
+- Empty state: `--bg-panel-elevated` background, `--border-hairline` accent,
+  italic body `"Waiting for the agent's first action…"` in `--text-tertiary`.
+- `role="status"`, `aria-live="polite"`, `aria-atomic="false"`, throttled 2 s.
+- `data-testid="current-action-block"`, `data-kind={last?.kind ?? 'empty'}`.
+- Motion: `transition: background-color var(--motion-standard) linear, border-left-color var(--motion-standard) var(--ease-out)`; summary text remounts via React `key` on action change.
+
+#### `SubAgentRosterStrip` (NEW)
+Pure presentational. Renders 5 (or N) role cards from a canonical roster.
+
+- Container: 96 px tall (single row), `--bg-panel`, top + bottom hairline,
+  `--space-3` H padding, `--space-2` V padding.
+- Grid: `repeat(5, minmax(120px, 1fr))`, `gap: --space-2`. Below 720 px
+  content width: `repeat(auto-fit, minmax(140px, 1fr))` — wraps to 2 rows.
+- Card: 140 px wide, **80 px tall**, `--radius-md`, 1 px border (state-dependent),
+  `--bg-panel` or kind-tinted background per state. `padding: 8px 10px`.
+- Card layout (flex column, gap 4 px):
+  - Header (16 px): 6 px state dot + 6 px gap + role name (`--type-micro` upper) + optional `×N` badge right-aligned.
+  - Body (flex 1): `KindIcon` 12 px + kind label (`--type-micro`, kind color) + ` → ` + summary (`--type-meta` `--text-secondary`), single line ellipsis.
+  - Footer (12 px): `relTime` or state copy in `--type-micro` `--text-tertiary`.
+- States: `idle` / `active` / `recently-finished` / `error` per the
+  agent-state palette table above. Active dot inherits `Badge.live` 1.5 s
+  pulse animation.
+- `×N` badge: 16 px tall pill, `--radius-pill`, `--accent-soft` fill,
+  `--type-burst` `×N` label. Tooltip lists all N current actions.
+- Hover: card background lifts to `--bg-row-hover` over `--motion-micro`.
+  Cards are NOT interactive in iter-1 (no focus stop, no click handler).
+- `role="region"`, `aria-label="Agent roster"` on container; `aria-live="polite"`
+  shared across cards (throttled 2 s).
+- Per-card: `role="status"`, `aria-label="<role>, <state>[, <kind> <summary>]"`;
+  `data-testid="role-card"`, `data-role={role}`, `data-state={state}`.
+
+#### `MainAgentStrip` (modified)
+- Height **36 px** (was 48 px in `replay-detail-redesign`); top + bottom
+  padding shrinks to `--space-1` (4 px) since only one row remains.
+- The `last-action` div + `LastActionBody` subcomponent are **removed**.
+  The `data-testid="main-agent-last-action"` is retired; LAST renders only
+  in `<CurrentActionBlock>` now.
+- Counter row, status badge, and label unchanged.
+
+### Component extensions
+
+- **`KindIcon`** unchanged. Used at 14 px in `<CurrentActionBlock>` row 1
+  and at 12 px in role-card body row.
+- **`Tooltip`** reused on role-card hover for active/error/recently-finished
+  cards (400 ms delay); reused on `×N` badge for multi-active listing.
+- **`Badge.live` pulse keyframe** reused on the active role card's state
+  dot (1.5 s `pulse-soft` ease-in-out infinite). No new keyframes.
+
+### Keyboard
+
+No new shortcuts. Cards are non-interactive in iter-1; the `Esc` cascade,
+`Tab` order, and existing replay-detail-redesign rules are unchanged.
+
+### What we deliberately did NOT add
+
+- **No new color primitives.** All colors derive from existing
+  `--state-*` and `--kind-*` tokens via `color-mix`.
+- **No new motion tokens.** The 2 s cool-down fade is a one-off CSS
+  literal at the role-card selector — semantically a cool-down, not a
+  UI transition.
+- **No new font tokens.** `--type-micro` / `--type-meta` / `--type-body`
+  cover all three slots in both new components.
+- **No card hover-pop / drilldown.** Iter-1 cards are status displays.
+  Per-role drilldown is a follow-up feature.
+- **No Lead orchestrator card.** Lead lives in the parent session, not
+  the subagent stream the roster reads from. Out of scope.
+- **No animated card breathing / glow.** Active dot pulse is sufficient
+  liveness signal; full-card animation would compete with the
+  `<CurrentActionBlock>` text updates above.

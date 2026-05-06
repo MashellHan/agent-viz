@@ -3,8 +3,10 @@ import {
   getSessionSpans,
   listSessions,
   onSessionListChanged,
+  onSessionUpdated,
   rescan,
 } from './ipc/sessions';
+import { listAgentRoles } from './ipc/roles';
 import { SessionList } from './components/SessionList';
 import { SidebarTabs } from './components/SidebarTabs';
 import { ModeTabs, type CenterMode } from './replay/ModeTabs';
@@ -15,7 +17,7 @@ import { useReplayStore } from './replay/store';
 import { deriveTitle } from './replay/selectors/deriveTitle';
 import {
   partitionSessionsByTab,
-  type SidebarTab,
+  deriveSidebarTab,
 } from './replay/selectors/deriveSidebarTab';
 import { hydrateCenterMode } from './replay/selectors/hydrateCenterMode';
 import { Inspector } from './inspector/Inspector';
@@ -26,6 +28,44 @@ import { recordPhase, recordPhaseSync, recordPhaseDirect } from './perf/recordPh
 import { PerfHud } from './perf/PerfHud';
 import './App.css';
 import './replay/replay.css';
+
+// Iter-3: the merged Live/Ended sidebar (Live = active+idle) is iter-1
+// in-scope wiring. The underlying selector still classifies as
+// active/idle/ended (per `deriveSidebarTab.ts`); this local adapter
+// folds active+idle into 'live' without adding new exports to the
+// pure selector module (kept out of scope per reviewer iter-2 B1).
+type SidebarTabId = 'live' | 'ended';
+function partitionSessionsByTabId(
+  sessions: Session[],
+  now: number = Date.now(),
+): Record<SidebarTabId, Session[]> {
+  const buckets = partitionSessionsByTab(sessions, now);
+  return {
+    live: [...buckets.active, ...buckets.idle],
+    ended: buckets.ended,
+  };
+}
+
+// Ended-tab grouping label for a session's lastActivityAt.
+//   • TODAY            (same calendar day as `now`)
+//   • YESTERDAY        (one calendar day before)
+//   • "YYYY-MM-DD"     (within the last 30 days)
+//   • "30+ DAYS AGO"   (older than 30 days — collapses the long tail)
+// Pure / locale-independent so labels are stable across machines.
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+function formatEndedBucket(ts: number, now: number): string {
+  const dNow = new Date(now);
+  const d = new Date(ts);
+  const startOfDay = (x: Date) =>
+    new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dayDelta = Math.round((startOfDay(dNow) - startOfDay(d)) / 86_400_000);
+  if (dayDelta === 0) return 'TODAY';
+  if (dayDelta === 1) return 'YESTERDAY';
+  if (dayDelta > 30) return '30+ DAYS AGO';
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
 
 // perf-monitoring: surface the URL gate once at module evaluation so render
 // is a pure read. ⌘⇧P toggle flips a sessionStorage flag the HUD honors.
@@ -46,6 +86,15 @@ export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  // Lifecycle ticker — drives re-derivation of sidebar partitioning so
+  // sessions naturally migrate active→idle→ended without waiting for a
+  // session-updated event. 5s cadence keeps the IDLE divider in sync
+  // with the per-row Badge (which reads Date.now() each render).
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTick(Date.now()), 5_000);
+    return () => window.clearInterval(id);
+  }, []);
   // perf-monitoring: HUD-hidden flag persisted to sessionStorage so ⌘⇧P
   // survives in-tab reloads (Designer §0 Q-DESIGN-2). Only meaningful when
   // PERF_HUD_ENABLED is true; the flag itself is read regardless so the
@@ -63,14 +112,16 @@ export default function App() {
     }
   }, [perfHudHidden]);
   // session-agent-detail iter-1 (B1 hotpatch): sidebar lifecycle filter.
-  // Default tab = 'active'; persists to localStorage under
-  // `agent-viz.sidebarTab`.
-  const [sidebarTab, setSidebarTab] = useState<SidebarTab>(() => {
+  // Live tab merges active+idle (idle visually grouped below); Ended is its
+  // own tab. Default = 'live'. Persists to localStorage as `agent-viz.sidebarTab`.
+  const [sidebarTab, setSidebarTab] = useState<SidebarTabId>(() => {
     if (typeof localStorage !== 'undefined') {
       const saved = localStorage.getItem('agent-viz.sidebarTab');
-      if (saved === 'active' || saved === 'idle' || saved === 'ended') return saved;
+      if (saved === 'live' || saved === 'ended') return saved;
+      // Backwards compat: old 'active'/'idle' both map to merged 'live' tab.
+      if (saved === 'active' || saved === 'idle') return 'live';
     }
-    return 'active';
+    return 'live';
   });
   useEffect(() => {
     if (typeof localStorage === 'undefined') return;
@@ -142,6 +193,16 @@ export default function App() {
         : Date.now()) - COLD_START_T0;
     recordPhaseDirect('cold_start.first_paint', firstPaintMs, 'ts');
     void recordPhase('cold_start.list_sessions', refresh);
+    // replay-page-refactor-v2 — load the canonical agent roster once on
+    // startup. Fall back silently to the canonical 5 if the IPC fails.
+    let cancelled = false;
+    listAgentRoles()
+      .then((roles) => {
+        if (!cancelled) useReplayStore.getState().setAgentRoster(roles);
+      })
+      .catch(() => {
+        /* canonical fallback already in store */
+      });
     let unlisten: (() => void) | null = null;
     onSessionListChanged(() => {
       refresh();
@@ -149,6 +210,7 @@ export default function App() {
       unlisten = u;
     });
     return () => {
+      cancelled = true;
       if (unlisten) unlisten();
     };
   }, [refresh]);
@@ -313,18 +375,53 @@ export default function App() {
   );
 
   const liveCount = sessions.filter((s) => Date.now() - s.lastActivityAt < 30_000).length;
-  // B1 hotpatch: bucket sessions by lifecycle tab and feed only the active
-  // bucket into SessionList. Counts also feed SidebarTabs pills.
-  const sidebarBuckets = useMemo(() => partitionSessionsByTab(sessions), [sessions]);
+  // Bucket sessions for the merged Live + Ended tabs. Track lifecycle counts
+  // separately so the Live pill can show "active + idle" breakdown.
+  const sidebarBuckets = useMemo(() => partitionSessionsByTabId(sessions, nowTick), [sessions, nowTick]);
+  const lifecycleBuckets = useMemo(() => partitionSessionsByTab(sessions, nowTick), [sessions, nowTick]);
   const sidebarCounts = useMemo(
     () => ({
-      active: sidebarBuckets.active.length,
-      idle: sidebarBuckets.idle.length,
+      live: sidebarBuckets.live.length,
       ended: sidebarBuckets.ended.length,
     }),
     [sidebarBuckets],
   );
+  const liveBreakdown = useMemo(
+    () => ({ active: lifecycleBuckets.active.length, idle: lifecycleBuckets.idle.length }),
+    [lifecycleBuckets],
+  );
   const visibleSessions = sidebarBuckets[sidebarTab];
+  // First idle index inside the merged Live list — used by SessionList to
+  // render an "IDLE" group divider above that row. -1 if no divider needed.
+  const idleStartIndex = useMemo(() => {
+    if (sidebarTab !== 'live') return -1;
+    const list = sidebarBuckets.live;
+    for (let i = 0; i < list.length; i++) {
+      if (deriveSidebarTab(list[i], nowTick) === 'idle') return i;
+    }
+    return -1;
+  }, [sidebarBuckets, sidebarTab, nowTick]);
+
+  // Ended tab: bucket sessions by lastActivityAt date. Visible sessions
+  // are pre-sorted DESC by lastActivityAt (Rust list_sessions), so we
+  // walk top-to-bottom and emit one divider whenever the bucket label
+  // changes. Buckets: TODAY / YESTERDAY / "MMM D" within current year /
+  // "MMM YYYY" for older.
+  const endedDividerLabels = useMemo<Record<number, string> | undefined>(() => {
+    if (sidebarTab !== 'ended') return undefined;
+    const list = sidebarBuckets.ended;
+    if (list.length === 0) return undefined;
+    const out: Record<number, string> = {};
+    let prev: string | null = null;
+    for (let i = 0; i < list.length; i++) {
+      const label = formatEndedBucket(list[i].lastActivityAt, nowTick);
+      if (label !== prev) {
+        out[i] = label;
+        prev = label;
+      }
+    }
+    return out;
+  }, [sidebarBuckets, sidebarTab, nowTick]);
 
   // AC26 — handler the Flow cockpit's <EndedBanner> calls when the user
   // clicks "Open in Replay (⌘2) →". Same code path as the ⌘2 keymap.
@@ -338,6 +435,7 @@ export default function App() {
   // collision sentinel then suppresses to "(no preview)" if the basename
   // equals the project label.
   const replaySessions = useReplayStore((s) => s.sessions);
+  const setFrames = useReplayStore((s) => s.setFrames);
   const titleFor = useCallback(
     (sess: Session) => {
       const cached = replaySessions.get(sess.id);
@@ -345,6 +443,52 @@ export default function App() {
     },
     [replaySessions],
   );
+
+  // Title freshness: hydrate visible Live sessions on first appearance, and
+  // refresh frames on every backend `session-updated` event so titles update
+  // within ≤3 s without the user opening the session in Replay first.
+  useEffect(() => {
+    const sessionsToHydrate = sidebarBuckets.live.filter((s) => !replaySessions.has(s.id));
+    let cancelled = false;
+    for (const s of sessionsToHydrate) {
+      getSessionSpans(s.id)
+        .then((spans) => {
+          if (!cancelled) setFrames(s.id, spans);
+        })
+        .catch(() => {
+          /* ignore — stale or removed session */
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [sidebarBuckets.live, replaySessions, setFrames]);
+
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    let cancelled = false;
+    onSessionUpdated((sid) => {
+      // Refresh frames whenever the file changed AND we already cached this
+      // session (so the title selector re-runs). Sessions never opened are
+      // hydrated by the effect above on first sidebar render.
+      const has = useReplayStore.getState().sessions.has(sid);
+      if (!has) return;
+      getSessionSpans(sid)
+        .then((spans) => {
+          if (!cancelled) setFrames(sid, spans);
+        })
+        .catch(() => {
+          /* ignore */
+        });
+    }).then((u) => {
+      if (cancelled) u();
+      else unlisten = u;
+    });
+    return () => {
+      cancelled = true;
+      if (unlisten) unlisten();
+    };
+  }, [setFrames]);
 
   return (
     <div className="app">
@@ -359,7 +503,12 @@ export default function App() {
           </div>
           {scanning && <div className="t-meta t-secondary">scanning…</div>}
         </header>
-        <SidebarTabs tab={sidebarTab} counts={sidebarCounts} onChange={setSidebarTab} />
+        <SidebarTabs
+          tab={sidebarTab}
+          counts={sidebarCounts}
+          liveBreakdown={liveBreakdown}
+          onChange={setSidebarTab}
+        />
         {sessions.length === 0 ? (
           <div className="left-empty t-body t-secondary">
             No Claude Code sessions found in <code>~/.claude/projects/</code>. Run{' '}
@@ -375,6 +524,8 @@ export default function App() {
             selectedId={selectedId}
             onSelect={setSelectedId}
             titleFor={titleFor}
+            idleStartIndex={idleStartIndex}
+            dividerLabels={endedDividerLabels}
           />
         )}
       </aside>

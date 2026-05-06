@@ -19,7 +19,9 @@ import type { Session, Span } from '../types/agent';
 import { useReplayStore } from './store';
 import { SessionHeader } from './SessionHeader';
 import { MainAgentStrip } from './MainAgentStrip';
+import { CurrentActionBlock } from './CurrentActionBlock';
 import { SubAgentRollup } from './SubAgentRollup';
+import { SubAgentRosterStrip } from './SubAgentRosterStrip';
 import { SubAgentCardList } from './SubAgentCardList';
 import { FilesTouchedPanel } from './FilesTouchedPanel';
 import { ActivityMiniStrip } from './ActivityMiniStrip';
@@ -49,6 +51,7 @@ export function AgentDetail({
   const setSelectedSessionId = useReplayStore((s) => s.setSelectedSessionId);
   const subAgentStatusFilter = useReplayStore((s) => s.subAgentStatusFilter);
   const setSubAgentStatusFilter = useReplayStore((s) => s.setSubAgentStatusFilter);
+  const agentRoster = useReplayStore((s) => s.agentRoster);
 
   // Keyboard cascade — `f` focuses FilesTouchedPanel; `Esc` cascades
   // filter → selection → sidebar (clears nothing further).
@@ -105,8 +108,14 @@ export function AgentDetail({
   return (
     <div className="agent-detail" data-testid="agent-detail">
       <SessionHeader session={session} spans={spans} />
-      <MainAgentStrip session={session} spans={spans} />
+      <MainAgentStrip session={session} spans={spans} now={now} />
+      <CurrentActionBlock spans={spans} now={now} />
       <SubAgentRollup subAgents={subAgents} />
+      <SubAgentRosterStrip
+        roles={agentRoster}
+        subAgents={subAgents}
+        now={now ?? Date.now()}
+      />
       <div className="agent-detail-cards" data-testid="agent-detail-cards">
         <SubAgentCardList
           subAgents={subAgents}

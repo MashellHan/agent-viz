@@ -846,31 +846,106 @@
   white-space: nowrap;
 }
 .main-agent-strip {
-  height: 72px;
-  padding: var(--space-3, 12px) var(--space-4, 16px);
+  height: 36px;
+  padding: var(--space-1, 4px) var(--space-4, 16px);
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 4px;
+  container-type: inline-size;
 }
 .main-agent-strip-row1 {
   display: flex;
   align-items: center;
   gap: var(--space-2, 8px);
+  min-width: 0;
 }
 .main-agent-label {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-tertiary);
+  flex: 0 0 auto;
 }
-.main-agent-intent {
-  color: var(--text-body, var(--text-primary));
-  font-style: italic;
+.main-agent-counters {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-body);
+  flex: 0 0 auto;
+  margin-left: var(--space-2, 8px);
+}
+.main-agent-counters .counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.main-agent-counters .counter-num {
+  color: var(--text-body);
+  transition: opacity 120ms ease-out;
+}
+.main-agent-counters .counter-unit {
+  color: var(--text-secondary);
+}
+.main-agent-counters .counter-sep {
+  color: var(--text-tertiary);
+  padding: 0 2px;
+}
+.main-agent-last-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin-left: var(--space-3, 12px);
+}
+.main-agent-last-action .last-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  flex: 0 0 auto;
+}
+.main-agent-last-action .last-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.main-agent-last-action .last-kind {
+  font-weight: 500;
+  flex: 0 0 auto;
+}
+.main-agent-last-action .last-arrow,
+.main-agent-last-action .last-sep {
+  color: var(--text-tertiary);
+  flex: 0 0 auto;
+}
+.main-agent-last-action .last-summary {
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.main-agent-last-action .last-rel {
+  color: var(--text-tertiary);
+  flex: 0 0 auto;
+}
+.main-agent-last-action .last-empty {
+  color: var(--text-tertiary);
+}
+/* Hide the LAST breadcrumb on narrow center panes (matches the
+ * SubAgentCardCompact breakpoint at 720 px). */
+@container (max-width: 720px) {
+  .main-agent-last-action {
+    display: none;
+  }
 }
 .agent-detail-cards-placeholder {
   flex: 1 1 auto;
@@ -886,13 +961,17 @@
   position: sticky;
   top: 64px; /* sits beneath SessionHeader */
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.sub-agent-rollup-row {
   height: 40px;
   display: flex;
   align-items: center;
   gap: var(--space-3, 12px);
   padding: 0 var(--space-4, 16px);
-  background: var(--bg-app);
-  border-bottom: 1px solid var(--border-hairline);
 }
 .rollup-label {
   text-transform: uppercase;
@@ -926,6 +1005,16 @@
   background: var(--accent-soft, var(--bg-panel));
   border-color: var(--accent, var(--border-hairline));
 }
+.rollup-chip:disabled,
+.rollup-chip[data-empty='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: var(--bg-panel);
+}
+.rollup-chip:disabled:hover,
+.rollup-chip[data-empty='true']:hover {
+  background: var(--bg-panel);
+}
 .rollup-dot {
   width: 6px;
   height: 6px;
@@ -935,10 +1024,62 @@
 .rollup-dot-active { background: var(--state-live, var(--accent)); }
 .rollup-dot-done { background: var(--text-tertiary); }
 .rollup-dot-failed { background: var(--state-error); }
-.rollup-dot-stuck { background: var(--kind-subagent); }
+.rollup-dot-stuck {
+  background: transparent;
+  border: 1.5px solid var(--state-error);
+  width: 8px;
+  height: 8px;
+}
+/* All chip — dot-less variant; same chip body, no leading dot */
+.rollup-chip-all {
+  /* Slightly tighter padding since there is no leading dot. */
+  padding: 0 12px;
+}
 .rollup-total {
   flex: 0 0 auto;
   margin-left: auto;
+}
+
+/* Replay-detail-redesign — inline empty-recovery notice */
+.rollup-empty-recovery {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-3, 12px);
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-hairline);
+  animation: rollup-recovery-fade 200ms ease-out;
+}
+.rollup-empty-recovery-copy {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rollup-empty-recovery-cta {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--accent-soft, var(--bg-panel));
+  border: 1px solid var(--accent, var(--border-hairline));
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+}
+.rollup-empty-recovery-cta:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 2px;
+}
+@keyframes rollup-recovery-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rollup-empty-recovery {
+    animation: none;
+  }
 }
 
 .agent-detail-cards {
@@ -960,8 +1101,12 @@
   min-height: 200px;
 }
 .sub-agent-card-list-empty {
-  padding: var(--space-4, 16px);
+  padding: var(--space-7, 48px) var(--space-4, 16px);
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
 }
 
 .sub-agent-card {
@@ -1603,4 +1748,223 @@
   margin: 0;
   border-top: 1px dashed rgba(255, 255, 255, 0.10);
   padding-top: 12px;
+}
+
+/* ====================================================================
+ * replay-page-refactor-v2 — CurrentActionBlock + SubAgentRosterStrip
+ * Tokens: docs/DESIGN-SYSTEM.md § replay-page-refactor-v2
+ * ==================================================================== */
+
+/* ─── CurrentActionBlock ─────────────────────────────────────────── */
+.current-action-block {
+  /* Per-instance kind color injected via inline style; default neutral. */
+  --current-kind-color: var(--text-primary);
+  min-height: 64px;
+  max-height: 96px;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  background: color-mix(in srgb, var(--current-kind-color) 10%, var(--bg-panel));
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--current-kind-color);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  transition:
+    background-color var(--motion-standard, 200ms) linear,
+    border-left-color var(--motion-standard, 200ms) ease;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.current-action-block-empty {
+  --current-kind-color: var(--border-hairline);
+  background: var(--bg-panel-elevated, var(--bg-panel));
+  border-left-color: var(--border-hairline);
+}
+.current-action-row1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.current-action-kind {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+  flex: 0 0 auto;
+}
+.current-action-rel {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.current-action-summary {
+  margin: 0;
+  color: var(--text-primary);
+  font: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.current-action-empty-copy {
+  color: var(--text-tertiary);
+  font-style: italic;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .current-action-block { transition: none; }
+}
+
+/* ─── SubAgentRosterStrip ────────────────────────────────────────── */
+.sub-agent-roster-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  gap: var(--space-2, 8px);
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-hairline);
+  container-type: inline-size;
+}
+@container (max-width: 720px) {
+  .sub-agent-roster-strip {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+.role-card {
+  min-height: 80px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md, 6px);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  transition:
+    background-color var(--motion-micro, 120ms) ease-out,
+    border-color var(--motion-micro, 120ms) ease-out;
+}
+.role-card:hover {
+  background: var(--bg-row-hover, var(--bg-panel));
+}
+.role-card[data-state='active'] {
+  border-color: var(--agent-state-active, var(--state-live));
+  background: color-mix(in srgb, var(--agent-state-active, var(--state-live)) 8%, var(--bg-panel));
+}
+.role-card[data-state='recently-finished'] {
+  background: color-mix(in srgb, var(--agent-state-recently-finished, var(--state-ended)) 12%, var(--bg-panel));
+  /* Cool-down: selector flips data-state to 'idle' at t=30000;
+   * this transition handles the 2s linear opacity-style fade on
+   * the background. (Hold 28s, then 2s fade — design spec.) */
+  transition: background-color 2000ms linear, border-color var(--motion-micro, 120ms) ease-out;
+}
+.role-card[data-state='error'] {
+  border-color: var(--agent-state-error, var(--state-error));
+  background: color-mix(in srgb, var(--agent-state-error, var(--state-error)) 8%, var(--bg-panel));
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-card { transition: none; }
+  .role-card[data-state='recently-finished'] { transition: none; }
+}
+
+.role-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+}
+.role-card-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid var(--agent-state-idle-ring, var(--text-tertiary));
+  flex-shrink: 0;
+}
+.role-card-dot[data-state='active'] {
+  background: var(--agent-state-active, var(--state-live));
+  border-color: var(--agent-state-active, var(--state-live));
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
+.role-card-dot[data-state='recently-finished'] {
+  background: var(--agent-state-recently-finished, var(--state-ended));
+  border-color: var(--agent-state-recently-finished, var(--state-ended));
+}
+.role-card-dot[data-state='error'] {
+  background: var(--agent-state-error, var(--state-error));
+  border-color: var(--agent-state-error, var(--state-error));
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-card-dot[data-state='active'] { animation: none; }
+}
+
+.role-card-name {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+.role-card[data-state='active'] .role-card-name { color: var(--text-primary); }
+.role-card[data-state='recently-finished'] .role-card-name { color: var(--text-secondary); }
+.role-card[data-state='error'] .role-card-name { color: var(--agent-state-error, var(--state-error)); }
+
+.role-card-count-badge {
+  margin-left: auto;
+  padding: 0 6px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent-soft, var(--bg-panel));
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.role-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+.role-card-kind { flex: 0 0 auto; font-weight: 500; }
+.role-card-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.role-card-error {
+  color: var(--agent-state-error, var(--state-error));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.role-card-em-dash { color: var(--text-tertiary); }
+
+.role-card-footer {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  height: 12px;
+  line-height: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Quiet empty-state for the SubAgentCardList — the dominant hero copy
+ * was retired in replay-page-refactor-v2 in favor of the always-visible
+ * roster strip above. */
+.sub-agent-card-list-empty-quiet {
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  text-align: left;
+  display: block;
+  color: var(--text-tertiary);
 }

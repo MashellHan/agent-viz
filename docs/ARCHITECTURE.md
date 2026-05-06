@@ -79,6 +79,26 @@ _TBD_
 **Rejected alternatives**: SQLite (premature; spec defers to v0.6). Headroom is thin — next feature should adopt parallel scan (rayon par_iter over WalkDir) before adding more work to the cold path.
 **Reference**: `features/session-foundation/03-tech.md` §Q5
 
+## 2026-05-06 — Semantic session-state derivation (kind + sidechain aware)
+**Context**: The original `deriveState()` only compared `now - lastActivityAt` against a 30 s window, which mis-classified two common cases: (1) a main agent that had dispatched a `Task` and was waiting on a subagent (no main-thread spans for 1–3 min → wrongly "idle" while the subagent was actively producing sidechain spans), and (2) an agent that had finished its turn (last span = `assistant_text` / `hook_fired`) which still showed "live" for the full 3-min window because nothing told the UI the turn was over.
+**Choice**: Add two fields to `Session` — `lastSpanKind` (snake_case discriminator of the most recently ingested span's `action`) and `lastSpanIsSidechain` (bool). Both update **atomically with `lastActivityAt`** in `session_index.rs:223-227` (only when the new span's timestamp is strictly newer). `deriveState()` then runs a 5-rule decision tree:
+
+| # | Predicate | Result | Why |
+|---|-----------|--------|-----|
+| 0 | `age > 60 min` | `ended` | Hard ceiling |
+| 1 | `lastSpanIsSidechain && age < 5 min` | `live` | Subagent is producing spans → session active even if main thread is quiet |
+| 2 | `lastSpanKind ∈ {assistant_text, assistant_thinking, subagent_return, hook_fired}` AND `age > 10 s` | `idle` | Turn-end signals — agent won't spontaneously resume |
+| 3 | `lastSpanKind ∈ {bash, file_*, grep, glob, web_*, mcp_tool_call, skill_invoke, subagent_dispatch, tool_other}` AND `age < 10 min` | `live` | Tool in flight |
+| 4 | `age < 3 min` else `idle` | `live`/`idle` | Time-based fallback (covers `user_message`, legacy sessions without `lastSpanKind`) |
+
+Re-evaluation triggers: (a) Tauri `session-updated` event after each ingest (~250 ms p95), (b) a 5 s `nowTick` interval in `App.tsx` so sessions naturally age into `idle`/`ended` without new spans.
+
+**Rejected alternatives**: (B) Wire a Claude Code `Stop` hook for authoritative turn-end signals — strictly more accurate but requires per-machine hook setup, which the user explicitly vetoed. (C) Track unmatched `tool_use` IDs in Rust to detect "tool still pending" without timeouts — correct but adds parser-state complexity for marginal gain over kind-based heuristics.
+
+**Known limits**: (1) subagent thinking >5 min mis-classifies as idle (rare; Claude API has its own timeout); (2) bash that hangs >10 min mis-classifies as idle; (3) "waiting for user input" is indistinguishable from idle without external signal.
+
+**Reference**: `src/types/agent.ts:137-180`, `tests/deriveState.test.ts`, `src-tauri/src/{model.rs,session_index.rs}`
+
 ---
 
 ## Constraints / non-negotiables

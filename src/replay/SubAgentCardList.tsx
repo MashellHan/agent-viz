@@ -47,12 +47,22 @@ export function SubAgentCardList({
   );
 
   if (visible.length === 0) {
+    // replay-page-refactor-v2: the dominant "No sub-agents yet" hero copy
+    // is retired — the always-visible <SubAgentRosterStrip> is now the
+    // status board for the team. Below the strip we keep a quiet, single-
+    // line note for both the cold case and the filter-mismatch case so the
+    // card-list area isn't mute. The rollup auto-recovery still clears a
+    // stranded filter inside one --motion-standard beat.
+    const copy =
+      subAgents.length === 0
+        ? 'No Task sub-agents have been dispatched yet.'
+        : 'No sub-agents match this filter.';
     return (
       <div
-        className="sub-agent-card-list-empty t-meta t-secondary"
+        className="sub-agent-card-list-empty sub-agent-card-list-empty-quiet t-meta t-secondary"
         data-testid="sub-agent-card-list-empty"
       >
-        No sub-agents match this filter.
+        {copy}
       </div>
     );
   }

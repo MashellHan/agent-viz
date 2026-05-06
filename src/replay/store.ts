@@ -178,6 +178,16 @@ interface ReplayState {
   /** Responsive auto-collapse driver. Does NOT touch localStorage or
    *  `lastUserCollapsedState`; restores it when `collapsed` is false. */
   autoCollapseInspector: (collapsed: boolean) => void;
+
+  /**
+   * replay-page-refactor-v2 — canonical agent roster (pm, designer, dev,
+   * qa, reviewer + any extras from `.claude/agents/*.md`). Loaded once at
+   * app startup via the `list_agent_roles` IPC; consumed by
+   * <SubAgentRosterStrip>. Defaults to the hardcoded canonical 5 so the
+   * strip renders before the IPC resolves.
+   */
+  agentRoster: string[];
+  setAgentRoster: (roles: string[]) => void;
 }
 
 function loadBookmarks(sessionId: string): Bookmark[] {
@@ -375,7 +385,16 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
   },
 
   setSelectedSessionId: (id) =>
-    set((s) => (s.selectedSessionId === id ? {} : { selectedSessionId: id })),
+    set((s) => {
+      if (s.selectedSessionId === id) return {};
+      // Per replay-detail-redesign AC7: reset the sub-agent status filter
+      // whenever the active session changes, so a sticky "stuck" (or any
+      // non-null) filter from a previous session can never strand the user
+      // on an empty card list. Locus = store reducer (Designer's
+      // non-blocking pref) so the reset survives component remounts and
+      // code-splits — see OPEN-QUESTIONS.md → Q-DEV-RESET-FILTER.
+      return { selectedSessionId: id, subAgentStatusFilter: null };
+    }),
 
   subAgentStatusFilter: null,
   setSubAgentStatusFilter: (f) =>
@@ -430,6 +449,24 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
       // collapsed without touching the persisted user-state.
       inspectorCollapsed: collapsed ? true : s.lastUserCollapsedState,
     })),
+
+  // replay-page-refactor-v2 — agent roster, populated at app startup.
+  // Default = canonical 5 so <SubAgentRosterStrip> renders before the
+  // `list_agent_roles` IPC resolves; App.tsx replaces with the resolved
+  // list (canonical first, extras alphabetical) on mount.
+  agentRoster: ['pm', 'designer', 'dev', 'qa', 'reviewer'],
+  setAgentRoster: (roles) =>
+    set((s) => {
+      // Identity-stable when nothing changed (avoids gratuitous re-renders
+      // of the memoized roster strip).
+      if (
+        s.agentRoster.length === roles.length &&
+        s.agentRoster.every((r, i) => r === roles[i])
+      ) {
+        return {};
+      }
+      return { agentRoster: roles };
+    }),
 }));
 
 function mergeUnique(existing: Span[], newer: Span[]): Span[] {
