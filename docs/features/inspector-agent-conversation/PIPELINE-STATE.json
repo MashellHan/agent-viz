@@ -3,9 +3,9 @@
   "slug": "inspector-agent-conversation",
   "brief": "右侧边栏(Inspector)优化：(1) 宽度可调节当前无效，且默认宽度太窄看不清完整内容；(2) 重新定位功能：点击 Replay 页面中的主 agent 或 sub agent 后，右侧边栏展示该 agent 的完整对话历史，可上下滚动，像 terminal 一样直接展示到最新内容（不要动画）；(3) 在边栏顶部明确标注当前展示的是「主 agent」还是「sub agent」。",
   "started_at": "2026-05-06T07:30:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "reviewer",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -60,13 +60,13 @@
       "iteration": 3
     },
     "reviewer": {
-      "status": "pending",
+      "status": "done",
       "doc": "05-review.md",
-      "verdict": null,
+      "verdict": "APPROVE_WITH_NITS",
       "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
-      "summary": "",
-      "started_at": null,
-      "completed_at": null,
+      "summary": "26/26 ACs delivered. Honest disclosure of limitations (hidden copy-link, header turn-count flash, deferred multi-instance picker). Architectural impact contained (one selector + one prop + one shared const). 7 deferred nits incl: dual Esc-cascade should be paid down via useEscapeAgentClear hook before another surface mounts the chrome; one weak unit test; iter-2 wrong-surface lesson worth memoising. Recommended Lead-side promotion of IdentityBadge + ResizeHandle to DESIGN-SYSTEM.md (already done by Designer).",
+      "started_at": "2026-05-06T10:35:00Z",
+      "completed_at": "2026-05-06T10:45:00Z",
       "iteration": 1
     }
   },
@@ -162,8 +162,8 @@
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "5d3fe1d",
+    "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-05/inspector-agent-conversation.md",
+    "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-05-06.md"
   }
 }
