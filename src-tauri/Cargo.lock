@@ -15,6 +15,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "dirs 5.0.1",
+ "filetime",
  "libc",
  "notify",
  "notify-debouncer-full",

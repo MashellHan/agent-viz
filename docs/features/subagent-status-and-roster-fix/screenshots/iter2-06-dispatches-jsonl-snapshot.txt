@@ -1,0 +1,6 @@
+$ cat .claude/agent-viz-state/dispatches.jsonl  (2026-05-07 20:04Z)
+
+{"tool_use_id":"toolu_test","child_agent_id":"agent-test","agentType":"dev","parentSessionId":"sess-test","status":"ok","at":"2026-05-07T10:54:45Z"}
+{"tool_use_id":"","child_agent_id":"a72131ae156bd6dd3","agentType":"","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T10:58:41Z"}     <- iter-1 (broken)
+{"tool_use_id":"","child_agent_id":"aae448f4ddef99679","agentType":"","parentSessionId":"90203e2c-bb10-447c-bacb-d1ff66766f45","status":"ok","at":"2026-05-07T11:23:33Z"}     <- iter-1 (broken)
+{"tool_use_id":"toolu_vrtx_01XPjUyHvr6vrSea5XVy2iRQ","child_agent_id":"aaa580ab674224531","agentType":"dev","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T11:57:41Z"}   <- iter-2 POST-FIX: tool_use_id + agentType BOTH populated

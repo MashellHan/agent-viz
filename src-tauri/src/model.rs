@@ -156,6 +156,12 @@ pub enum AgentAction {
         child_session_id: Option<String>,
         agent_type: String,
         prompt: String,
+        /// The Anthropic API tool_use id (e.g. `toolu_…`). Captured so the
+        /// session-level joiner can pair this dispatch with the matching
+        /// `tool_result` jsonl entry and emit a `SubagentReturn` span.
+        /// `subagent-status-and-roster-fix` Layer 1.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        tool_use_id: Option<String>,
     },
     SubagentReturn {
         parent_span_id: String,

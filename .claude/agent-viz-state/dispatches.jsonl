@@ -1,0 +1,6 @@
+{"tool_use_id":"toolu_test","child_agent_id":"agent-test","agentType":"dev","parentSessionId":"sess-test","status":"ok","at":"2026-05-07T10:54:45Z"}
+{"tool_use_id":"","child_agent_id":"a72131ae156bd6dd3","agentType":"","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T10:58:41Z"}
+{"tool_use_id":"","child_agent_id":"aae448f4ddef99679","agentType":"","parentSessionId":"90203e2c-bb10-447c-bacb-d1ff66766f45","status":"ok","at":"2026-05-07T11:23:33Z"}
+{"tool_use_id":"toolu_vrtx_01XPjUyHvr6vrSea5XVy2iRQ","child_agent_id":"aaa580ab674224531","agentType":"dev","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T11:57:41Z"}
+{"tool_use_id":"toolu_vrtx_01G1FTPBsSpKc3ckmeSx4Wih","child_agent_id":"a756b66fc349b21da","agentType":"qa","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T12:06:56Z"}
+{"tool_use_id":"toolu_vrtx_01YUtciCp9KqC2zyAZRvRgw5","child_agent_id":"a7f6d3482581809f6","agentType":"reviewer","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T12:09:40Z"}

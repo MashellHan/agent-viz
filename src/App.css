@@ -169,6 +169,18 @@ html, body, #root {
 .badge-dot.pulse { animation: pulse-soft 1.5s ease-in-out infinite; }
 .badge-label { color: var(--text-secondary); }
 .badge-ended .badge-label { color: var(--text-tertiary); }
+/* Q-DESIGN-1 (subagent-status-and-roster-fix): inset ✓ / ✕ glyph mirroring
+   the RoleCard dot-glyph. Done badges read "✓ DONE", failed read "✕ FAILED"
+   so the user sees consistent vocabulary across the strip and the card list. */
+.badge-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  margin-right: 2px;
+}
 
 @keyframes pulse-soft {
   0%, 100% { opacity: 1; }

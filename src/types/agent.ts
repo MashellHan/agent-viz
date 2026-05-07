@@ -76,6 +76,10 @@ export type AgentAction =
       childSessionId?: string;
       agentType: string;
       prompt: string;
+      /** Anthropic API tool_use id (`toolu_…`) — captured by the parser so the
+       *  session-level joiner can pair the dispatch with its `tool_result`
+       *  (Layer 1) and with hook-driven `dispatches.jsonl` records (Layer 2). */
+      toolUseId?: string;
     }
   | {
       kind: 'subagent_return';

@@ -40,6 +40,15 @@ const STATUS_LABEL: Record<SubAgentDerived['status'], string> = {
   idle: 'IDLE',
 };
 
+/** Q-DESIGN-1 (subagent-status-and-roster-fix): inset glyph for the DONE /
+ *  FAILED badges. Mirrors the RoleCard dot-glyph so the user reads the same
+ *  "✓ = finished, ✕ = failed" vocabulary in both surfaces. Decorative —
+ *  STATUS_LABEL already announces the state textually. */
+const STATUS_GLYPH: Partial<Record<SubAgentDerived['status'], string>> = {
+  done: '\u2713',
+  failed: '\u2715',
+};
+
 interface Props {
   subAgent: SubAgentDerived;
   /** Caller supplies "now" so card-list pages can share a single tick. */
@@ -112,6 +121,11 @@ export function SubAgentCard({
           data-testid="card-status"
           data-status={status}
         >
+          {STATUS_GLYPH[status] && (
+            <span className="badge-glyph" aria-hidden>
+              {STATUS_GLYPH[status]}
+            </span>
+          )}
           <span className="t-micro badge-label">{STATUS_LABEL[status]}</span>
         </span>
         <span
@@ -160,20 +174,24 @@ export function SubAgentCard({
     >
       <div className="sub-agent-card-header">
         <span
-          className="sub-agent-card-kind-badge t-micro"
-          data-testid="sub-agent-card-kind"
+          className="sub-agent-card-role-pill"
+          data-testid="card-agent-type"
+          data-role={agentType || 'unknown'}
+          title={agentTypeLabel}
         >
-          SUB AGENT
+          {agentTypeLabel}
         </span>
         <span
           className={`badge badge-${status}`}
           data-testid="card-status"
           data-status={status}
         >
+          {STATUS_GLYPH[status] && (
+            <span className="badge-glyph" aria-hidden>
+              {STATUS_GLYPH[status]}
+            </span>
+          )}
           <span className="t-micro badge-label">{STATUS_LABEL[status]}</span>
-        </span>
-        <span className="sub-agent-card-agent-type t-mono-sm" data-testid="card-agent-type">
-          {agentTypeLabel}
         </span>
         <span className="sub-agent-card-elapsed t-meta t-secondary">
           {fmtRel(inactive)} ago

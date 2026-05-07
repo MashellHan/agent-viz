@@ -159,17 +159,32 @@ fn parse_user(v: &Value) -> AgentAction {
         // (out of scope for v0.2; we keep raw available for future joining).
         if arr.iter().any(|i| i.get("type").and_then(|t| t.as_str()) == Some("tool_result")) {
             // Find the first tool_result and surface it.
+            //
+            // subagent-status-and-roster-fix Layer 1: we now preserve
+            // `tool_use_id` and the structured `is_error` flag in the
+            // ToolOther's `input` so the session-level joiner
+            // (`SessionIndex::join_subagent_returns`) can promote
+            // tool_results paired with `Agent`/`Task` dispatches into
+            // first-class `AgentAction::SubagentReturn` spans.
+            //
+            // We do NOT decide here whether the tool_result belongs to a
+            // subagent dispatch — that requires knowledge of the matching
+            // tool_use's `name`, which is on a different jsonl line.
             let tr = arr
                 .iter()
                 .find(|i| i.get("type").and_then(|t| t.as_str()) == Some("tool_result"))
                 .unwrap();
-            let _tool_use_id = tr.get("tool_use_id").and_then(|x| x.as_str()).unwrap_or("");
+            let tool_use_id = tr.get("tool_use_id").and_then(|x| x.as_str()).unwrap_or("");
+            let is_error = tr.get("is_error").and_then(|x| x.as_bool()).unwrap_or(false);
             let result_text = tool_result_to_string(tr.get("content"));
             return AgentAction::ToolOther {
                 tool_name: "tool_result".into(),
-                input: serde_json::json!({}),
+                input: serde_json::json!({
+                    "tool_use_id": tool_use_id,
+                    "is_error": is_error,
+                }),
                 output: Some(serde_json::Value::String(result_text)),
-                ok: true,
+                ok: !is_error,
             };
         }
         // Fallback: if first item is text, treat as user message
@@ -405,8 +420,10 @@ fn parse_tool_use(tu: &Value) -> AgentAction {
         "Agent" | "Task" => AgentAction::SubagentDispatch {
             // The jsonl entry does NOT carry the child session UUID; the
             // sub-agent runs in the same file (sidechain) or in
-            // <sid>/subagents/agent-*.jsonl. Cross-link is a v0.3 Replay
-            // feature. Leaving as None per Reviewer Sev2 (05-review.md).
+            // <sid>/subagents/agent-*.jsonl. The session-level joiner
+            // (`SessionIndex::resolve_subagent_links`) populates this
+            // field from the hook-driven `dispatches.jsonl` table or
+            // from `<sid>/subagents/agent-*.meta.json` reverse-lookup.
             child_session_id: None,
             agent_type: input
                 .get("subagent_type")
@@ -419,6 +436,10 @@ fn parse_tool_use(tu: &Value) -> AgentAction {
                 .and_then(|x| x.as_str())
                 .unwrap_or("")
                 .to_string(),
+            tool_use_id: tu
+                .get("id")
+                .and_then(|x| x.as_str())
+                .map(String::from),
         },
         other => AgentAction::ToolOther {
             tool_name: other.to_string(),

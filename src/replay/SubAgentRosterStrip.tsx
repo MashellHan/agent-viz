@@ -158,7 +158,18 @@ const RoleCard = memo(function RoleCard({
   const visibleLabel = displayLabel ?? role.toUpperCase();
   const ariaName = displayLabel ? displayLabel.toLowerCase() : role;
 
-  const ariaLabel = `${ariaName}, ${status.state}${
+  // Q-DEV-5 (resolved YES per Designer recommendation): expose user-visible
+  // vocabulary in the aria-label state token so screen-reader output matches
+  // the post-fix RoleCard footer copy. Internal selector state names
+  // (`recently-finished`, `error`) are kept on the data-state attribute so
+  // CSS / e2e selectors continue to work unchanged.
+  const ariaState =
+    status.state === 'recently-finished'
+      ? 'done'
+      : status.state === 'error'
+        ? 'failed'
+        : status.state;
+  const ariaLabel = `${ariaName}, ${ariaState}${
     action ? `, ${action.kindLabel} ${action.summary}` : ''
   }`;
 
@@ -175,7 +186,7 @@ const RoleCard = memo(function RoleCard({
   } else if (status.state === 'recently-finished') {
     footer = action ? `finished ${relTime(action.timestamp, now)}` : 'finished';
   } else if (status.state === 'error') {
-    footer = action ? relTime(action.timestamp, now) : 'failed';
+    footer = action ? `failed ${relTime(action.timestamp, now)}` : 'failed';
   } else {
     footer = status.lastSeenAt ? `idle ${relTime(status.lastSeenAt, now)}` : '—';
   }
@@ -190,9 +201,29 @@ const RoleCard = memo(function RoleCard({
   } else if (liveCount === 0 && status.state === 'idle') {
     titleText = `${ariaName} has no active instances yet.`;
   }
+  // Designer §Tooltips (Q-DESIGN-1 follow-up): explain why a finished /
+  // failed RoleCard is non-clickable and where to inspect the transcript.
+  if (liveCount === 0 && status.state === 'recently-finished') {
+    titleText = `${ariaName} finished ${
+      action ? relTime(action.timestamp, now) : ''
+    }. Inspect the agent's transcript via the card list below.`.replace('  ', ' ');
+  } else if (liveCount === 0 && status.state === 'error') {
+    titleText = `${ariaName} failed ${
+      action ? relTime(action.timestamp, now) : ''
+    }. Inspect the failed transcript via the card list below.`.replace('  ', ' ');
+  }
   if (tooltipBucket) {
     titleText = `${tooltipBucket} — click cards below to inspect.`;
   }
+
+  // Q-DESIGN-1: ✓ / ✕ inset glyph for color-blind disambiguation. Decorative
+  // — state already announced via aria-label.
+  const dotGlyph =
+    status.state === 'recently-finished'
+      ? '\u2713'
+      : status.state === 'error'
+        ? '\u2715'
+        : null;
 
   return (
     <div
@@ -218,7 +249,13 @@ const RoleCard = memo(function RoleCard({
           className="role-card-dot"
           data-state={status.state}
           aria-hidden
-        />
+        >
+          {dotGlyph && (
+            <span className="role-card-dot-glyph" aria-hidden>
+              {dotGlyph}
+            </span>
+          )}
+        </span>
         <span className="role-card-name t-micro">{visibleLabel}</span>
         {showCount && (
           <span

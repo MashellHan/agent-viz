@@ -47,6 +47,10 @@
           {
             "type": "command",
             "command": ".claude/hooks/persist-handoff.sh"
+          },
+          {
+            "type": "command",
+            "command": ".claude/hooks/persist-dispatch.sh"
           }
         ]
       }

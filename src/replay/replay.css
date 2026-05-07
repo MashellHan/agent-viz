@@ -1147,6 +1147,25 @@
   text-transform: uppercase;
   margin-right: 4px;
 }
+/* Role pill — replaces the old "SUB AGENT" kind badge. Stronger
+ * treatment: uppercase, bold, accent ring so the role (pm/dev/qa/...)
+ * reads as the card's primary identifier instead of the redundant
+ * "sub-agent" word. */
+.sub-agent-card-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill, 999px);
+  background: color-mix(in srgb, var(--kind-subagent, #af52de) 22%, transparent);
+  color: #e9d5ff;
+  border: 1px solid color-mix(in srgb, var(--kind-subagent, #af52de) 60%, transparent);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  line-height: 1.4;
+}
 .sub-agent-card-stuck {
   border-color: var(--kind-subagent);
   animation: stuck-pulse 600ms ease-out 1;
@@ -1867,14 +1886,14 @@
 }
 
 .role-card {
-  min-height: 80px;
-  padding: 8px 10px;
+  min-height: 56px;
+  padding: 6px 8px;
   border-radius: var(--radius-md, 6px);
   border: 1px solid var(--border-hairline);
   background: var(--bg-panel);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   overflow: hidden;
   transition:
     background-color var(--motion-micro, 120ms) ease-out,
@@ -1916,6 +1935,26 @@
   background: transparent;
   border: 1.5px solid var(--agent-state-idle-ring, var(--text-tertiary));
   flex-shrink: 0;
+  position: relative;
+}
+/* Q-DESIGN-1 (subagent-status-and-roster-fix): inset ✓ / ✕ glyph for
+   color-blind disambiguation of done vs failed. Small dot (6px) → use a
+   6px glyph that just fits; pointer-events:none so it never blocks the
+   parent card's click. */
+.role-card-dot-glyph {
+  position: absolute;
+  inset: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--bg-panel);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-card-dot-glyph { transition: none; }
 }
 .role-card-dot[data-state='active'] {
   background: var(--agent-state-active, var(--state-live));
