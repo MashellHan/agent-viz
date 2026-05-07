@@ -30,6 +30,17 @@ pub struct Session {
     pub file_path: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jsonl_version: Option<String>,
+    /// Discriminator of the most recently ingested span — lets the
+    /// frontend's deriveState() distinguish "agent stopped talking"
+    /// (assistant_text → idle) from "tool still running" (tool_use → live)
+    /// without re-walking the span list.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_span_kind: Option<String>,
+    /// True iff the most recently ingested span was on a sidechain
+    /// (subagent). Lets the frontend keep the session "live" while a
+    /// dispatched Task is running, even though no main-thread span has
+    /// landed for >30s.
+    pub last_span_is_sidechain: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -64,9 +75,9 @@ pub struct Span {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum AgentAction {
-    UserMessage { text: String, is_meta: bool },
+    UserMessage { text: String, #[serde(rename = "isMeta")] is_meta: bool },
     AssistantText { text: String },
     AssistantThinking { text: String },
 
@@ -163,6 +174,36 @@ pub enum AgentAction {
         ok: bool,
     },
     Unknown { reason: String, raw_type: String },
+}
+
+impl AgentAction {
+    /// Snake-case discriminator string matching the wire `kind` tag.
+    /// Used by `Session.last_span_kind` so the frontend can drive
+    /// state-machine logic (assistant_text → idle, tool_use → live)
+    /// without re-walking the span list.
+    pub fn kind_label(&self) -> &'static str {
+        match self {
+            AgentAction::UserMessage { .. } => "user_message",
+            AgentAction::AssistantText { .. } => "assistant_text",
+            AgentAction::AssistantThinking { .. } => "assistant_thinking",
+            AgentAction::FileRead { .. } => "file_read",
+            AgentAction::FileEdit { .. } => "file_edit",
+            AgentAction::FileWrite { .. } => "file_write",
+            AgentAction::Bash { .. } => "bash",
+            AgentAction::Grep { .. } => "grep",
+            AgentAction::Glob { .. } => "glob",
+            AgentAction::TodoUpdate { .. } => "todo_update",
+            AgentAction::WebFetch { .. } => "web_fetch",
+            AgentAction::WebSearch { .. } => "web_search",
+            AgentAction::McpToolCall { .. } => "mcp_tool_call",
+            AgentAction::SkillInvoke { .. } => "skill_invoke",
+            AgentAction::SubagentDispatch { .. } => "subagent_dispatch",
+            AgentAction::SubagentReturn { .. } => "subagent_return",
+            AgentAction::HookFired { .. } => "hook_fired",
+            AgentAction::ToolOther { .. } => "tool_other",
+            AgentAction::Unknown { .. } => "unknown",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

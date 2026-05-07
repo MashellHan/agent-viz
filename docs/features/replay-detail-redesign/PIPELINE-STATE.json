@@ -1,0 +1,133 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "replay-detail-redesign",
+  "brief": "Replay tab session detail page redesign: (1) duplicate title between page header and MAIN AGENT block; (2) SUB-AGENTS area defaults to 'active' filter, hiding 9 stuck/done subagents → user sees 'No sub-agents match this filter'. Need: rework info hierarchy to remove duplicate title; smarter default state for subagent list (show all, or auto-pick a non-empty tab); make main agent + all subagents topology/status visible at a glance.",
+  "started_at": "2026-05-06T00:00:00Z",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "reviewer",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "doc": "00-spec.md",
+      "summary": "Surgical UX hotfix: drop duplicated prompt body from MainAgentStrip; add default 'All' pill + auto-recovery when active filter resolves to 0; reset subAgentStatusFilter on session switch. Underlying 'stuck' misclassification flagged separable, added to roadmap as replay-subagent-status-classifier-fix.",
+      "started_at": "2026-05-06T00:00:00Z",
+      "completed_at": "2026-05-06T06:20:13Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "MainAgentStrip slimmed (72→48px, single-row, last-action breadcrumb, counters spans·files·tokens·started). SubAgentRollup gets default-active 'All' chip (dot-less, leftmost). New RollupRecoveryNotice (32px inline notice, 200ms implicit auto-reset + explicit 'Show all' CTA). 'stuck' bucket = hollow-ring dot variant. Per-session filter reset. Zero new tokens.",
+      "started_at": "2026-05-06T06:20:13Z",
+      "completed_at": "2026-05-06T06:26:41Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "MainAgentStrip slimmed (drops duplicated prompt, adds counters + LAST breadcrumb). SubAgentRollup gets default-active 'All' chip + stuck hollow-ring dot. RollupRecoveryNotice 32px inline + 200ms auto-reset. Per-session filter reset in store.setSelectedSessionId. 33 new tests, 547/547 passing, typecheck clean.",
+      "files_touched": [
+        "src/replay/selectors/relTime.ts",
+        "src/replay/selectors/deriveMainAgentCounters.ts",
+        "src/replay/selectors/deriveLastAction.ts",
+        "src/replay/RollupRecoveryNotice.tsx",
+        "src/replay/MainAgentStrip.tsx",
+        "src/replay/SubAgentRollup.tsx",
+        "src/replay/SubAgentCardList.tsx",
+        "src/replay/store.ts",
+        "src/replay/replay.css"
+      ],
+      "started_at": "2026-05-06T06:26:41Z",
+      "completed_at": "2026-05-06T06:37:31Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "PASS. Real Tauri shell against user's own session data confirms redesign works end-to-end. All 14 ACs pass, all 5 Dev risks verified. 6 screenshots + 2 videos. 13 Playwright e2e passing.",
+      "tests_passing": 13,
+      "tests_failing": 0,
+      "screenshots": 6,
+      "videos": 2,
+      "started_at": "2026-05-06T06:37:31Z",
+      "completed_at": "2026-05-06T06:45:29Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "in_progress",
+      "doc": "05-review.md",
+      "verdict": null,
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:20:07Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:20:13Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:26:41Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:37:31Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:45:29Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:49:20Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:52:01Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T06:56:04Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T07:00:25Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T07:10:49Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T07:17:11Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

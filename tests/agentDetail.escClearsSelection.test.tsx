@@ -52,6 +52,10 @@ describe('AgentDetail — Esc clears agent selection (AC14 iter-3)', () => {
 
   it('clears agent selection when Esc is pressed (cascade falls through filter+selectedId)', () => {
     useReplayStore.getState().setSelectedSessionId('sess-a');
+    // main-agent-panel-clickable AC15: setSelectedSessionId resets the
+    // filter to 'active'. Force back to null so this test exercises the
+    // agent-clear branch (cascade falls through filter → selection).
+    useReplayStore.setState({ subAgentStatusFilter: null });
     useReplayStore
       .getState()
       .setSelection({ kind: 'agent', sessionId: 'sess-a', agentId: 'main' });
@@ -66,6 +70,7 @@ describe('AgentDetail — Esc clears agent selection (AC14 iter-3)', () => {
 
   it('does not clear span selection on Esc (only agent kind clears)', () => {
     useReplayStore.getState().setSelectedSessionId('sess-a');
+    useReplayStore.setState({ subAgentStatusFilter: null });
     useReplayStore
       .getState()
       .setSelection({ kind: 'span', sessionId: 'sess-a', spanId: 'x' });

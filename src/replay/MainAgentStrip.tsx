@@ -9,11 +9,18 @@
  * The strip is intentionally thin — situational-awareness ownership moves
  * to the kind-tinted CurrentActionBlock that sits directly below.
  *
+ * main-agent-panel-clickable B1 (AC9, AC10): the strip is now purely
+ * presentational. The click handler / role=button / keyboard handler /
+ * data-selected attribute have all been lifted up to <MainAgentTier>
+ * so the entire panel becomes the click target. The strip retains its
+ * `data-testid="main-agent-strip"` for layout/regression tests; the
+ * visually-hidden "MAIN AGENT" SR landmark inside the strip is
+ * removed (the tier's own aria-labelledby covers SR landmark needs).
+ *
  * Counters are derived by pure selectors; this component is purely
  * presentational.
  */
 import type { Session, Span } from '../types/agent';
-import { useReplayStore } from './store';
 import { deriveSidebarTab, type SidebarTab } from './selectors/deriveSidebarTab';
 import {
   deriveMainAgentCounters,
@@ -34,13 +41,9 @@ interface Props {
   now?: number;
   /**
    * When true, suppress the in-strip "MAIN AGENT" visible label and the
-   * status badge. Used by `<MainAgentTier>`, which lifts both up to the
-   * tier header (replay-two-tier-layout). The strip retains a
-   * visually-hidden "MAIN AGENT" span so screen-reader landmarks /
-   * region announcements survive (Q-DEV-2 resolution).
-   *
-   * Defaults to `false` so the strip remains self-contained when
-   * rendered outside a tier (existing tests, isolation contexts).
+   * status badge — they are rendered by <MainAgentTier>'s tier header
+   * instead. Defaults to `false` so the strip remains self-contained
+   * when rendered outside a tier (legacy isolation tests).
    */
   insideTier?: boolean;
 }
@@ -49,34 +52,14 @@ export function MainAgentStrip({ session, spans, now, insideTier }: Props) {
   const tab = deriveSidebarTab(session);
   const nowMs = now ?? Date.now();
   const counters = deriveMainAgentCounters(session, spans);
-  const setSelection = useReplayStore((s) => s.setSelection);
-  const selection = useReplayStore((s) => s.selection);
-  const isSelected =
-    selection?.kind === 'agent' &&
-    selection.agentId === 'main' &&
-    selection.sessionId === session.id;
 
   return (
     <section
-      className={`main-agent-strip ${isSelected ? 'main-agent-strip-selected' : ''}`}
+      className="main-agent-strip"
       data-testid="main-agent-strip"
-      data-selected={isSelected ? 'true' : 'false'}
-      role="button"
-      tabIndex={0}
-      onClick={() =>
-        setSelection({ kind: 'agent', sessionId: session.id, agentId: 'main' })
-      }
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setSelection({ kind: 'agent', sessionId: session.id, agentId: 'main' });
-        }
-      }}
     >
       <div className="main-agent-strip-row1">
-        {insideTier ? (
-          <span className="visually-hidden">MAIN AGENT</span>
-        ) : (
+        {!insideTier && (
           <>
             <span className="main-agent-label t-micro">MAIN AGENT</span>
             <span
@@ -84,6 +67,10 @@ export function MainAgentStrip({ session, spans, now, insideTier }: Props) {
               data-testid="main-agent-status"
               data-tab={tab}
               aria-label={`main agent ${tab}`}
+              // AC8: defensive stopPropagation so a future click handler
+              // on the badge doesn't double-fire the tier's onClick when
+              // the strip is rendered inside <MainAgentTier>.
+              onClick={(e) => e.stopPropagation()}
             >
               <span className="t-micro badge-label">{TAB_LABEL[tab]}</span>
             </span>

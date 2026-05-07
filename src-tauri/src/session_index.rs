@@ -196,6 +196,8 @@ impl SessionIndex {
                         // up pointing at the parent for sub-agent merges.
                         file_path: path.display().to_string(),
                         jsonl_version: None,
+                        last_span_kind: None,
+                        last_span_is_sidechain: false,
                     },
                     Vec::new(),
                 )
@@ -222,6 +224,8 @@ impl SessionIndex {
                 }
                 if span.timestamp > entry.0.last_activity_at {
                     entry.0.last_activity_at = span.timestamp;
+                    entry.0.last_span_kind = Some(span.action.kind_label().to_string());
+                    entry.0.last_span_is_sidechain = span.is_sidechain;
                 }
                 // If we're appending an out-of-order span (sub-agent file
                 // arriving after parent file has already been ingested), we

@@ -14,8 +14,8 @@ understand what was in flight.
   "slug": "flow-live-activity",
   "brief": "其实第一个tab flow想体现的一个点是当前session agent正在做什么 subagent, tool, file, 甚至包含token等的状态可视化 包括subagent的model context等信息 都展示出来. 不需要加载全部的log. 可以加一个新的页面就叫replay, 可以加载全部内容. flow应该是一个非常整体的 看到main agent是怎么干活的 在干什么, 启动了哪些subagent, 做什么事情等等. 而且是正在做什么 不是整个replay. 和前面perf-monitoring feature可以结合.",
   "started_at": "2026-04-28T16:30:00Z",
-  "status": "in_progress",
-  "current_phase": "qa",
+  "status": "shipped",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "status": "done",
@@ -36,32 +36,42 @@ understand what was in flight.
     "dev": {
       "status": "done",
       "doc": "03-tech.md",
-      "summary": "iter-1 (resumed across 3 dispatches due to timeouts): src/flow/{LiveFlowShell,LiveHeaderBar,LiveAgentTile,ContextBar,LiveFilesTicker,store}.tsx + live.css; ⌘1→Flow / ⌘2→Replay / ⌘3→Overview; LiveFlowShell wired App.tsx:378; perf bench updated for new keymap; 501/501 vitest green; typecheck green; cargo check green. 23 ACs verified in code/test, 10 explicitly DEFERRED to QA real-shell verify (visual, byte-bound, perf-real-time).",
-      "files_touched": ["src/flow/LiveFlowShell.tsx", "src/flow/LiveHeaderBar.tsx", "src/flow/LiveAgentTile.tsx", "src/flow/ContextBar.tsx", "src/flow/LiveFilesTicker.tsx", "src/flow/store.ts", "src/flow/live.css", "src/App.tsx", "tests/perf/mode-switch.bench.ts", "perf-budgets.json"],
+      "summary": "iter-2 fixed all 4 QA bugs: B-1 added Rust IPC `get_session_tail` (bounded ≤256KB seek-from-EOF) at src-tauri/src/lib.rs:73 with #[tracing::instrument]; new src-tauri/src/tail_reader.rs; LiveFlowShell switched from getSessionSpans→getSessionTail. B-2 <QuietBanner> + B-3 <EndedBanner> with onJumpToReplay→⌘2. B-4 30s grace + linear opacity ramp + sweepExited eviction. 501/501 vitest, typecheck/cargo green.",
+      "files_touched": [
+        "src/flow/LiveFlowShell.tsx",
+        "src/flow/QuietBanner.tsx",
+        "src/flow/EndedBanner.tsx",
+        "src/flow/LiveAgentTile.tsx",
+        "src/flow/store.ts",
+        "src/ipc/sessions.ts",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/session_index.rs",
+        "src-tauri/src/tail_reader.rs",
+        "src/App.tsx"
+      ],
       "started_at": "2026-04-28T18:45:00Z",
-      "completed_at": "2026-04-28T20:50:00Z",
-      "iteration": 1
+      "completed_at": "2026-04-28T23:35:00Z",
+      "iteration": 2
     },
     "qa": {
-      "status": "in_progress",
-      "started_at": "2026-04-28T20:50:00Z",
+      "status": "done",
+      "started_at": "2026-04-28T23:35:00Z",
       "doc": "04-qa-report.md",
-      "summary": "",
-      "tests_passing": 0,
+      "summary": "iter-2 PASS — all 4 iter-1 bugs FIXED. 12/12 Playwright + 501/501 vitest + 5/5 Rust tail_reader tests; 4 new iter-2 hero shots (quiet-banner, ended-banner, ended-jump-to-replay, grace-eviction). 0 open bugs. AC33 ≥5000-span shot deferred to Lead milestone gate (env limitation).",
+      "tests_passing": 518,
       "tests_failing": 0,
-      "screenshots": 0,
-      "videos": 0,
-      "started_at": null,
-      "completed_at": null,
-      "iteration": 1
+      "screenshots": 17,
+      "videos": 2,
+      "completed_at": "2026-04-29T00:00:00Z",
+      "iteration": 2
     },
     "reviewer": {
-      "status": "pending",
+      "status": "done",
+      "started_at": "2026-04-29T00:00:00Z",
       "doc": "05-review.md",
-      "verdict": null,
-      "summary": "",
-      "started_at": null,
-      "completed_at": null,
+      "verdict": "APPROVE_WITH_NITS",
+      "summary": "APPROVE_WITH_NITS — disk-truth confirms B-1..B-4 genuinely fixed (get_session_tail+#[tracing::instrument]+50MB hard-cap test 5/5; QuietBanner/EndedBanner/sweepExited mounted with real PW assertions 4/4); 3 random spot-checks of 03-tech ACs all match disk; 2 LOW nits: provisional perf baselines + AC33 real-shell ≥5k-span screenshot owed.",
+      "completed_at": "2026-04-29T00:30:00Z",
       "iteration": 1
     }
   },
@@ -111,12 +121,57 @@ understand what was in flight.
       "agent": "unknown",
       "at": "2026-04-28T20:29:09Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T21:43:20Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T21:43:31Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-28T23:30:57Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-29T00:01:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-29T00:27:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-29T12:20:18Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-04-30T15:56:42Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-01T20:08:47Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-03T00:23:24Z",
+      "handoff_logged": true
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "18b8189",
+    "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/flow-live-activity.md",
+    "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md"
   }
 }
 ```
@@ -127,31 +182,61 @@ understand what was in flight.
 
 ---
 
-## unknown @ 2026-04-28T15:47:57Z
-
-(empty — subagent returned no text)
-
----
-
-## unknown @ 2026-04-28T18:42:52Z
-
-(empty — subagent returned no text)
-
----
-
-## unknown @ 2026-04-28T18:53:38Z
-
-(empty — subagent returned no text)
-
----
-
-## unknown @ 2026-04-28T20:22:45Z
-
-(empty — subagent returned no text)
-
----
-
 ## unknown @ 2026-04-28T20:29:09Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T21:43:20Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T21:43:31Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-28T23:30:57Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-29T00:01:06Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-29T00:27:22Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-29T12:20:18Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-04-30T15:56:42Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-05-01T20:08:47Z
+
+(empty — subagent returned no text)
+
+---
+
+## unknown @ 2026-05-03T00:23:24Z
 
 (empty — subagent returned no text)
 ```

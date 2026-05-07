@@ -134,6 +134,57 @@ describe('AgentConversationBody — sub-agent empty-state variants (B3)', () => 
   });
 });
 
+describe('AgentConversationBody — USER row highlight (iter-6)', () => {
+  function mkUser(id: string, ts: number, text = 'hi from human'): Span {
+    return {
+      id,
+      sessionId: 's',
+      timestamp: ts,
+      isSidechain: false,
+      action: { kind: 'user_message', text, isMeta: false },
+      raw: {},
+    } as Span;
+  }
+
+  it('USER row carries the kind-keyed class & data-role for CSS highlight', async () => {
+    fetchedSpans.push(mkUser('u1', 0), mkSpan('a1', 1));
+    const { container } = render(
+      <AgentConversationBody sessionId="s" agentId="main" />,
+    );
+    await flush();
+    const userRow = container.querySelector('.convo-row-user_message');
+    expect(userRow).toBeTruthy();
+    expect(userRow?.getAttribute('data-role')).toBe('USER');
+    // Assistant row must NOT carry the user-row class (so the highlight is
+    // exclusive — the whole point of the polish).
+    const asstRow = container.querySelector('.convo-row-assistant_text');
+    expect(asstRow).toBeTruthy();
+    expect(asstRow?.classList.contains('convo-row-user_message')).toBe(false);
+  });
+
+  it('CSS file declares a tinted background for USER rows', () => {
+    // Read the source CSS and assert the USER row tint rule is present.
+    // We're not in a real browser — JSDOM doesn't apply external stylesheets —
+    // so this is a static-text assertion against the file. Cheap, reliable.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('node:fs');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require('node:path');
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/inspector/inspector.css'),
+      'utf-8',
+    );
+    // Highlight must be USER-specific and apply both a tinted background
+    // AND a left accent stripe in the existing USER green.
+    expect(css).toMatch(
+      /\.convo-row\[data-role=['"]USER['"]\][^{]*\{[^}]*background:[^;}]*rgba\(\s*52\s*,\s*199\s*,\s*89/,
+    );
+    expect(css).toMatch(
+      /\.convo-row\[data-role=['"]USER['"]\][^{]*\{[\s\S]*?border-left:[^;}]*#34c759/,
+    );
+  });
+});
+
 describe('AgentConversationBody — scroll container', () => {
   it('exposes tabIndex=0 and aria-label="Conversation transcript"', async () => {
     fetchedSpans.push(mkSpan('a', 0));

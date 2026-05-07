@@ -48,6 +48,16 @@ export type Selection =
 
 const INSPECTOR_WIDTH_KEY = 'agent-viz.inspector.width';
 const INSPECTOR_COLLAPSED_KEY = 'agent-viz.inspector.collapsed';
+
+/**
+ * Default value for `subAgentStatusFilter` — used both as the initial
+ * state and as the reset target when `setSelectedSessionId` switches
+ * sessions. Resolves Q-DEV-2 from main-agent-panel-clickable: a single
+ * config constant means future flips are one-line edits and tests can
+ * import the source of truth.
+ */
+const DEFAULT_SUB_AGENT_FILTER: 'active' | 'done' | 'failed' | 'stuck' | 'idle' | null =
+  'active';
 // inspector-agent-conversation: default 480→560 (readability floor),
 // max 900→1100 (iter-1) → 1600 (iter-4, large displays + user feedback
 // "panel 更宽一点"). Min unchanged.
@@ -418,16 +428,16 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
   setSelectedSessionId: (id) =>
     set((s) => {
       if (s.selectedSessionId === id) return {};
-      // Per replay-detail-redesign AC7: reset the sub-agent status filter
-      // whenever the active session changes, so a sticky "stuck" (or any
-      // non-null) filter from a previous session can never strand the user
-      // on an empty card list. Locus = store reducer (Designer's
-      // non-blocking pref) so the reset survives component remounts and
-      // code-splits — see OPEN-QUESTIONS.md → Q-DEV-RESET-FILTER.
-      return { selectedSessionId: id, subAgentStatusFilter: null };
+      // Per main-agent-panel-clickable B2 (AC15): the filter resets to
+      // 'active' (the new default) on session switch — was `null` per
+      // replay-detail-redesign AC9. Active is now the explicit triage
+      // default; resetting to it on every session switch surfaces the
+      // sub-agents the user actually needs to see first, regardless of
+      // what they last filtered to in the previous session.
+      return { selectedSessionId: id, subAgentStatusFilter: DEFAULT_SUB_AGENT_FILTER };
     }),
 
-  subAgentStatusFilter: null,
+  subAgentStatusFilter: DEFAULT_SUB_AGENT_FILTER,
   setSubAgentStatusFilter: (f) =>
     set((s) => (s.subAgentStatusFilter === f ? {} : { subAgentStatusFilter: f })),
 

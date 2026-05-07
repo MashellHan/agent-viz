@@ -10,21 +10,25 @@
  * (re-render is one frame), AC5 (empty affordance lives in parent SessionList
  * filter — see App.tsx wiring).
  */
-import type { SidebarTab } from '../replay/selectors/deriveSidebarTab';
+// Iter-3: SidebarTabId (the merged Live/Ended IDs used by App.tsx) is
+// declared locally here, mirroring the local adapter in App.tsx. Kept
+// out of `deriveSidebarTab.ts` per reviewer iter-2 B1 (out-of-scope).
+type SidebarTabId = 'live' | 'ended';
 
 interface Props {
-  tab: SidebarTab;
-  counts: Record<SidebarTab, number>;
-  onChange: (t: SidebarTab) => void;
+  tab: SidebarTabId;
+  counts: Record<SidebarTabId, number>;
+  /** Lifecycle breakdown rendered inside the Live pill (e.g. "3 + 12"). */
+  liveBreakdown?: { active: number; idle: number };
+  onChange: (t: SidebarTabId) => void;
 }
 
-const TABS: ReadonlyArray<{ id: SidebarTab; label: string }> = [
-  { id: 'active', label: 'Active' },
-  { id: 'idle', label: 'Idle' },
+const TABS: ReadonlyArray<{ id: SidebarTabId; label: string }> = [
+  { id: 'live', label: 'Live' },
   { id: 'ended', label: 'Ended' },
 ];
 
-export function SidebarTabs({ tab, counts, onChange }: Props) {
+export function SidebarTabs({ tab, counts, liveBreakdown, onChange }: Props) {
   return (
     <div
       className="sidebar-tabs"
@@ -34,6 +38,7 @@ export function SidebarTabs({ tab, counts, onChange }: Props) {
     >
       {TABS.map((t) => {
         const selected = tab === t.id;
+        const showBreakdown = t.id === 'live' && liveBreakdown;
         return (
           <button
             key={t.id}
@@ -46,7 +51,11 @@ export function SidebarTabs({ tab, counts, onChange }: Props) {
             onClick={() => onChange(t.id)}
           >
             <span className="sidebar-tab-label">{t.label}</span>
-            <span className="sidebar-tab-count t-micro">{counts[t.id]}</span>
+            <span className="sidebar-tab-count t-micro">
+              {showBreakdown
+                ? `${liveBreakdown!.active} + ${liveBreakdown!.idle}`
+                : counts[t.id]}
+            </span>
           </button>
         );
       })}

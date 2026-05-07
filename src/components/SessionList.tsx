@@ -1,6 +1,6 @@
 /** Left pane: virtualized session list. */
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { deriveState, type Session } from '../types/agent';
 import { deriveTitle, type DerivedTitle } from '../replay/selectors/deriveTitle';
 import { deriveProjectLabel } from '../replay/selectors/deriveProjectLabel';
@@ -31,12 +31,15 @@ const TITLE_SOURCE_LABEL: Record<DerivedTitle['source'], string> = {
 };
 
 const ROW_HEIGHT = 72;
+const DIVIDER_HEIGHT = 32;
 
 export function SessionList({
   sessions,
   selectedId,
   onSelect,
   titleFor,
+  idleStartIndex = -1,
+  dividerLabels,
 }: {
   sessions: Session[];
   selectedId: string | null;
@@ -48,14 +51,42 @@ export function SessionList({
    * frame cache so titles upgrade in-place once a session is hydrated.
    */
   titleFor?: (s: Session) => DerivedTitle;
+  /**
+   * Optional: index of the first session that should render under an "IDLE"
+   * group divider. Used by the merged Live tab to visually separate active
+   * sessions (top) from idle ones (below). -1 / omitted = no divider.
+   * Kept for backward compatibility — equivalent to passing
+   * `dividerLabels = { [idleStartIndex]: 'IDLE' }`.
+   */
+  idleStartIndex?: number;
+  /**
+   * Generic divider map: render a label above the row at each given index.
+   * Used by the Ended tab to render "TODAY" / "YESTERDAY" / month headers.
+   * Takes precedence over `idleStartIndex` when both are provided.
+   */
+  dividerLabels?: Record<number, string>;
 }) {
   const parentRef = useRef<HTMLDivElement>(null);
+  // Resolve which indices have a divider above them. dividerLabels takes
+  // precedence; falling back to idleStartIndex preserves the iter-3 Live
+  // tab wiring without changes.
+  const labelAt = (i: number): string | null => {
+    if (dividerLabels && i in dividerLabels) return dividerLabels[i];
+    if (i === idleStartIndex) return 'IDLE';
+    return null;
+  };
   const v = useVirtualizer({
     count: sessions.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: (i) => (labelAt(i) ? ROW_HEIGHT + DIVIDER_HEIGHT : ROW_HEIGHT),
     overscan: 8,
   });
+  // When divider positions shift (sessions ageing into idle, or crossing
+  // a date boundary in the Ended tab), the virtualizer's per-index size
+  // cache is stale. Force a remeasure.
+  useEffect(() => {
+    v.measure();
+  }, [v, idleStartIndex, dividerLabels, sessions.length]);
 
   return (
     <div className="session-list-scroller" ref={parentRef}>
@@ -85,9 +116,28 @@ export function SessionList({
           const projectTooltip =
             project.source === 'missing' ? 'No cwd recorded' : project.tooltip ?? undefined;
           const metaCwd = midEllipsize(s.cwd || '(no cwd)');
+          const dividerLabel = labelAt(item.index);
           return (
+            <div key={s.id} style={{ display: 'contents' }}>
+              {dividerLabel && (
+                <div
+                  className="idle-divider"
+                  data-testid={
+                    dividerLabel === 'IDLE' ? 'idle-divider' : `divider-${dividerLabel}`
+                  }
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    height: DIVIDER_HEIGHT,
+                    transform: `translateY(${item.start}px)`,
+                  }}
+                >
+                  {dividerLabel}
+                  <span className="idle-divider-rule" aria-hidden="true" />
+                </div>
+              )}
             <div
-              key={s.id}
               data-testid="session-row"
               className={`session-row ${selected ? 'selected' : ''}`}
               role="option"
@@ -106,19 +156,18 @@ export function SessionList({
                 left: 0,
                 right: 0,
                 height: ROW_HEIGHT,
-                transform: `translateY(${item.start}px)`,
+                transform: `translateY(${item.start + (dividerLabel ? DIVIDER_HEIGHT : 0)}px)`,
               }}
             >
               <div className="session-row-line1">
                 <Badge state={state} />
                 <span
                   className="session-title t-title"
-                  data-testid="session-row-title"
-                  data-title-source={derived.source}
-                  data-title-collision={titleCollides ? 'suppressed' : undefined}
-                  title={titleTooltip}
+                  data-testid="session-row-project"
+                  data-project-source={project.source}
+                  title={projectTooltip}
                 >
-                  {titleText}
+                  {projectLabel}
                 </span>
                 <SourceBadge source={s.source} />
                 {s.unparsedCount > 0 && (
@@ -132,11 +181,12 @@ export function SessionList({
               </div>
               <div
                 className="session-row-line2 t-project"
-                data-testid="session-row-project"
-                data-project-source={project.source}
-                title={projectTooltip}
+                data-testid="session-row-title"
+                data-title-source={derived.source}
+                data-title-collision={titleCollides ? 'suppressed' : undefined}
+                title={titleTooltip}
               >
-                {projectLabel}
+                {titleText}
               </div>
               <div
                 className="session-row-line3 t-meta"
@@ -149,6 +199,7 @@ export function SessionList({
                 {' · '}
                 {relTime(s.lastActivityAt)}
               </div>
+            </div>
             </div>
           );
         })}

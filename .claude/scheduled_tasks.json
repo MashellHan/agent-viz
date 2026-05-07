@@ -1,20 +1,3 @@
 {
-  "tasks": [
-    {
-      "id": "367f492f",
-      "cron": "17 * * * *",
-      "prompt": "[LEAD-WATCHDOG wake — last-resort revival ONLY. NEVER dispatch subagents from here.]\n\nYou are the agent-viz watchdog. Per HARNESS-BACKLOG.md H-007/H-008/H-009/H-010/H-011: cron is NOT a Lead. Lead drives. Cron only kills stuck agents and pokes Lead via LEAD-INTENT.md.\n\n## Step 0 — Lock-owner check (H-009)\nRead `.claude/scheduled_tasks.lock`. If its `sessionId` does not match THIS session's id, exit immediately with one line: `[watchdog skipped: not lock owner <iso8601>]`. Do NOT proceed — the live Lead session owns this loop; a forked one must stay quiet.\n\n## Step 1 — Enumerate\n`TaskList` to enumerate in-flight subagents. If empty → exit `[watchdog OK <iso8601>]`.\n\n## Step 2 — Per agent, decide\nFor each in-flight agent, `TaskOutput` and inspect:\n- Output growing within last 10 min → healthy, leave alone.\n- Last activity is a single large `Write` tool_use still streaming → leave alone (long writes are now capped at 10KB by `cap-write-size.sh`, but a multi-step Edit chain may legitimately take minutes).\n- No output growth >10 min AND no in-flight tool_use → STALLED.\n\n## Step 3 — On STALLED only\n1. `TaskStop` the agent.\n2. Identify the active feature (iterate `docs/features/*/PIPELINE-STATE.json`; pick the one with `status` ∈ {in_progress, iterating} whose `current_phase` matches the agentType, breaking ties by most-recent `started_at`).\n3. Append ONE line to that feature's `LEAD-INTENT.md`:\n   `<iso8601> | STALLED    | WATCHDOG killed stuck <agentType>; Lead must redispatch`\n4. Output one line to log: `[watchdog killed <agentType> @ <iso8601>]`.\n\n## Step 4 — Hard rules\n- NEVER call the `Agent` tool. EVER. Cron has no dispatch authority (H-007).\n- NEVER reference a specific feature slug. Iterate `docs/features/*/PIPELINE-STATE.json` (H-011).\n- NEVER write to `PIPELINE-STATE.json`. SubagentStop hook + Lead own that.\n- NEVER ask the user.\n- If healthy / nothing to do → exit `[watchdog OK <iso8601>]`. No prose.\n\n7-day auto-expiry is acceptable; user refreshes on `/daily-review`.",
-      "createdAt": 1777358045507,
-      "lastFiredAt": 1777365803650,
-      "recurring": true
-    },
-    {
-      "id": "af5e3896",
-      "cron": "7,19,31,43,55 * * * *",
-      "prompt": "[LEAD-WATCHDOG wake — autonomous, do NOT ask the user]\n\nYou are the single watchdog for agent-viz. Per `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/feedback_lead_watchdog.md`: ONE Lead loop diagnoses everything. Run silently if healthy.\n\n**CRITICAL**: `tasks/<id>.output` files are SYMLINKS to `~/.claude/projects/.../subagents/agent-<id>.jsonl`. ALWAYS use `stat -L -f \"%m %z\"` (or pass `-L` to follow) — plain `stat -f` reports symlink metadata (always 153 bytes) and produces false-stalled diagnoses.\n\nSteps:\n1. `TaskList` (may return empty even with running agents — also check `ls -lat tasks/` and `ps aux | grep claude`).\n2. For each agent jsonl under `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/d64a3be5-6d4d-4375-836d-02a2c85a6c09/subagents/`, `stat -L` for real mtime + size.\n3. Cross-reference against `docs/features/*/PIPELINE-STATE.json`.\n4. Diagnose:\n   - **Healthy** (real-file mtime within 10 min, size growing) → leave alone.\n   - **Long write** (single Write tool with >500 LoC content) → wait.\n   - **Stalled** (real mtime stale >10 min AND no large write) → `TaskStop` then re-dispatch with original prompt; log to `docs/features/<slug>/STALL-WATCH.log`.\n   - **Done-but-handoff-missing** → flip phase done in PIPELINE-STATE; dispatch next phase.\n5. If `current_phase=dev` and no Dev running and Designer iter-2 done → dispatch Dev iter-2 per design with binding real-shell screenshot gate.\n6. If healthy/idle → output ONE line: `[watchdog OK <iso8601>]`. Stop.\n7. NEVER ask user. Make calls; log assumptions to LEAD-SCRATCHPAD.",
-      "createdAt": 1777358328067,
-      "lastFiredAt": 1777366549561,
-      "recurring": true
-    }
-  ]
+  "tasks": []
 }

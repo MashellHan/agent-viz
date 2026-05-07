@@ -3,8 +3,8 @@
   "slug": "window-default-fullscreen",
   "brief": "修复窗口默认大小：(1) 软件默认打开时窗口为全屏（或最大化到屏幕），布局比例参照用户截图（左侧 sessions sidebar ~225px、中间 Replay 主区域 flex 自适应、右侧 inspector ~850px+）。(2) 缩放窗口时三栏按比例同步调整。(3) 左侧 sessions sidebar 有最小宽度限制（避免缩到无法识别）。",
   "started_at": "2026-05-07T00:00:00Z",
-  "status": "in_progress",
-  "current_phase": "reviewer",
+  "status": "shipped",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "status": "done",
@@ -50,12 +50,12 @@
       "iteration": 1
     },
     "reviewer": {
-      "status": "in_progress",
+      "status": "done",
       "doc": "05-review.md",
-      "verdict": null,
-      "summary": "",
+      "verdict": "APPROVE_WITH_NITS",
+      "summary": "Faithful to Designer-binding spec. Real-Tauri-shell evidence strong. 3 non-blocking nits (redundant NaN guard, undocumented fallback bump, store→inspector import). Lead must scope-stage to avoid pulling unrelated working-tree drift.",
       "started_at": "2026-05-07T07:22:40Z",
-      "completed_at": null,
+      "completed_at": "2026-05-07T07:25:12Z",
       "iteration": 1
     }
   },
@@ -108,11 +108,16 @@
       "agent": "unknown",
       "at": "2026-05-07T07:25:13Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T07:28:23Z",
+      "handoff_logged": true
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "fe38ac4",
+    "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-05/window-default-fullscreen.md",
+    "milestone_entry": "docs/milestones/2026-05-07.md"
   }
 }

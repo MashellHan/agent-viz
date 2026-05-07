@@ -183,7 +183,7 @@ export function AgentDetail({
   return (
     <div className="agent-detail" data-testid="agent-detail">
       <SessionHeader session={session} spans={spans} />
-      <MainAgentTier headerBadge={headerBadge}>
+      <MainAgentTier headerBadge={headerBadge} sessionId={session.id}>
         <MainAgentStrip session={session} spans={spans} now={now} insideTier />
         <CurrentActionBlock
           spans={spans}

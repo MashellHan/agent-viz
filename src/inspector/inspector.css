@@ -31,6 +31,33 @@
   min-width: var(--inspector-w-min);
   max-width: var(--inspector-w-max);
   transition: width var(--motion-standard, 200ms) ease;
+
+  /* iter-5 — terminal contrast override.
+   * The inspector + rail force a permanently dark chrome (#0E1B1F)
+   * regardless of the app's global light/dark theme. Without scoping
+   * the text tokens here, light-mode users see `--text-primary` resolve
+   * to near-black (#18181b), which makes transcript body text invisible
+   * against this dark background. Pin the text tokens to dark-mode
+   * values so children — `.convo-row-text`, `.convo-row-summary`,
+   * meta lines, badges — render bright like a terminal regardless of
+   * the OS / user theme choice. (Token names lifted directly from the
+   * `:root[data-theme="dark"]` block in src/styles/tokens.css.) */
+  --text-primary: #f4f5f7;   /* gray-8 dark — bright white for body text */
+  --text-body:    #e8eef0;   /* match the .inspector base color for prose */
+  --text-secondary: #b9bcc4; /* lifted from gray-6 dark for stronger meta */
+  --text-tertiary:  #9ca0a8; /* gray-6 dark — meta still legible */
+  --bg-code:      #1c1d20;   /* gray-2 dark — for inline code blocks */
+  --border-hairline: #26272b;
+  --border-strong:   #34353a;
+}
+.inspector-rail {
+  /* Same override as .inspector so the collapsed rail keeps its
+   * legibility (icon + ordinal). Listed separately because the rail
+   * mounts in place of `.inspector` when collapsed. */
+  --text-primary: #f4f5f7;
+  --text-body:    #e8eef0;
+  --text-secondary: #b9bcc4;
+  --text-tertiary:  #9ca0a8;
 }
 @media (prefers-reduced-motion: reduce) {
   .inspector { transition: none; }
@@ -151,6 +178,22 @@
 .convo-role { color: var(--accent, #0A84FF); text-transform: uppercase; }
 .convo-row[data-role='USER'] .convo-role { color: #34c759; }
 .convo-row[data-role='THINKING'] .convo-role { color: #ff9f0a; }
+
+/* iter-6 — USER row highlight.
+ * Tint the entire user-message row so the human turns pop when scanning the
+ * transcript. Full-bleed background (negative side-margin cancels the
+ * scroll container's 12 px horizontal padding) plus a 3 px left accent
+ * stripe in the existing USER green (#34c759, same token as
+ * `.convo-row[data-role='USER'] .convo-role`). Subtle ~10 % tint reads
+ * clearly against the inspector's #0E1B1F bg without competing with
+ * message body text. Other roles (ASSISTANT/THINKING/tool rows) keep
+ * their default no-tint look so USER stays unmistakable. */
+.convo-row[data-role='USER'] {
+  background: rgba(52, 199, 89, 0.10);
+  border-left: 3px solid #34c759;
+  margin: 0 -12px;
+  padding: 6px 12px 6px 9px; /* 12 - 3 px stripe = 9 px left text inset */
+}
 .convo-kind { color: var(--text-secondary); text-transform: uppercase; }
 .convo-ts { color: var(--text-tertiary); font-weight: 400; }
 .convo-dur { color: var(--text-tertiary); font-weight: 400; }

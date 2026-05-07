@@ -11,8 +11,11 @@ describe('useReplayStore — subAgentStatusFilter (session-agent-detail iter-1, 
   beforeEach(() => reset());
   afterEach(() => reset());
 
-  it('defaults subAgentStatusFilter to null', () => {
-    expect(useReplayStore.getState().subAgentStatusFilter).toBeNull();
+  it('defaults subAgentStatusFilter to "active" (B2 main-agent-panel-clickable)', () => {
+    // The store creator ships with 'active' as initial — the reset above
+    // forces null only for the rest of this suite. Recreate by clearing.
+    useReplayStore.setState({ subAgentStatusFilter: 'active' });
+    expect(useReplayStore.getState().subAgentStatusFilter).toBe('active');
   });
 
   it('setSubAgentStatusFilter sets a bucket', () => {

@@ -2093,3 +2093,94 @@
   .main-agent-tier { background: var(--bg-tier-main-flat); }
   .sub-agents-tier { background: var(--bg-tier-sub-flat); }
 }
+
+/* ---------------------------------------------------------------------
+ * main-agent-panel-clickable B1 — tier panel as click target
+ * (Designer 02-design.md: 1.5 px hover/focus outline, 2 px selected
+ *  outline, both --focus-ring; outline-offset keeps layout stable.)
+ * ------------------------------------------------------------------- */
+.main-agent-tier[role='button'] {
+  cursor: pointer;
+  /* outline is animated; transition only the color so width changes
+   * (1.5→2 px on selection) feel instant. */
+  transition: outline-color var(--motion-micro, 80ms) ease;
+}
+.main-agent-tier[role='button']:hover {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: -1.5px;
+}
+.main-agent-tier[role='button']:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: -1.5px;
+}
+.main-agent-tier[data-selected='true'] {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.main-agent-tier[data-selected='true']:hover,
+.main-agent-tier[data-selected='true']:focus-visible {
+  /* selected wins over hover (kept at 2 px). */
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-agent-tier[role='button'] { transition: none; }
+}
+
+/* ---------------------------------------------------------------------
+ * main-agent-panel-clickable B2 — SubAgentTabs (WAI-ARIA tablist)
+ * (Designer 02-design.md: filled bg + 1.5 px accent underline on
+ *  selected; transparent reserved underline on unselected to prevent
+ *  layout shift; 50% opacity + not-allowed for disabled.)
+ * ------------------------------------------------------------------- */
+.sub-agent-tabs {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  flex: 1 1 auto;
+}
+.sub-agent-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  /* reserve the 1.5 px underline space at all times to prevent shift */
+  border-bottom: 1.5px solid transparent;
+  border-radius: var(--radius-sm, 4px) var(--radius-sm, 4px) 0 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+.sub-agent-tab:hover:not(.is-disabled):not(.is-selected) {
+  background: var(--bg-row-hover, var(--bg-panel));
+  color: var(--text-primary);
+}
+.sub-agent-tab.is-selected {
+  background: var(--bg-elevated, var(--bg-panel));
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
+  cursor: default;
+}
+.sub-agent-tab.is-disabled,
+.sub-agent-tab[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sub-agent-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.sub-agent-tab-label {
+  font-weight: 500;
+}
+.sub-agent-tab-count {
+  color: var(--text-tertiary);
+  font-size: var(--type-meta-size, 0.85em);
+}
+.sub-agent-tab.is-selected .sub-agent-tab-count {
+  color: var(--text-secondary);
+}

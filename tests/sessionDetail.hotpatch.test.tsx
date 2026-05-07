@@ -67,21 +67,26 @@ function userMsg(text: string, ts = 100, isMeta = false): Span {
   };
 }
 
-describe('B2 — MainAgentStrip whitespace fallback', () => {
-  it('falls back to cwd basename when first user_message is whitespace-only', () => {
+describe('B2 — MainAgentStrip whitespace fallback (superseded by replay-detail-redesign)', () => {
+  // Replay-detail-redesign drops the duplicated prompt body row from the
+  // strip; the prompt (and its cwd fallback) now live exclusively in
+  // <SessionHeader> via deriveTitle. The strip is pure metadata, so the
+  // historical "intent line" assertions no longer apply. We keep this
+  // describe block to lock in the *absence* of `main-agent-intent` —
+  // the redesign's defining contract (00-spec § AC2).
+  it('does not render a main-agent-intent body row (whitespace prompt)', () => {
     render(
       <MainAgentStrip
         session={mkSession({ cwd: '/Users/me/code/agent-viz' })}
         spans={[userMsg('   \n\t  ')]}
       />,
     );
-    const intent = screen.getByTestId('main-agent-intent');
-    expect(intent.textContent).toBe('agent-viz');
+    expect(screen.queryByTestId('main-agent-intent')).toBeNull();
   });
 
-  it('still renders em-dash when there are no spans AND no cwd', () => {
+  it('does not render a main-agent-intent body row (no spans, no cwd)', () => {
     render(<MainAgentStrip session={mkSession({ cwd: '' })} spans={[]} />);
-    expect(screen.getByTestId('main-agent-intent').textContent).toBe('—');
+    expect(screen.queryByTestId('main-agent-intent')).toBeNull();
   });
 });
 

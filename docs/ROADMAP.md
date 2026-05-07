@@ -403,7 +403,250 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 
 
 
-> **Sequencing note**: All seven Now items are P0 and may run in parallel.
+  components shipped with the wrong empty-state strategy.
+
+### window-default-fullscreen — v0.4.8 layout polish (ADDED 2026-05-06)
+- **Why**: Real dogfood. App opens at hardcoded 1600×1000 every cold
+  launch (`tauri.conf.json:16-17`) — on a 27" 2560×1440 display the user
+  has to manually green-button it every time. Even after maximizing,
+  proportions are wrong: left sidebar is hardcoded 317 px in
+  `src/App.css:17` (user's screenshot wants ~225); right inspector
+  defaults to a flat 560 px regardless of viewport (user's screenshot
+  shows ~850 / 2000 = ~42%); the just-shipped `inspector-agent-conversation`
+  spent its iter-4 raising the cap from 900→1100→1600 because the
+  *default* was wrong. Spec lands three coordinated fixes: (1)
+  `tauri.conf.json` adds `"maximized": true` so the window opens
+  filling the available screen with traffic-light controls visible
+  (NOT immersive fullscreen); (2) sidebar drops 317→225 px to match
+  the screenshot, inspector default becomes
+  `clamp(560, 0.42 × viewport, 1100)` computed once at first paint
+  from `window.screen.availWidth` (no persistence change — pre-existing
+  `agent-viz.inspector.width` localStorage wins for users who already
+  resized); (3) min-widths spec'd at every layer — sidebar 200, middle
+  480, inspector 320 (already in `inspector.css`), OS window
+  1100×700 in `tauri.conf.json` (down from 1200×800 because the new
+  layout sums to 1041, leaving comfortable margin). Resize behavior
+  follows macOS Mail/Notes/Finder: side columns hold their pixel
+  widths, middle absorbs delta. Sidebar resize handle deferred to
+  iter-2 (user mentioned "左侧边栏有一个最小窗口宽度" — could mean
+  "sidebar must be resizable with min" or "sidebar must not collapse
+  below readable floor"; iter-1 satisfies the latter, defers the former).
+- **Owner-ish hint**: cross-cutting but tiny surface. Touches
+  `src-tauri/tauri.conf.json` (3 keys: `maximized`, `minWidth`,
+  `minHeight`), `src/App.css:17` (one grid-template-columns line:
+  `317px → 225px`, `1fr → minmax(480px, 1fr)`), `src/replay/store.ts`
+  (one function: `loadInspectorWidth()` learns to compute the
+  proportional default when localStorage is empty). No new IPC, no new
+  localStorage keys, no settings UI, no migration. Total ~30 lines of
+  diff. File overlap with the existing P0 set is zero
+  (replay-content-density touches `<CurrentActionBlock>` /
+  `<SubAgentRosterStrip>` / `<SubAgentCard>` /
+  `<AgentConversationBody>`; perf-monitoring touches `lib.rs` + new
+  `src/perf/`; replay-node-graph iter-3 touches FlowCanvas / Step
+  Inspector — none of these touch `App.css:17`, `tauri.conf.json`, or
+  `loadInspectorWidth`).
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-06 (screenshot-grounded —
+  user pasted desired layout image, said "比例按照这个图片里面的来").
+- **Spec**: `docs/features/window-default-fullscreen/00-spec.md`
+  (22 ACs; AC1–AC4 maximize-on-launch incl. real-Tauri-shell
+  evidence, AC5–AC9 proportional defaults validated at 4 display
+  sizes from MacBook 14" to Studio Display 5K, AC10–AC13 min-widths
+  at OS + each column, AC14–AC17 resize behavior incl. visual-
+  regression baseline at 3 widths, AC18–AC19 real-shell hero
+  screenshots + launch video per `feedback_real_app_launch_qa`,
+  AC20–AC22 regression guards on `inspector-agent-conversation` +
+  no-new-IPC + no-new-localStorage)
+- **Competitors**: `docs/features/window-default-fullscreen/01-competitors.md`
+  (7 deep references: Apple Mail.app three-column persistence
+  regression, VS Code custom layout + open issues #89721 / #158603,
+  Cursor IDE three open right-sidebar regression threads as the
+  cautionary tale, Linear desktop pane behavior, Slack v4.48.92
+  resize regression + simplified-layout mode as workspace-preset
+  north-star, Apple HIG `NavigationSplitView` min/ideal/max triplet
+  as the floor not the spec, Tauri 2 native window-config primitive)
+- **Open questions**: `docs/features/window-default-fullscreen/OPEN-QUESTIONS.md`
+  (2 Q-DESIGN: sidebar exact px 225 vs 240, inspector formula 42% vs
+  40%; 3 Q-DEV: when to compute `loadInspectorWidth` w/r/t paint,
+  localStorage migration policy, window-min lowering breakage check;
+  1 Q-LEAD: should iter-2 add sidebar resize handle; 1 Q-FUTURE:
+  workspace presets as 10× version)
+- **Stacks on**: `inspector-agent-conversation` (just shipped, commit
+  `cbf4dd3`/`18b8189`). The pre-existing
+  `agent-viz.inspector.width` localStorage key + 8-px resize handle
+  + min/max clamp are all preserved. iter-1 only changes the
+  *default value* and the *grid template* — every existing resize
+  behavior is unchanged.
+
+### main-agent-panel-clickable — v0.4.9 hotfix (ADDED 2026-05-06)
+- **Why**: Two coordinated dogfood failures on the just-shipped Replay
+  surface (`replay-two-tier-layout` + `replay-content-density` +
+  `inspector-agent-conversation` all landed 2026-05-06). **B1**: the
+  `<MainAgentTier>` rounded panel looks fully clickable (rounded card,
+  3 px blue accent stripe, "MAIN AGENT" header, kind-tinted
+  `<CurrentActionBlock>` body) but only the inner 36-px-tall
+  `<MainAgentStrip>` `<section>` carries `role="button"` — clicks on
+  the much larger CurrentActionBlock body or panel padding do nothing,
+  so the just-shipped agent-conversation Inspector branch never fires
+  for the main agent on first try. The asymmetry with `<SubAgentCard>`
+  (which is fully clickable per `replay-content-density` B3) teaches
+  the user the wrong mental model. User verbatim: "Replay 页面
+  MAIN AGENT 整个 panel 都应可点击（不只是当前那个 current-action 行）—
+  点击后右侧 Inspector 展示该 main agent 的对话历史详情, 与点击
+  sub agent 的行为一致。" **B2**: SUB-AGENTS bucket chips default to
+  `All` and surface a noisy `Stuck` chip alongside `Failed`, even though
+  `stuck` is currently misclassified for many parent-live sessions
+  (see Later `replay-subagent-status-classifier-fix`). User wants
+  status-aware **tabs** in order `Active (default) | All | Done | Failed`,
+  with Stuck merged into Failed for now. User verbatim: "subagents
+  页面修改展示逻辑按 Tab 展示不同状态的 subagent, 默认是展示 active,
+  然后还有 All, Done, Failed". Two fixes consolidated into one ship to
+  amortize Designer/Dev/QA overhead — they share zero file overlap but
+  same dogfood session, same regression-risk surface, same design pass.
+- **Owner-ish hint**: UI-heavy, surgical. B1 lifts the click handler
+  from `<MainAgentStrip>` up to `<MainAgentTier>` (wrapper-as-target,
+  not duplicated handlers — Q-DEV-2 captures the Cursor cautionary
+  tale on this exact mistake). B2 replaces the chip row in
+  `<SubAgentRollup>` with a WAI-ARIA tablist (4 tabs, count badges,
+  arrow-key nav), flips the store default
+  `subAgentStatusFilter: null → 'active'`, changes session-switch
+  reset behavior to land on `'active'`, and updates
+  `<SubAgentCardList>` filter to map `failed` → `(failed ‖ stuck)`.
+  Touched files: `MainAgentTier.tsx`, `MainAgentStrip.tsx` (handler
+  removal), `SubAgentRollup.tsx` (chips → tabs), `SubAgentCardList.tsx`
+  (filter merge), `store.ts` (default + reset), `replay.css` (tab
+  chrome + panel hover/selected ring). Roster strip
+  (`<SubAgentRosterStrip>`) is the canonical 5-role status board and
+  is **not** filtered by tabs (D4 in spec; AC24). Drops the
+  `<RollupRecoveryNotice>` from `replay-detail-redesign` (now obsolete
+  with default = Active and Stuck merged into Failed). Zero file
+  overlap with the perf-monitoring instrumentation or the in-flight
+  replay-detail-redesign work; sits cleanly on top of the Replay
+  surface as it stands at SHA `cbf4dd3`/`18b8189`/commit pending for
+  window-default-fullscreen.
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-06 (two coordinated
+  reports against the just-shipped Replay surface).
+- **Spec**: `docs/features/main-agent-panel-clickable/00-spec.md`
+  (29 ACs split B1 / B2 / cross-cutting; 4 Decisions D1–D4 reasoned
+  inline; 7 pre-called Open Questions for Designer/Dev)
+- **Competitors**: `docs/features/main-agent-panel-clickable/01-competitors.md`
+  (5 deep references: Linear sub-issues + status tabs as the modern
+  reference, GitHub PRs Open/Closed default+inline-count-badge as
+  the canonical pattern, Vercel deployments status-dropdown as the
+  anti-pattern, Cursor IDE chat history parent-row clickability
+  regression in 2.6.x→3.x as the cautionary tale, Datadog APM
+  service page as the closest parent+span analog with full-panel
+  click target. WAI-ARIA tabs APG cited as implementation reference.)
+
+### subagent-status-and-roster-fix — v0.4.10 hotfix (ADDED 2026-05-07)
+- **Why**: Real dogfood on 2026-05-07 (screenshot-grounded) shows two
+  visible bugs on the Replay page's just-shipped SUB-AGENTS tier
+  (`replay-two-tier-layout` + `replay-content-density`, shipped
+  2026-05-06): (1) **all sub-agents show status "stuck"** — none ever
+  flip to `done` (filter pills read e.g. `0 done · 21 stuck`), card text
+  reads `NO ACTIVITY 23h` because the silence-heuristic kicks in for every
+  cleanly-completed dispatch; (2) **registered roster cards
+  (PM/DESIGNER/DEV/QA/REVIEWER) are all empty** — every dispatched sub-agent
+  collapses into a single `OTHER ×9+` bucket labeled `SUBAGENT → subagent`.
+  Together these neutralize the SUB-AGENTS tier: the canonical 5-role
+  status board renders as 5 dashes plus an OTHER pile, and the per-instance
+  filter chips are unusable because every record is misclassified `stuck`.
+  Subsumes the Later item `replay-subagent-status-classifier-fix` (Bug 1
+  is the same root cause; this entry takes the layered-fix approach
+  rather than only patching the heuristic).
+- **Root causes** (verified in this session, capture verbatim):
+  - **Bug 1**: `src-tauri/src/parser.rs:405-422` correctly emits
+    `subagent_dispatch` for `Agent`/`Task` tool calls but **never parses
+    `tool_result` entries into `subagent_return` actions**. Status
+    derivation in `src/replay/selectors/deriveSubAgentStatus.ts:28-35`
+    looks for `sp.action.kind === 'subagent_return'` to decide done/failed;
+    finding none, it falls back to `(now − lastTs > 60s) → 'stuck'`
+    (line 40). The `subagent_return` shape is already defined in
+    `docs/features/session-foundation/00-spec.md` — Rust just never
+    implemented it.
+  - **Bug 2**: NOT a field-extraction bug — `parser.rs:411-416` reads
+    `subagent_type` correctly and real JSONL contains literal
+    `pm`/`dev`/`qa`/`designer`/`reviewer`. The actual cause:
+    `parser.rs:410` hardcodes `child_session_id: None` (comment admits
+    "Cross-link is a v0.3 Replay feature"). Child sessions live on disk
+    at `<parent-sid>/subagents/agent-*.jsonl` with companion
+    `agent-*.meta.json` containing `agentType` — but the dispatch ↔ child
+    join is never made. Result: sub-agent records have empty `agentType`,
+    fall back to literal `"subagent"` (`SubAgentRosterStrip.tsx:73`), and
+    the bucketer (`deriveRoleStatus.ts:114-126`) routes every dispatch
+    to OTHER.
+- **Empirical verification** (already done — capture as evidence):
+  - **Bug 1 fix viability**: across 4 real sessions (135 total
+    dispatches), 134 dispatches had matching `tool_result` entries
+    joinable on `tool_use_id`. **99.3% join rate**. Only 1 unmatched =
+    the dispatch currently still running. `is_error: true` cleanly flags
+    failed/cancelled cases.
+  - **Bug 2 fix viability**: every `<sid>/subagents/agent-*.meta.json`
+    in 4 checked sessions contains `agentType` matching the parent's
+    `subagent_type` 1:1 (26/26, 64/64, 16/16, 30/30 = **100% across
+    136 dispatches**). Two reliable join keys: (a)
+    `parent.input.description == meta.description` (100% hit rate),
+    (b) parent prompt prefix == child first-user-message prefix
+    (100% hit rate).
+- **Stability / future-proofing risk surface**:
+  | Data dependency | Source | Stability |
+  |---|---|---|
+  | `tool_use_id ↔ tool_result.tool_use_id` | Anthropic API public contract | 🟢 extremely stable |
+  | `tool_result.is_error` | Anthropic API public contract | 🟢 extremely stable |
+  | `Agent.input.subagent_type` | CC public tool schema | 🟢 stable |
+  | `<sid>/subagents/agent-*.meta.json.agentType` | CC internal disk layout, undocumented | 🟡 medium — already migrated once (sidechain → subagents/) |
+  | `parent.description == meta.description` join | Coincidental — harness writes same string twice | 🟠 weak |
+- **Recommended layered fix** (Designer/Dev to confirm in spec):
+  1. **Bug 1**: implement `tool_result → subagent_return` in `parser.rs`
+     (zero risk, all-public contracts).
+  2. **Bug 2 primary**: add a hook-driven join table at
+     `.claude/agent-viz-state/dispatches.jsonl` written from the
+     `SubagentStop` hook with `{tool_use_id, child_agent_id, agentType,
+     status}` — schema we control.
+  3. **Bug 2 fallback**: read `agent-*.meta.json` + `description`
+     reverse-lookup as compatibility layer for historical sessions
+     (degrade gracefully if either is missing).
+  4. **Bug 2 polish**: make canonical role list dynamic via existing
+     `list_agent_roles` Tauri command (already reads `.claude/agents/*.md`)
+     — drop the hardcoded 5-role assumption in `roleRoster.ts:9-15`.
+  5. **Defensive**: every layer must degrade gracefully — missing meta
+     → fall through to next strategy → worst case `OTHER` bucket, never
+     crash.
+- **Owner-ish hint**: cross-cutting (Rust parser + TS selectors + harness
+  hook + small UI). Touches `src-tauri/src/parser.rs` (new
+  `tool_result → subagent_return` branch + optional join-table reader),
+  `src/replay/selectors/deriveSubAgentStatus.ts` (consume real
+  `subagent_return` events; demote 60-s heuristic to last-resort tiebreaker),
+  `src/replay/selectors/deriveRoleStatus.ts` (consume joined `agentType`;
+  retire OTHER fallback for joined dispatches), `src/replay/
+  SubAgentRosterStrip.tsx` (lose hardcoded fallback to literal
+  `"subagent"`), `src/replay/roleRoster.ts` (consume `list_agent_roles`
+  output), new `.claude/hooks/persist-dispatch.sh` writing
+  `.claude/agent-viz-state/dispatches.jsonl`, settings.json wiring for
+  the hook. No new IPC needed if join-table read piggybacks the parser
+  pass; possibly one new Tauri command if the join table needs to be
+  surfaced to the frontend separately.
+- **Complexity**: M (small surface area but five layered fixes need to
+  land coordinated, and the harness hook + JSONL schema need a one-time
+  decision). Bug 1 alone is S and could ship as a standalone iter-1 if
+  Lead wants two-stage delivery.
+- **Source**: User dogfood feedback 2026-05-07 (screenshot-grounded; two
+  concrete bugs on the just-shipped Replay SUB-AGENTS tier). Root-cause
+  analysis + empirical verification + stability matrix all completed
+  in-session before triage.
+- **Spec**: TBD — `docs/features/subagent-status-and-roster-fix/00-spec.md`
+  (PM to write on `/feature` dispatch).
+- **Stacks on**: `replay-content-density` + `replay-two-tier-layout` +
+  `main-agent-panel-clickable` (all on the Replay surface, all shipped or
+  in-flight as of 2026-05-06). The `tool_result → subagent_return` work
+  also unblocks better classification in `flow-live-activity` (already
+  shipped) and any future feature that needs sub-agent completion
+  signals on the parent timeline.
+- **Subsumes**: Later `replay-subagent-status-classifier-fix` — same root
+  cause (Bug 1), broader fix scope.
+
+> **Sequencing note**: All nine Now items are P0 and may run in parallel.
 > session-agent-detail is a v0.4.1 hotfix layered on top of the shipped
 > replay-node-graph v0.4; it reuses the same data plane and design system.
 > perf-monitoring is a v0.4.2 cross-cutting feature whose touched files
@@ -461,17 +704,129 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   inline drilldown without leaving the page. The current redesign (v0.4.3)
   is the parity bridge; this is the leapfrog. Strongly enabled by overview's
   existing cluster-layout primitives.
-- **replay-subagent-status-classifier-fix** (v0.5) — rebucket "stuck" subagents
-  whose completion event lives on the *child* session JSONL rather than as a
-  synthesized parent-side `subagent_return`. Today `deriveSubAgentStatus.ts`
-  treats parent-live + no-return + lastTs > 60s as "stuck" → false positives
-  on every Task subagent that finished cleanly. Three options sketched in
-  `replay-detail-redesign/OPEN-QUESTIONS.md → Q-DEV-STUCK-CLASSIFIER`. Owner:
-  Dev, after replay-detail-redesign ships.
+- **replay-subagent-status-classifier-fix** (v0.5) — **SUBSUMED 2026-05-07
+  by Now/P0 `subagent-status-and-roster-fix`**. Original framing: rebucket
+  "stuck" subagents whose completion event lives on the child JSONL.
+  The new entry covers the same root cause via the layered fix
+  (`tool_result → subagent_return` in parser.rs) plus the roster join.
+- **workspace-presets** (v0.5+) — the 10× version of
+  `window-default-fullscreen`. Named layout presets the user can swap
+  with one keystroke: Triage (wide sidebar 320 + narrow inspector 480),
+  Replay (current 225 / flex / 850), Inspect (narrow sidebar 200 +
+  hidden middle + max inspector). Inspired by Slack's simplified-layout
+  toggle and Linear's per-view "Set as default". Each preset persists
+  its own column widths. Iter-1 ships static defaults; this is the
+  user-controlled layered version.
+- **window-state-restore** (v0.5+) — remember last window position +
+  size + monitor. macOS-native via `tauri-plugin-window-state`.
+  Out of scope for `window-default-fullscreen` iter-1 (which only
+  spec's default-on-first-launch); follow-up if users complain about
+  the maximized-on-every-launch behavior on multi-monitor setups.
 
 ---
 
 ## Recently added
+- **2026-05-07 (subagent-status-and-roster-fix)** — v0.4.10 hotfix on the
+  Replay SUB-AGENTS tier shipped 2026-05-06 (`replay-two-tier-layout` +
+  `replay-content-density`). Two screenshot-grounded bugs from real
+  dogfood: (1) all sub-agents show status `stuck` (filter pills
+  `0 done · 21 stuck`, card text `NO ACTIVITY 23h`) because the parser
+  never emits `subagent_return` and the silence-heuristic in
+  `deriveSubAgentStatus.ts:40` fires for every clean completion;
+  (2) registered roster cards (PM/DESIGNER/DEV/QA/REVIEWER) all empty —
+  every dispatch collapses into `OTHER ×9+` because `parser.rs:410`
+  hardcodes `child_session_id: None` so the dispatch ↔ child-session
+  `agentType` join is never made. Root causes traced (parser.rs:405-422,
+  deriveSubAgentStatus.ts:28-40, deriveRoleStatus.ts:114-126),
+  empirical fix viability verified across 4 real sessions
+  (Bug 1: 134/135 = 99.3% `tool_result` join on `tool_use_id`; Bug 2:
+  136/136 = 100% `agentType` match on `meta.json` and on
+  `description` reverse-lookup). Layered fix recommended: (1) Rust
+  emits `subagent_return` from `tool_result` (public contract, zero
+  risk); (2) primary roster join via a new `SubagentStop`-hook-written
+  `.claude/agent-viz-state/dispatches.jsonl` (schema we control);
+  (3) fallback via `agent-*.meta.json` + `description` lookup
+  (compatibility for historical sessions); (4) dynamic role list from
+  existing `list_agent_roles` Tauri command (drop hardcoded 5-role
+  assumption); (5) every layer degrades gracefully — never crash.
+  Effort M (small surface but 5 coordinated layers); Bug 1 alone is S
+  if Lead wants two-stage delivery. Subsumes Later
+  `replay-subagent-status-classifier-fix` (same root cause, broader
+  scope). Owner-ish cross-cutting: Rust parser + TS selectors + harness
+  hook + small UI; touches `src-tauri/src/parser.rs`,
+  `src/replay/selectors/deriveSubAgentStatus.ts`,
+  `src/replay/selectors/deriveRoleStatus.ts`,
+  `src/replay/SubAgentRosterStrip.tsx`, `src/replay/roleRoster.ts`,
+  new `.claude/hooks/persist-dispatch.sh`. Stability matrix logged in
+  the Now entry — green for the Anthropic-API joins, yellow for the
+  internal-disk-layout dependency (already migrated once before),
+  orange for the description-string coincidental join (used as
+  fallback only).
+- **2026-05-06 (main-agent-panel-clickable)** — v0.4.9 hotfix.
+  Two coordinated dogfood failures on the just-shipped Replay surface
+  consolidated into one ship. **B1**: `<MainAgentTier>` rounded panel
+  looks fully clickable but only the inner 36-px `<MainAgentStrip>`
+  carries `role=button` — clicks on the kind-tinted CurrentActionBlock
+  body or panel padding do nothing, so `inspector-agent-conversation`
+  never fires for the main agent on first try. Asymmetric vs.
+  `<SubAgentCard>` (fully clickable per replay-content-density B3).
+  Fix: lift handler to wrapper, add hover ring + 2 px selected ring,
+  Enter/Space activation, stopPropagation on inner controls. **B2**:
+  bucket chips default to `All` and surface a noisy `Stuck` chip even
+  though stuck is currently misclassified (Later
+  `replay-subagent-status-classifier-fix`). User wants status-aware
+  **tabs** `Active (default) | All | Done | Failed` with Stuck merged
+  into Failed for now. Fix: WAI-ARIA tablist with arrow-key nav, live
+  count badges, default flips `null → 'active'`, session-switch reset
+  lands on `'active'`, `<SubAgentCardList>` filter maps `failed` →
+  `(failed ‖ stuck)`. Roster strip (canonical 5-role board) is
+  intentionally NOT filtered by tabs. Drops `<RollupRecoveryNotice>`
+  from replay-detail-redesign (obsolete with new defaults). 29 ACs
+  (12 B1 + 14 B2 + 3 cross-cutting); 4 Decisions reasoned inline
+  (D1 Stuck→Failed merge, D2 tabs not chips, D3 2 px ring + 3 px
+  stripe, D4 roster independent); 7 pre-called Open Questions for
+  Designer/Dev. 5 deep competitors: Linear sub-issues + status tabs,
+  GitHub PRs Open/Closed inline count badges, Vercel deployments
+  dropdown anti-pattern, Cursor 2.6.x→3.x parent-row clickability
+  regression as cautionary tale, Datadog APM service page as parent+
+  span analog. Differentiation: live-derived count badges (vs GitHub's
+  stale-until-refetch), symmetric parent/child click contract (vs
+  Cursor's regression), Stuck-merge restraint (vs Vercel's status-chip
+  sprawl). Effort S; touches 6 files (MainAgentTier, MainAgentStrip,
+  SubAgentRollup, SubAgentCardList, store.ts, replay.css). Zero
+  overlap with perf-monitoring or replay-detail-redesign in-flight.
+  Stacks cleanly on Replay surface at SHA `cbf4dd3`/`18b8189`/
+  window-default-fullscreen pending. Note `replay-subagent-status-
+  classifier-fix` already in Later — the Stuck-merge into Failed is
+  reversible when that classifier ships (D1 reasoning).
+- **2026-05-06 (window-default-fullscreen)** — v0.4.8 layout polish.
+  Cold launch opens at hardcoded 1600×1000 — every user green-buttons it
+  every launch. Even after maximizing, sidebar is hardcoded 317 px (user
+  screenshot wants 225) and inspector defaults to a flat 560 regardless of
+  viewport (screenshot shows ~850 / 2000 = 42 %). Spec: `maximized: true`
+  in `tauri.conf.json`, sidebar 317→225, inspector default =
+  `clamp(560, 0.42 × viewport, 1100)` computed at first paint from
+  `window.screen.availWidth`, min-widths spec'd at every layer (sidebar
+  200 / middle 480 / inspector 320 / window 1100 × 700). Side fixed,
+  middle flex on OS resize (Mail/Notes/Finder convention). Sidebar
+  resize handle deferred to iter-2. 22 ACs incl. real-Tauri-shell hero
+  on 4 display sizes. 7 deep competitors: Apple Mail (persistence
+  regression), VS Code (#89721 / #158603), Cursor (3 open right-sidebar
+  regression threads — cautionary tale), Linear, Slack v4.48.92
+  regression + simplified-layout-mode as workspace-preset north-star,
+  Apple HIG NavigationSplitView, Tauri 2 native config. Differentiation:
+  shipping the macOS-native baseline that VS Code, Cursor, Mail, Slack,
+  Linear all partially fail at — open maximized, screenshot proportions
+  reproduced on every display from 1440 → 5120 wide, no jumpy resnap.
+  Proportional inspector default at first launch is unique across all
+  6 competitors (they all open at fixed last-used regardless of current
+  display, so docking a laptop to a 5K monitor leaves a 480-px inspector
+  on a 5120-px screen). Nothing bumped — runs in parallel; touched
+  files (`tauri.conf.json`, `App.css:17`, `store.ts.loadInspectorWidth`)
+  do not overlap with replay-content-density / perf-monitoring /
+  replay-node-graph iter-3. Effort S (~30 lines of diff). 10× version
+  logged as Later `workspace-presets` (Triage / Replay / Inspect
+  layouts à la Slack simplified-layout + Linear per-view default).
 - **2026-05-06 (inspector-agent-conversation)** — Surgical UX hotfix
 - **2026-05-06 (replay-content-density)** — Surgical hotfix on the
   just-shipped `replay-page-refactor-v2` + `inspector-agent-conversation`

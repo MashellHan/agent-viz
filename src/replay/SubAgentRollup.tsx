@@ -1,60 +1,50 @@
 /**
- * SubAgentRollup — sticky 40 px filter bar above the SubAgentCardList.
+ * SubAgentRollup — sticky filter bar above the SubAgentCardList.
  *
- * Replay-detail-redesign rev:
- *   - leading "All · N" chip (default-active, dot-less, KindFilterChip recipe)
- *   - bucket chips unchanged in shape; `stuck` dot rendered as hollow ring
- *   - inline `<RollupRecoveryNotice>` below the chip row when the active
- *     non-null filter resolves to 0 cards but `subAgents.length > 0`.
- *     The notice auto-resets the filter to `null` after 200 ms.
+ * main-agent-panel-clickable B2 rev: replaces the chip row with a
+ * WAI-ARIA tablist (`<SubAgentTabs>`). 4 tabs in order
+ * Active · All · Done · Failed; default selected = Active.
+ * Stuck merges into Failed (per AC22, AC16 + Q-DEV-4 unified count;
+ * the SubAgentCardList expands a 'failed' filter to include 'stuck').
  *
- * Counts and `total` are derived from the passed-in `subAgents` array;
- * the rollup remains intentionally dumb so SubAgentCardList shares the
- * same source of truth.
+ * Counts derived locally from `subAgents` (kept in sync with
+ * `deriveSubAgentRollup` semantics; failed = raw failed + raw stuck).
+ *
+ * The trailing `[N total]` chip on the right is preserved (passive
+ * count, not a filter).
+ *
+ * The legacy `<RollupRecoveryNotice>` is no longer rendered (AC25);
+ * Active being the explicit default makes stranded filters an
+ * intentional user choice and the empty-state copy in
+ * <SubAgentCardList> is honest enough.
  */
-import { useReplayStore } from './store';
+import { useMemo } from 'react';
 import {
   deriveSubAgentRollup,
   type SubAgentDerived,
 } from './selectors/deriveSubAgents';
-import {
-  RollupRecoveryNotice,
-  type RollupBucket,
-} from './RollupRecoveryNotice';
-
-type Bucket = 'active' | 'done' | 'failed' | 'stuck';
-
-const PRIMARY: Array<{ key: Bucket; label: string }> = [
-  { key: 'active', label: 'Active' },
-  { key: 'done', label: 'Done' },
-  { key: 'failed', label: 'Failed' },
-  { key: 'stuck', label: 'Stuck' },
-];
+import { SubAgentTabs, type TabCounts } from './SubAgentTabs';
 
 interface Props {
   subAgents: SubAgentDerived[];
 }
 
 export function SubAgentRollup({ subAgents }: Props) {
-  const filter = useReplayStore((s) => s.subAgentStatusFilter);
-  const setFilter = useReplayStore((s) => s.setSubAgentStatusFilter);
-  const counts = deriveSubAgentRollup(subAgents);
   const total = subAgents.length;
+  const counts = useMemo(() => deriveSubAgentRollup(subAgents), [subAgents]);
 
-  const onClickBucket = (b: Bucket | 'idle') => {
-    setFilter(filter === b ? null : b);
-  };
-
-  // Determine whether the current filter is "stranded" (non-null but
-  // resolves to 0 cards while total > 0). When true, mount the notice;
-  // it will auto-clear the filter after 200 ms.
-  const filterCount: number | null =
-    filter === 'idle'
-      ? counts.idle
-      : filter
-      ? counts[filter as Bucket]
-      : null;
-  const showRecovery = filter !== null && total > 0 && filterCount === 0;
+  // Failed tab count merges raw failed + stuck (AC16, Q-DESIGN-3 / Q-DEV-4
+  // unified count; the visual split is intentionally invisible). Active
+  // and Done unchanged. All counts every dispatched sub-agent.
+  const tabCounts: TabCounts = useMemo(
+    () => ({
+      active: counts.active,
+      all: total,
+      done: counts.done,
+      failed: counts.failed + counts.stuck,
+    }),
+    [counts, total],
+  );
 
   return (
     <div
@@ -64,61 +54,7 @@ export function SubAgentRollup({ subAgents }: Props) {
       aria-label="sub-agent status filter"
     >
       <div className="sub-agent-rollup-row">
-        <div className="rollup-chips">
-          <button
-            type="button"
-            className="rollup-chip rollup-chip-all"
-            data-testid="rollup-all"
-            data-active={filter === null ? 'true' : 'false'}
-            onClick={() => setFilter(null)}
-            aria-pressed={filter === null}
-            aria-label="Show all sub-agents"
-          >
-            <span className="t-micro">All · {total}</span>
-          </button>
-          {total > 0 &&
-            PRIMARY.map(({ key, label }) => {
-              const active = filter === key;
-              const empty = counts[key] === 0;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className={`rollup-chip rollup-chip-${key}`}
-                  data-testid={`rollup-${key}`}
-                  data-bucket={key}
-                  data-active={active ? 'true' : 'false'}
-                  data-empty={empty ? 'true' : 'false'}
-                  disabled={empty}
-                  onClick={() => onClickBucket(key)}
-                  aria-pressed={active}
-                  title={empty ? `No sub-agents in ${label.toLowerCase()}` : undefined}
-                >
-                  <span
-                    className={`rollup-dot rollup-dot-${key}`}
-                    data-bucket={key}
-                    aria-hidden
-                  />
-                  <span className="t-micro">
-                    {counts[key]} {label.toLowerCase()}
-                  </span>
-                </button>
-              );
-            })}
-          {total > 0 && counts.idle > 0 && (
-            <button
-              type="button"
-              className="rollup-chip rollup-chip-idle"
-              data-testid="rollup-idle"
-              data-bucket="idle"
-              data-active={filter === 'idle' ? 'true' : 'false'}
-              onClick={() => onClickBucket('idle')}
-              aria-pressed={filter === 'idle'}
-            >
-              <span className="t-micro t-secondary">⋯ {counts.idle} idle</span>
-            </button>
-          )}
-        </div>
+        <SubAgentTabs counts={tabCounts} controls="sub-agent-card-list" />
         <span
           className="rollup-total t-meta t-secondary"
           data-testid="rollup-total"
@@ -126,12 +62,6 @@ export function SubAgentRollup({ subAgents }: Props) {
           {total} total
         </span>
       </div>
-      {showRecovery && filter && (
-        <RollupRecoveryNotice
-          bucket={filter as RollupBucket}
-          onShowAll={() => setFilter(null)}
-        />
-      )}
     </div>
   );
 }

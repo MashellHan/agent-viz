@@ -3,8 +3,8 @@
   "slug": "replay-page-refactor-v2",
   "brief": "Replay page refactor v2: (1) main agent's current LAST action gets its own multi-line tinted band so user can clearly read what the agent is doing; (2) sub-agent area shows ALL registered roles (pm/designer/dev/qa/reviewer) as placeholders, dynamically highlighting whichever role is currently active. Page's purpose: real-time view of what main + sub agents are doing.",
   "started_at": "2026-05-06T00:00:00Z",
-  "status": "in_progress",
-  "current_phase": "reviewer",
+  "status": "shipped",
+  "current_phase": "shipped",
   "phases": {
     "pm": {
       "status": "done",
@@ -57,12 +57,12 @@
       "iteration": 1
     },
     "reviewer": {
-      "status": "in_progress",
+      "status": "done",
       "doc": "05-review.md",
-      "verdict": null,
-      "summary": "",
+      "verdict": "APPROVE_WITH_NITS",
+      "summary": "No blockers. 7 non-blocking + 2 cosmetic + 8 follow-ups. Strong selectors, real-Tauri evidence verified, design tokens honored. Recommends ARCHITECTURE.md note for new list_agent_roles IPC.",
       "started_at": "2026-05-06T08:29:58Z",
-      "completed_at": null,
+      "completed_at": "2026-05-06T08:33:23Z",
       "iteration": 1
     }
   },
@@ -103,11 +103,16 @@
       "agent": "unknown",
       "at": "2026-05-06T08:33:23Z",
       "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-06T08:48:01Z",
+      "handoff_logged": true
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "cbf4dd3",
+    "obsidian_digest": "~/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-05/replay-page-refactor-v2.md",
+    "milestone_entry": "docs/milestones/2026-05-06.md"
   }
 }

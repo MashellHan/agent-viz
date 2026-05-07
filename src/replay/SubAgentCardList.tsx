@@ -20,7 +20,6 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useReplayStore } from './store';
 import { SubAgentCard, type TitleSource } from './SubAgentCard';
 import type { SubAgentDerived } from './selectors/deriveSubAgents';
-
 const VIRT_THRESHOLD = 8;
 const ESTIMATED_CARD_HEIGHT = 156; // 124 px card + 12 px gap + slack
 const GAP_PX = 12;
@@ -40,23 +39,56 @@ export function SubAgentCardList({
   titleSourceById,
 }: Props) {
   const filter = useReplayStore((s) => s.subAgentStatusFilter);
+  const setSelection = useReplayStore((s) => s.setSelection);
+  const selection = useReplayStore((s) => s.selection);
+  const selectedAgentId =
+    selection?.kind === 'agent' ? selection.agentId : null;
+  const onSelect = (id: string) => {
+    const sa = subAgents.find((s) => s.id === id);
+    if (!sa) return;
+    // Spans for this sub-agent live in the parent session's span list (it
+    // owns the dispatch span); the body resolves child-session spans via
+    // the dispatch's childSessionId. So scope to parent sessionId.
+    const parentSessionId = sa.spans[0]?.sessionId ?? id;
+    setSelection({ kind: 'agent', sessionId: parentSessionId, agentId: id });
+  };
 
   const visible = useMemo(
-    () => (filter ? subAgents.filter((s) => s.status === filter) : subAgents),
+    () => {
+      if (!filter) return subAgents;
+      // main-agent-panel-clickable B2 (AC22): the Failed tab merges
+      // 'stuck' under 'failed' — the filter predicate must mirror the
+      // tab's visual rollup. Active/Done remain literal-status matches.
+      if (filter === 'failed') {
+        return subAgents.filter(
+          (s) => s.status === 'failed' || s.status === 'stuck',
+        );
+      }
+      return subAgents.filter((s) => s.status === filter);
+    },
     [filter, subAgents],
   );
 
   if (visible.length === 0) {
-    // replay-page-refactor-v2: the dominant "No sub-agents yet" hero copy
-    // is retired — the always-visible <SubAgentRosterStrip> is now the
-    // status board for the team. Below the strip we keep a quiet, single-
-    // line note for both the cold case and the filter-mismatch case so the
-    // card-list area isn't mute. The rollup auto-recovery still clears a
-    // stranded filter inside one --motion-standard beat.
-    const copy =
-      subAgents.length === 0
-        ? 'No Task sub-agents have been dispatched yet.'
-        : 'No sub-agents match this filter.';
+    // main-agent-panel-clickable B2 (AC21): per-tab empty-state copy.
+    // Active is the default tab; the Done/Failed copy reads as a
+    // neutral status report rather than a "switch tabs" CTA. The
+    // original "No Task sub-agents have been dispatched yet." copy is
+    // preserved for the cold-start case (no dispatches yet) regardless
+    // of the active tab.
+    let copy: string;
+    if (subAgents.length === 0) {
+      copy = 'No Task sub-agents have been dispatched yet.';
+    } else if (filter === 'active') {
+      copy =
+        'No sub-agents are active right now. Switch to All or Done to review history.';
+    } else if (filter === 'done') {
+      copy = 'No sub-agents have completed yet.';
+    } else if (filter === 'failed') {
+      copy = 'No failures or stuck sub-agents.';
+    } else {
+      copy = 'No sub-agents match this filter.';
+    }
     return (
       <div
         className="sub-agent-card-list-empty sub-agent-card-list-empty-quiet t-meta t-secondary"
@@ -69,7 +101,7 @@ export function SubAgentCardList({
 
   if (visible.length <= VIRT_THRESHOLD) {
     return (
-      <div className="sub-agent-card-list" data-testid="sub-agent-card-list">
+      <div className="sub-agent-card-list" data-testid="sub-agent-card-list" id="sub-agent-card-list" role="tabpanel">
         {visible.map((sa) => (
           <SubAgentCard
             key={sa.id}
@@ -77,6 +109,8 @@ export function SubAgentCardList({
             now={now}
             titleSource={titleSourceById?.get(sa.id)}
             onOpenReplay={onOpenReplay}
+            onSelect={onSelect}
+            selected={selectedAgentId === sa.id}
           />
         ))}
       </div>
@@ -89,6 +123,8 @@ export function SubAgentCardList({
       now={now}
       onOpenReplay={onOpenReplay}
       titleSourceById={titleSourceById}
+      onSelect={onSelect}
+      selectedAgentId={selectedAgentId}
     />
   );
 }
@@ -98,6 +134,8 @@ interface VirtProps {
   now: number;
   onOpenReplay?: (id: string) => void;
   titleSourceById?: Map<string, TitleSource>;
+  onSelect?: (id: string) => void;
+  selectedAgentId?: string | null;
 }
 
 function SubAgentCardListVirtualized({
@@ -105,6 +143,8 @@ function SubAgentCardListVirtualized({
   now,
   onOpenReplay,
   titleSourceById,
+  onSelect,
+  selectedAgentId,
 }: VirtProps) {
   const parentRef = useRef<HTMLDivElement>(null);
   const v = useVirtualizer({
@@ -141,6 +181,8 @@ function SubAgentCardListVirtualized({
                 now={now}
                 titleSource={titleSourceById?.get(sa.id)}
                 onOpenReplay={onOpenReplay}
+                onSelect={onSelect}
+                selected={selectedAgentId === sa.id}
               />
             </div>
           );

@@ -127,6 +127,12 @@ export interface Session {
   unparsedCount: number;
   filePath: string;
   jsonlVersion?: string;
+  /** Snake-case `kind` of the most recently ingested span — feeds
+   *  semantic state derivation in deriveState(). */
+  lastSpanKind?: string;
+  /** True iff the most recent span was on a sidechain (subagent).
+   *  Lets the session stay 'live' while a dispatched Task is running. */
+  lastSpanIsSidechain?: boolean;
 }
 
 /**
@@ -136,7 +142,40 @@ export interface Session {
 export type SessionState = 'live' | 'idle' | 'waiting' | 'ended';
 export function deriveState(s: Session, now: number = Date.now()): SessionState {
   const age = now - s.lastActivityAt;
-  if (age < 30_000) return 'live';
-  if (age < 60 * 60_000) return 'idle';
-  return 'ended';
+
+  // 0) Hard ceiling — anything quiet for >1h is ended.
+  if (age > 60 * 60_000) return 'ended';
+
+  // 1) Subagent (sidechain) is currently producing spans → session is
+  //    actively working even though the main thread looks quiet.
+  //    5 min grace covers a long subagent turn; longer than that and we
+  //    fall through to time-based aging.
+  if (s.lastSpanIsSidechain && age < 5 * 60_000) return 'live';
+
+  // 2) The agent finished its turn (last span is plain assistant text /
+  //    thinking / hook_fired / subagent_return — none of these have
+  //    follow-up work). 10 s after that, classify idle — the model isn't
+  //    going to spontaneously resume on its own.
+  const k = s.lastSpanKind;
+  const FINISHED_KINDS = new Set([
+    'assistant_text',
+    'assistant_thinking',
+    'subagent_return',
+    'hook_fired', // Stop / post-edit hooks fire at turn boundaries
+  ]);
+  if (k && FINISHED_KINDS.has(k) && age > 10_000) return 'idle';
+
+  // 3) A tool_use / file_edit / bash / etc. is the latest span and we
+  //    haven't seen its result yet — work in flight.
+  const ACTIVE_KINDS = new Set([
+    'bash', 'file_read', 'file_edit', 'file_write', 'grep', 'glob',
+    'web_fetch', 'web_search', 'mcp_tool_call', 'skill_invoke',
+    'subagent_dispatch', 'tool_other',
+  ]);
+  if (k && ACTIVE_KINDS.has(k) && age < 10 * 60_000) return 'live';
+
+  // 4) Default time-based aging (covers user_message, hook_fired,
+  //    legacy sessions ingested before lastSpanKind existed).
+  if (age < 3 * 60_000) return 'live';
+  return 'idle';
 }

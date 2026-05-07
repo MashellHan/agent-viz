@@ -456,3 +456,199 @@ minus a min center column). Not addressed here per Lead's call.
 ### ARCHITECTURE_PROPOSAL (iter-4)
 **none.** No new tokens introduced (re-uses documented `--text-primary`).
 Width bump is a constant change, no API surface delta.
+
+---
+
+## Iteration 5 — body-text contrast (theme-token override) (2026-05-06)
+
+User dogfood feedback after iter-4 ship:
+> "right-sidebar transcript body text is still effectively invisible —
+> dim, looks like blank space."
+
+### Root cause (NOT what iter-4 thought)
+
+iter-4 already swapped `.convo-row-text` and `.convo-row-summary` to
+`var(--text-primary)`. That fix worked **in dark mode** — but the user
+runs the app in **light mode** by default. The Inspector chrome is
+hard-coded dark (`background: #0E1B1F`), but the semantic text tokens
+inherit the global theme. In light mode:
+
+- `--text-primary = --gray-8 = #18181b` (near-black)
+- Inspector bg = `#0E1B1F` (near-black)
+- Result: black-on-black, totally invisible body text.
+
+iter-4 only swapped which token the rule references, not the token's
+resolved value. The token was already pointing at "near-black" in
+light mode. Symptom-fix not root-cause-fix — exactly the failure mode
+`superpowers:systematic-debugging` warns about.
+
+### Fix — scope a token override on `.inspector` and `.inspector-rail`
+
+The Inspector is a permanently dark "terminal" surface by design (per
+flow-layout-redesign §3 and the iter-1 baseline). Pin the text tokens
+to dark-mode values inside the inspector scope so descendants always
+see bright text regardless of the global theme:
+
+```css
+.inspector {
+  /* …existing rules… */
+  --text-primary: #f4f5f7;   /* gray-8 dark */
+  --text-body:    #e8eef0;
+  --text-secondary: #b9bcc4;
+  --text-tertiary:  #9ca0a8;
+  --bg-code:        #1c1d20;
+  --border-hairline: #26272b;
+  --border-strong:   #34353a;
+}
+.inspector-rail {
+  --text-primary: #f4f5f7;
+  --text-body:    #e8eef0;
+  --text-secondary: #b9bcc4;
+  --text-tertiary:  #9ca0a8;
+}
+```
+
+Every body-content rule that already references one of those tokens
+(`.convo-row-text`, `.convo-row-summary`, `.agent-convo-empty-copy`,
+`.agent-convo-empty-secondary`, `.inspector-agent-label`,
+`.inspector-agent-crumb`, `.inspector-agent-count`, `.convo-ts`,
+`.convo-kind`, `.convo-dur`, `.inspector-empty-line`) — they all now
+resolve against the locally-pinned dark values regardless of theme.
+**Zero per-class touches required**; the cascade does the work.
+
+### Files changed (iter-5)
+- `src/inspector/inspector.css` — Added the token override block to
+  `.inspector` and `.inspector-rail` (12 new lines including comments).
+- `tests/inspector.contrast.test.tsx` (NEW) — 4 cases asserting the
+  CSS file contains the inspector-scoped token overrides
+  (`--text-primary` near-white, `--text-body`/`--text-secondary`
+  redefined, body-text rules still target `--text-primary`, rail also
+  overridden).
+
+### CSS classes audited (no per-class color change needed — token override does it)
+- `.convo-row-text` (assistant/user/thinking message body)
+- `.convo-row-summary` (BASH / FILE_READ / FILE_EDIT / TOOL_OTHER /
+  MCP / WEB_FETCH summaries)
+- `.convo-row-meta` + children (`.convo-role`, `.convo-kind`,
+  `.convo-ts`, `.convo-dur`)
+- `.agent-convo-empty-copy`, `.agent-convo-empty-secondary` (empty
+  state copy)
+- `.inspector-agent-label`, `.inspector-agent-count`,
+  `.inspector-agent-crumb` (header)
+- `.inspector-empty-lead`, `.inspector-empty-line` (empty state)
+
+### Token chosen
+- Body content: `--text-primary` (now pinned to **`#f4f5f7`** inside
+  the inspector — gray-8 dark, near-white).
+- Body prose / inspector base: `--text-body` pinned to **`#e8eef0`**
+  (matches the inspector's existing hardcoded `color: #E8EEF0`).
+- Metadata: `--text-secondary` pinned to **`#b9bcc4`** (a touch
+  brighter than gray-6 dark `#9ca0a8` so timestamps don't fade
+  against the dark chrome).
+- Subtle: `--text-tertiary` pinned to **`#9ca0a8`** (gray-6 dark).
+
+### Verification
+- `bun run typecheck` ✓
+- `bun run test` ✓ **671 / 671** (was 641, +4 from
+  `tests/inspector.contrast.test.tsx`; +26 from other recent additions
+  that landed alongside).
+- `bun run tauri build` ✓ — bundled .app + .dmg.
+- Reinstalled `/Applications/agent-viz.app`, `xattr -cr`, `open`.
+  User to verify visually that transcript body text now reads
+  bright-white on the dark inspector regardless of light/dark theme.
+
+### ARCHITECTURE_PROPOSAL (iter-5)
+**none.** This is a token-cascade scoping fix, no API surface change.
+Worth flagging in `ARCHITECTURE.md` as a pattern note (**any panel
+that hardcodes its own background must also re-pin the text tokens to
+match**) but that's Lead's call.
+
+### Follow-ups
+- Consider promoting the `.inspector` / `.inspector-rail` token
+  override to a reusable `data-surface="terminal"` attribute so other
+  permanently-dark surfaces (Flow canvas? perf HUD?) can opt in
+  without duplicating the override.
+- The Flow canvas already has its own permanently-dark background
+  (`--replay-canvas-bg: #0A1F24`). Audit it for the same bug if any
+  in-canvas DOM children render theme-aware text.
+
+---
+
+## Iteration 6 — USER row highlight (2026-05-06)
+
+User dogfood feedback after iter-5 ship (transcript contrast fix landed):
+
+> "user message 在侧边栏里面加 highlight，比如一个特殊颜色的背景色，可以很快看到"
+
+Surgical CSS-only polish so human turns visually pop when scanning the
+right-sidebar transcript.
+
+### Fix — tinted background + left accent stripe on USER rows
+
+The transcript already keys each row with `data-role="USER"` and a
+`convo-row-user_message` class (set in `AgentConversationBody.tsx`'s
+`ConvoRow`). Iter-5 only colored the small `USER` label green via
+`.convo-row[data-role='USER'] .convo-role { color: #34c759 }` — fine for
+spotting at a row's top-left, but not at-a-glance across the whole list.
+
+Added a single CSS rule scoped to `[data-role='USER']`:
+
+```css
+.convo-row[data-role='USER'] {
+  background: rgba(52, 199, 89, 0.10);   /* ~10% tint of USER green */
+  border-left: 3px solid #34c759;        /* full-row accent stripe */
+  margin: 0 -12px;                       /* full-bleed: cancel scroll padding */
+  padding: 6px 12px 6px 9px;             /* 12 - 3 px stripe = 9 px text inset */
+}
+```
+
+Reuses the existing `#34c759` USER token (no new color invented; same
+hex used by `.convo-role`, `live.css`'s `--state-live`, and
+`liveBodies.tsx`'s in-flight border). The negative side-margin trick
+gives a full-bleed background that visually maps to the entire row
+without restructuring the DOM.
+
+ASSISTANT/THINKING/tool rows intentionally stay un-tinted — keeps USER
+unmistakable when scanning. (Considered a faint ASSISTANT differentiation,
+declined to keep scope tight; the hierarchy is "human stands out, machine
+is the default".)
+
+### Files changed (iter-6)
+- `src/inspector/inspector.css` — added the `.convo-row[data-role='USER']`
+  highlight block (8 lines incl. comment) right under the existing
+  USER/THINKING role-color rules.
+- `tests/inspector.AgentConversationBody.test.tsx` — added a new
+  `describe('USER row highlight (iter-6)')` with 2 cases:
+    1. The DOM row carries the `convo-row-user_message` class +
+       `data-role="USER"` and the assistant row does NOT (highlight is
+       exclusive).
+    2. The compiled CSS source contains both the rgba(52,199,89,…)
+       background AND the `#34c759` left border under the USER selector.
+  jsdom doesn't apply external stylesheets, so the second assertion
+  reads the file via `fs.readFileSync(path.resolve(...))` and regex-
+  matches the rule. Cheap and reliable; future renames will surface
+  immediately as a failing test.
+
+### Verification
+- `bun run typecheck` ✓
+- `bunx vitest run` ✓ **673 / 673** (was 671, +2 from iter-6 cases).
+- `bun run tauri build` ✓ — bundled .app + .dmg.
+- Reinstalled `/Applications/agent-viz.app`, `xattr -cr`, `open`. User to
+  verify visually that USER rows now sit in a green-tinted band with a
+  3 px left stripe, and the rest of the transcript is unchanged.
+
+### ARCHITECTURE_PROPOSAL (iter-6)
+**none.** Pure styling change against an existing data attribute. No
+new tokens (reuses `#34c759` per the in-repo precedent), no API surface
+delta, no DOM changes.
+
+### Follow-ups
+- If we ever introduce more "human vs machine" surfaces (e.g. SubAgent
+  cards in the live cockpit), promote the `rgba(52, 199, 89, 0.10)`
+  tint to a `--row-bg-user` token in `DESIGN-SYSTEM.md`. Held off here
+  per "don't expand scope" — single-call-site so a token would just be
+  indirection.
+- Consider the inverse for assistant (very faint cool-blue tint?) if
+  user dogfood says USER alone isn't enough discrimination. Currently
+  ASSISTANT is the default no-tint state, which is fine while the
+  signal-to-noise of the conversation is dominated by the assistant.
