@@ -646,7 +646,72 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 - **Subsumes**: Later `replay-subagent-status-classifier-fix` — same root
   cause (Bug 1), broader fix scope.
 
-> **Sequencing note**: All nine Now items are P0 and may run in parallel.
+
+### inspector-row-detail — v0.4.11 hotfix (ADDED 2026-05-07)
+- **Why**: User dogfood (verbatim, screenshot-grounded). Right-column
+  Inspector's `<AgentConversationBody>` renders each tool / sub-agent /
+  file row as `[KIND_LABEL] [timestamp]\n<bare type word>` — e.g.
+  `TOOL_OTHER 4:30:12 PM\ntool` and `SUBAGENT_DISPATCH 4:26:57 PM\nsubagent`.
+  Root cause: `ConvoRow` (`AgentConversationBody.tsx:452-461`) calls the
+  Flow-graph-tuned `summarizeSpan()` from `FlowNodeDom.tsx:38-77`, whose
+  per-kind branches fall back to literal kind words when the data field is
+  empty (`a.toolName || 'tool'`, `a.agentType || 'subagent'`). Same bug
+  shape `replay-content-density` already fixed for the left main-agent
+  band via `deriveLastAction.ts → summarize()`; the Inspector was never
+  given the symmetric treatment. Closes the loop on
+  `inspector-agent-conversation` (v0.4.6) — that ship gave us the resizable
+  identity-tagged auto-scrolling panel; this ship gives the panel actual
+  content per row.
+- **Fix**: new pure selector at `src/inspector/selectors/formatRowPreview.ts`
+  (kept separate from `summarizeSpan` because Flow nodes are 96 px wide
+  with different constraints), per-kind preview table in spec
+  (BASH command first line, FILE_* workspace-relative path with
+  left-ellipsis, SUBAGENT_DISPATCH `agentType: prompt-clip` with
+  prompt-fallback when agentType empty, TOOL_OTHER `toolName · args-clip`
+  with first-input-key fallback when toolName empty, MCP/SKILL/HOOK args
+  via `safeStringify`, etc.). Hard cap 120 chars, single line, ellipsis,
+  full preview via `title` attribute hover. Mono for path/command kinds,
+  sans for prose. Reuses existing `metaLine` (`FlowNodeDom.tsx:80-95`)
+  for the optional duration / exit-code third line.
+- **Owner-ish hint**: UI-only, surgical. Touches
+  `src/inspector/AgentConversationBody.tsx` (one line in `ConvoRow`:
+  swap `summarizeSpan(span)` for the new formatter; add `title` attr;
+  optionally render `metaLine` as a 3rd line), new
+  `src/inspector/selectors/formatRowPreview.ts`, new
+  `tests/inspectorRowPreview.test.ts` (Vitest table, one case per kind).
+  Preserves USER / ASSISTANT / THINKING branch unchanged (already shows
+  full text). Preserves all empty-state variants from
+  `replay-content-density` B3 (`loading` / `no-child` / `zero-turns` /
+  `main-empty`) including the `dispatch-preview` row inside `no-child`
+  (which now also gets the new formatter so even that fallback row never
+  shows literal `subagent`).
+- **Complexity**: S.
+- **Source**: User dogfood feedback 2026-05-07 (verbatim Chinese with
+  explicit reference to the `replay-content-density` left-column fix as
+  the symmetry bar).
+- **Spec**: `docs/features/inspector-row-detail/00-spec.md` (17 ACs;
+  AC1–AC9 per-kind correctness, AC10–AC13 layout + truncation,
+  AC14–AC17 regression guards including real-Tauri-shell evidence on
+  ≥6 distinct kinds in the transcript)
+- **Competitors**: `docs/features/inspector-row-detail/01-competitors.md`
+  (5 deep + 1 noted-not-deep: Claude Code terminal as the gravitational
+  reference, LangSmith trace inspector, Arize Phoenix span list, OpenAI
+  Playground tool-use trace, Cursor IDE Composer chat / Continue.dev,
+  Braintrust noted; 9-row capability comparison table; 3-sentence
+  differentiation)
+- **Open questions**: 4 Q-DESIGN (mono vs sans consistency, tool_other
+  fallback strategy, truncation visual indicator, metaLine always-render
+  vs toggle) + 3 Q-DEV (selector module location, safeStringify defense,
+  cwd-prefix-stripping data flow) — captured in spec § Open Questions.
+- **Stacks on**: `inspector-agent-conversation` (shipped 2026-05-06,
+  commit `cbf4dd3`/`18b8189`) + `replay-content-density` (shipped
+  2026-05-07). Pure additive on the Inspector row renderer; zero file
+  overlap with the in-flight `subagent-status-and-roster-fix`
+  (Rust parser + `deriveSubAgentStatus.ts` + `deriveRoleStatus.ts` —
+  no Inspector touch).
+
+
+> **Sequencing note**: All ten Now items are P0 and may run in parallel.
 > session-agent-detail is a v0.4.1 hotfix layered on top of the shipped
 > replay-node-graph v0.4; it reuses the same data plane and design system.
 > perf-monitoring is a v0.4.2 cross-cutting feature whose touched files
@@ -662,6 +727,75 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 > table); no architectural conflict. Dev can start replay-node-graph as
 > soon as Designer hands off 02-design.md, even while swimlane is still
 > iterating.
+
+### main-agent-strip-counters-split — v0.4.12 hotfix (ADDED 2026-05-07)
+- **Why**: Today's brainstorm + screenshot-on-real-session (90203e2c) revealed
+  the MainAgentStrip counter row (`N spans · N files · Nm tok · started Xd ago`)
+  is doing aggregate-only math that hides where cost / activity actually lives.
+  Three concrete defects observed:
+  1. **No main vs sub-agent split.** On the current 25 h session UI shows
+     `2724 spans · 144m tok` total. Empirically: MAIN 30.8 M tok / SUB 81.3 M
+     tok / acompact-snapshots 31.4 M tok. A single QA sub-agent invocation
+     burned ~$215 alone — invisible in the rolled-up number. User cannot tell
+     "is the parent or a sub-agent the cost sink?" without an external
+     analyzer.
+  2. **`tok` formula double-counts.** Currently sums `input + output +
+     cacheRead + cacheCreate` flat. Anthropic pricing weights are
+     1× / 5× / 0.1× / 1.25× respectively; cacheRead alone is ~50% of the
+     4-field sum on this session. pew (`packages/cli/src/parsers/claude.ts:30`,
+     `packages/web/src/lib/pricing.ts:211`) does it right —
+     `inputTokens = input + cache_creation`, `cachedInputTokens = cache_read`,
+     cost = `(input − cached)·price + output·outPrice + cached·cachedPrice`.
+     We should mirror this and ALSO surface a `$X.XX` cost so users see what
+     actually matters.
+  3. **`started Xd ago` is wall-clock, not active time.** Session opened 25 h
+     ago but only ~1.35 h was actual execution (17 idle gaps summing 24 h).
+     UI claims "1d ago" which suggests slow agent — actually a long-paused
+     session. Need both wall-clock AND active-duration, or at minimum label
+     it honestly.
+  4. **acompact files inflate spans.** `<sid>/subagents/agent-acompact-*.jsonl`
+     are context-compaction snapshots (no meta.json, last-ts < first-ts) —
+     not real sub-agent runs. Currently they get unioned into the parent's
+     bucket, adding ~22% to the token count and an unknown fraction of spans.
+     Spec must decide: exclude entirely, or surface as a separate "compact"
+     row.
+- **Acceptance criteria (draft — PM to expand)**:
+  - AC1: MainAgentStrip shows three distinct counter rows: MAIN, SUB, TOTAL
+    (or equivalent compact representation pending Designer call).
+  - AC2: Each row shows `spans · files · tokens · cost`. Cost in `$X.XX` using
+    pew-style weighted formula (model-aware pricing table; ship Opus/Sonnet/
+    Haiku 4.x at minimum, fall back to "—" for unknown models).
+  - AC3: Sub-agent row optionally drillable to a per-role breakdown
+    (PM $X / DESIGNER $Y / DEV $Z / QA $W / REVIEWER $V) — defer to iter-2 if
+    Designer scopes too large.
+  - AC4: `started` label shows BOTH wall-clock ("1d ago") AND active duration
+    ("active 1h 21m"). Active = sum of inter-span gaps < 5 min (threshold TBD
+    by Designer).
+  - AC5: acompact-*.jsonl files excluded from token/span counts by default;
+    surfaced as a small "+ N compacts" footer if non-zero.
+  - AC6: Files counter splits MAIN files vs SUB files (sub-agents touched
+    different file set in real sessions).
+  - AC7: Strip stays ≤80 px tall (was 36 px) — three stacked rows OR one
+    dense row with tier prefixes; Designer's call.
+  - AC8: All numbers update in real-time as new spans stream in (no full
+    re-aggregate every tick — incremental selectors).
+  - AC9: Cost calculation has unit tests against pew's known fixtures (port
+    pew's pricing table tests).
+- **Owner-ish hint**: Pure selector + presentational refactor. No new IPC,
+  no Rust changes, no schema migration. Selector = `deriveMainAgentCounters.ts`
+  (currently 49 LOC, will grow to ~150). Component = `MainAgentStrip.tsx`
+  (currently 113 LOC). New: `pricing.ts` (port pew's table) + `formatCost.ts`.
+  Tests update + add ~80 LOC.
+- **Stability vs Claude Code**: pricing table is API-versioned, not session-
+  format-versioned. Active-duration heuristic threshold should live in a
+  single named constant for easy retune.
+- **Complexity**: M. Real cost is the design call (one row vs three vs
+  drill-down) plus the per-role breakdown decision.
+- **Source**: User brainstorm 2026-05-07 + cross-reference with pew project
+  (`/Users/mengxionghan/workspace/pew`) which has battle-tested cost math.
+- **Competitors to study**: pew (token + cost normalization), claude-trace-
+  replay (per-agent timeline), Anthropic Console (canonical pricing),
+  ccusage / claude-cost (local cost trackers).
 
 ---
 
@@ -726,6 +860,50 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 ---
 
 ## Recently added
+- **2026-05-07 (inspector-row-detail)** — v0.4.11 hotfix on the
+  right-column Inspector's `<AgentConversationBody>` shipped through
+  `inspector-agent-conversation` (v0.4.6) + given empty-state polish
+  by `replay-content-density` (v0.4.7). User dogfood (verbatim,
+  screenshot-grounded): every tool / sub-agent / file row renders as
+  `[KIND] [timestamp]\n<bare type word>` — `TOOL_OTHER 4:30:12 PM\ntool`,
+  `SUBAGENT_DISPATCH 4:26:57 PM\nsubagent`. Root cause: `ConvoRow`
+  (`AgentConversationBody.tsx:452-461`) calls the Flow-graph-tuned
+  `summarizeSpan()` from `FlowNodeDom.tsx:38-77`, whose per-kind
+  branches fall back to literal kind words when the data field is
+  empty (`a.toolName || 'tool'`, `a.agentType || 'subagent'`). Same
+  bug shape `replay-content-density` already fixed for the left
+  main-agent band via `deriveLastAction.ts → summarize()` (with
+  prompt-stub fallback for empty `agentType`); the Inspector was never
+  given the symmetric treatment. Spec lands a new pure selector at
+  `src/inspector/selectors/formatRowPreview.ts` with per-kind preview
+  rules sourced from real corpus fixtures: BASH command first line,
+  FILE_* workspace-relative path with left-ellipsis, SUBAGENT_DISPATCH
+  `agentType: prompt-clip` with prompt-fallback when agentType empty,
+  TOOL_OTHER `toolName · args-clip` with first-input-key fallback when
+  toolName empty, MCP/SKILL/HOOK args via defensive `safeStringify`.
+  Hard cap 120 chars, single line, ellipsis, full preview via `title`
+  attribute hover (zero-cost native tooltip). Mono for path/command
+  kinds, sans for prose. Reuses existing `metaLine` for the optional
+  duration / exit-code third line. 17 ACs (AC1–AC9 per-kind correctness
+  with 9+ Vitest cases, AC10–AC13 layout + truncation, AC14–AC17
+  regression guards including real-Tauri-shell evidence on ≥6 distinct
+  kinds in a transcript). 5 deep competitors (Claude Code terminal as
+  the gravitational reference, LangSmith trace inspector, Arize Phoenix
+  span list, OpenAI Playground tool-use trace, Cursor IDE Composer +
+  Continue.dev) + 1 noted (Braintrust). 9-row capability comparison
+  table. Differentiation: only one combining a kind-typed `AgentAction`
+  discriminated union (so we pick a smart per-kind preview rule, not a
+  generic `name + args` template) with a terminal-style two-line row
+  + truncation-with-hover policy that LangSmith / Phoenix / Braintrust
+  all miss. Effort S; touches 1 existing file (`AgentConversationBody.tsx`,
+  one-line swap in `ConvoRow` + `title` attr + optional 3rd-line
+  metaLine), adds 1 new selector + 1 new test. USER / ASSISTANT /
+  THINKING rendering unchanged (already correct). Auto-scroll, pinned
+  pill, lazy-fetch, all 4 empty-state variants preserved. Out-of-scope
+  click-to-expand-full-payload deferred to future
+  `inspector-row-drilldown` spec. Zero file overlap with the in-flight
+  `subagent-status-and-roster-fix` (Rust parser + sub-agent selectors).
+  Stacks cleanly on the v0.4.6 + v0.4.7 Inspector surface.
 - **2026-05-07 (subagent-status-and-roster-fix)** — v0.4.10 hotfix on the
   Replay SUB-AGENTS tier shipped 2026-05-06 (`replay-two-tier-layout` +
   `replay-content-density`). Two screenshot-grounded bugs from real

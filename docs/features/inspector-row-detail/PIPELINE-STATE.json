@@ -1,0 +1,114 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "inspector-row-detail",
+  "brief": "右侧 Inspector AgentConversationBody 每行只显示类型标签 (tool / subagent / thinking / file_edit)，看不到具体命令、文件路径、参数或结果片段——和左边 main-agent band (replay-content-density) 形成强烈反差。每行展开显示具体动作 (BASH 命令首行 / FILE_EDIT/READ 路径 / SUBAGENT_DISPATCH 子任务名 / THINKING 首句)，保留时间戳和类型徽章；超长截断 + hover 看完整。USER 行（已高亮）保持不变。",
+  "started_at": "2026-05-07T16:30:00Z",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "reviewer",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "_status_values": "pending | in_progress | done | reject",
+      "doc": "00-spec.md",
+      "summary": "Inspector ConvoRow reuses Flow-graph summarizeSpan() which falls back to literal type words (tool/subagent) when fields sparse — same root cause replay-content-density fixed for left band. Spec lands new pure Inspector-local selector formatRowPreview.ts: BASH command-first-line; FILE_* workspace-relative left-ellipsis; SUBAGENT_DISPATCH 'agentType: prompt-clip' (prompt fallback); TOOL_OTHER 'toolName · args-clip'. Hard cap 120 chars + title hover; mono for paths/cmds, sans for prose; optional metaLine for duration/exit-code. 17 ACs incl. real-Tauri-shell on ≥6 kinds. 3 competitors. Top risk: per-kind formatter salience for tool_other (Q-DESIGN-2) — mitigated by Vitest table from real fixtures.",
+      "started_at": "2026-05-07T16:30:00Z",
+      "completed_at": "2026-05-07T16:35:00Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "Per-kind boolean (mono for path/cmd/kv, sans for prose) on line 2; single-line CSS ellipsis + native title hover; metaLine line 3 always renders when non-null; tool_other uses priority-key list (command/pattern/query/path/...) with key:value split that forbids the literal word 'tool'; reuses existing DESIGN-SYSTEM Terminal-style action-line pattern with zero new tokens; USER row + EmptyStates + auto-scroll byte-identical and regression-guarded.",
+      "started_at": "2026-05-07T16:35:00Z",
+      "completed_at": "2026-05-07T16:39:00Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "formatRowPreview selector swapped into ConvoRow tool branch (USER/ASSISTANT/THINKING + EmptyState chrome byte-identical; dispatch-preview row in 'no-child' empty state also routes through new formatter — no literal 'subagent' possible). sessionCwd threaded App→Inspector(Map)→AgentConversationBody for workspace-relative paths. All 5 Q-DEV resolved (formatter inspector-local, safeStringify+WeakSet, cwd via prop, legacy pre-wrap removed for scoped single-line ellipsis, value cap 200 per Designer §Truncation — flagged: spec said 120, shipped 200; Reviewer to align). 38-case Vitest table covers AC1–AC9, priority-key, circular refs, value cap. typecheck pass, 724/724 tests pass, build pass.",
+      "files_touched": [
+        "src/inspector/selectors/formatRowPreview.ts",
+        "src/inspector/AgentConversationBody.tsx",
+        "src/inspector/Inspector.tsx",
+        "src/inspector/inspector.css",
+        "src/App.tsx",
+        "tests/inspectorRowPreview.test.ts"
+      ],
+      "started_at": "2026-05-07T16:39:00Z",
+      "completed_at": "2026-05-07T17:00:00Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "PASS 17/17 ACs. New e2e (6 cases) green; full suite 724 vitest + 175 playwright zero-regression. Real Tauri-shell on live 3910-span session: BASH commands verbatim, cwd-stripped paths, 'dev' agentType (no bare 'subagent'), WebSearch toolName, MCP context7.search (no bare 'tool'), THINKING/USER green tint preserved. 200-vs-120 char cap deviation flagged for Reviewer (Designer-resolved per §Truncation).",
+      "tests_passing": 899,
+      "tests_failing": 0,
+      "screenshots": 8,
+      "videos": 2,
+      "started_at": "2026-05-07T17:00:00Z",
+      "completed_at": "2026-05-07T17:28:00Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "pending",
+      "doc": "05-review.md",
+      "verdict": null,
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "",
+      "started_at": null,
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "_example": "Drop and replace this array with real entries",
+      "at": "<ISO8601>",
+      "decision": "<what Lead decided>",
+      "scope": "architecture | scope | priority | design",
+      "reasoning": "<why>"
+    }
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T09:34:57Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T09:39:36Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T09:46:05Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T10:00:32Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T10:28:40Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T10:31:26Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

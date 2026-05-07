@@ -207,8 +207,53 @@
 }
 .convo-row-summary {
   color: var(--text-primary);
-  white-space: pre-wrap;
-  word-break: break-word;
+  margin-top: 0;
+}
+
+/* inspector-row-detail — tool-branch row preview (line 2 + line 3).
+ * Scoped to `.convo-row-tool` so USER / ASSISTANT / THINKING rows keep
+ * their existing `<pre class="convo-row-text">` rendering byte-identical
+ * (regression-guarded by AC14). The unscoped `.convo-row-summary` block
+ * above intentionally no longer sets `white-space: pre-wrap` /
+ * `word-break: break-word` — those defaults now belong to the scoped
+ * tool-branch rule below, which enforces a single-line + ellipsis policy
+ * (Designer §Truncation).
+ *
+ * Designer 02-design.md §4 — kind-aware mono vs sans:
+ *   data-mono="true"  → path/cmd/kv kinds, var(--font-mono) 12/18
+ *   data-mono="false" → prose kinds,        var(--font-sans) 13/18
+ * In both variants, the row stays a single visual line; CSS ellipsis
+ * trims at the actual column width while the formatter's
+ * `title=fullText` carries the un-truncated string for native hover. */
+.convo-row-tool .convo-row-summary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+.convo-row-tool .convo-row-summary[data-mono='true'] {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+}
+.convo-row-tool .convo-row-summary[data-mono='false'] {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+}
+.convo-row-tool .convo-row-summary-key {
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+.convo-row-tool .convo-row-meta-line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inspector-header {

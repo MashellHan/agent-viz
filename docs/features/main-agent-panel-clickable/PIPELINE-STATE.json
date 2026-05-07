@@ -3,9 +3,9 @@
   "slug": "main-agent-panel-clickable",
   "brief": "Replay 页面两个 UX 修复：(1) MAIN AGENT 整个 panel 都应可点击（不只是 current-action 行）—— 点击后右侧 Inspector 展示该 main agent 对话历史，与点击 sub agent 行为一致；当前局部可点导致用户看不出 panel 是可交互的。(2) SUB-AGENTS 页面修改展示逻辑：按 Tab 展示不同状态的 subagent，默认展示 Active，其他 Tab：All / Done / Failed（顺序：Active 默认 / All / Done / Failed）。当前所有 subagent 一锅端展示，10 个 stuck 把 active 淹没了。",
   "started_at": "2026-05-07T15:00:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "reviewer",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -57,12 +57,12 @@
       "iteration": 1
     },
     "reviewer": {
-      "status": "pending",
+      "status": "done",
       "doc": "05-review.md",
-      "verdict": null,
-      "summary": "",
-      "started_at": null,
-      "completed_at": null,
+      "verdict": "APPROVE_WITH_NITS",
+      "summary": "B1 + B2 deliver spec faithfully — clean opt-in sessionId lift on MainAgentTier, WAI-ARIA-compliant SubAgentTabs with roving tabIndex, count merge, per-tab empty copy, RollupRecoveryNotice removed. All 29 ACs covered. 8 nits (dead useEffect, dead Enter/Space branch, no-op CSS transition, orphan RollupRecoveryNotice.tsx, missing stopPropagation comment). No blockers.",
+      "started_at": "2026-05-07T16:23:00Z",
+      "completed_at": "2026-05-07T16:27:00Z",
       "iteration": 1
     }
   },
@@ -131,8 +131,8 @@
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "8250596",
+    "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-05/main-agent-panel-clickable.md",
+    "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-05-07.md"
   }
 }

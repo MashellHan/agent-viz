@@ -49,9 +49,14 @@ const RESIZE_LARGE_STEP_PX = 64;
 interface InspectorProps {
   mode: CenterMode;
   onNavigateChild?: (childSessionId: string, label: string) => void;
+  /** Per-session cwd lookup. Threaded through to AgentConversationBody so
+   *  the row-preview formatter can render workspace-relative paths
+   *  (Q-DEV-CWD-PROP). Optional — formatter falls back to absolute paths
+   *  when unset. */
+  sessionCwdById?: Map<string, string>;
 }
 
-export function Inspector({ mode, onNavigateChild }: InspectorProps) {
+export function Inspector({ mode, onNavigateChild, sessionCwdById }: InspectorProps) {
   const selection = useReplayStore((s) => s.selection);
   const collapsed = useReplayStore((s) => s.inspectorCollapsed);
   const width = useReplayStore((s) => s.inspectorWidth);
@@ -252,6 +257,7 @@ export function Inspector({ mode, onNavigateChild }: InspectorProps) {
             sessionId={selection.sessionId}
             agentId={selection.agentId}
             chromeless
+            sessionCwd={sessionCwdById?.get(selection.sessionId)}
           />
         </div>
       ) : (

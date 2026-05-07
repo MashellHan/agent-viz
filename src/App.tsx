@@ -564,7 +564,14 @@ export default function App() {
         )}
       </main>
       <aside className="right-pane-host">
-        <Inspector mode={centerMode} onNavigateChild={handleNavigateChild} />
+        <Inspector
+          mode={centerMode}
+          onNavigateChild={handleNavigateChild}
+          sessionCwdById={sessions.reduce((m, s) => {
+            if (s.cwd) m.set(s.id, s.cwd);
+            return m;
+          }, new Map<string, string>())}
+        />
       </aside>
       <footer className="footer t-micro">
         <FooterSelection />

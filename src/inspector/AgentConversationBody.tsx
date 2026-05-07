@@ -28,7 +28,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Span } from '../types/agent';
 import { deriveState } from '../types/agent';
 import { getSessionSpans, onSessionUpdated } from '../ipc/sessions';
-import { summarizeSpan } from '../replay/flow/FlowNodeDom';
+import { metaLine } from '../replay/flow/FlowNodeDom';
+import { formatRowPreview } from './selectors/formatRowPreview';
 import { useReplayStore } from '../replay/store';
 import { deriveSubAgentStatus, type SubAgentStatus } from '../replay/selectors/deriveSubAgentStatus';
 
@@ -47,9 +48,14 @@ interface Props {
   agentId: string;
   /** When true, omit the in-component header (Inspector renders its own). */
   chromeless?: boolean;
+  /** Workspace cwd for the session (file paths are rendered workspace-
+   *  relative when this is set). Threaded through per Q-DEV-CWD-PROP so
+   *  the formatter stays pure. Optional — formatter degrades to absolute
+   *  paths when undefined. */
+  sessionCwd?: string;
 }
 
-export function AgentConversationBody({ sessionId, agentId, chromeless }: Props) {
+export function AgentConversationBody({ sessionId, agentId, chromeless, sessionCwd }: Props) {
   const [spans, setSpans] = useState<Span[]>([]);
   // replay-content-density B3.2: lazy-fetched child session spans, keyed by
   // childSessionId. Persists for the component's lifetime (re-mount on
@@ -307,9 +313,10 @@ export function AgentConversationBody({ sessionId, agentId, chromeless }: Props)
             variant={emptyVariant}
             status={subAgentStatus}
             dispatch={dispatch}
+            sessionCwd={sessionCwd}
           />
         ) : (
-          agentSpans.map((s) => <ConvoRow key={s.id} span={s} />)
+          agentSpans.map((s) => <ConvoRow key={s.id} span={s} sessionCwd={sessionCwd} />)
         )}
         <button
           type="button"
@@ -334,9 +341,10 @@ interface EmptyStateProps {
   variant: 'loading' | 'no-child' | 'zero-turns' | 'main-empty';
   status: SubAgentStatus | null;
   dispatch: Span | null;
+  sessionCwd?: string;
 }
 
-function EmptyState({ variant, status, dispatch }: EmptyStateProps) {
+function EmptyState({ variant, status, dispatch, sessionCwd }: EmptyStateProps) {
   const badge = status ? (
     <span
       className={`agent-convo-empty-badge badge badge-${status}`}
@@ -401,7 +409,7 @@ function EmptyState({ variant, status, dispatch }: EmptyStateProps) {
             data-testid="agent-convo-dispatch-preview"
             style={{ opacity: 0.7 }}
           >
-            <ConvoRow span={dispatch} />
+            <ConvoRow span={dispatch} sessionCwd={sessionCwd} />
           </div>
         )}
       </div>
@@ -425,7 +433,7 @@ function EmptyState({ variant, status, dispatch }: EmptyStateProps) {
   );
 }
 
-function ConvoRow({ span }: { span: Span }) {
+function ConvoRow({ span, sessionCwd }: { span: Span; sessionCwd?: string }) {
   const a = span.action;
   const ts = new Date(span.timestamp).toLocaleTimeString();
   if (
@@ -449,6 +457,11 @@ function ConvoRow({ span }: { span: Span }) {
       </div>
     );
   }
+  // inspector-row-detail: per-kind formatter (line 2) + optional metaLine
+  // (line 3). Title attribute carries the un-clipped full preview.
+  const preview = formatRowPreview(span, sessionCwd);
+  const meta = metaLine(span);
+  const isMono = preview.kind !== 'prose';
   return (
     <div className="convo-row convo-row-tool">
       <div className="convo-row-meta">
@@ -456,7 +469,26 @@ function ConvoRow({ span }: { span: Span }) {
         <span className="convo-ts">{ts}</span>
         {span.durationMs != null && <span className="convo-dur">· {span.durationMs}ms</span>}
       </div>
-      <div className="convo-row-summary">{summarizeSpan(span)}</div>
+      <div
+        className="convo-row-summary"
+        data-mono={isMono ? 'true' : 'false'}
+        data-tool-kind={preview.kind}
+        title={preview.fullText}
+      >
+        {preview.kind === 'kv' && preview.keyPrefix ? (
+          <>
+            <span className="convo-row-summary-key">{preview.keyPrefix}</span>
+            {preview.text}
+          </>
+        ) : (
+          preview.text
+        )}
+      </div>
+      {meta && (
+        <div className="convo-row-meta-line" data-testid="convo-row-meta-line">
+          {meta}
+        </div>
+      )}
     </div>
   );
 }
