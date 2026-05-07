@@ -846,7 +846,8 @@
   white-space: nowrap;
 }
 .main-agent-strip {
-  height: 36px;
+  height: auto;
+  min-height: 36px;
   padding: var(--space-1, 4px) var(--space-4, 16px);
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-hairline);
@@ -901,6 +902,77 @@
 .main-agent-counters .counter-sep {
   color: var(--text-tertiary);
   padding: 0 2px;
+}
+
+/* ── main-agent-strip-counters-split (v0.4.12) ──────────────────── */
+.main-agent-counters {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.main-agent-counters .counter-tier-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.main-agent-counters .tier-label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  margin-right: 2px;
+}
+.main-agent-counters .tier-sep {
+  color: var(--text-tertiary);
+  opacity: 0.4;
+  padding: 0 8px;
+  user-select: none;
+}
+.main-agent-counters .tier-chevron {
+  color: var(--text-tertiary);
+  font-size: 8px;
+  margin-left: 2px;
+  user-select: none;
+}
+.main-agent-counters .cost-figure {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: calc(var(--type-meta-size, 12px) + 1px);
+  transition: opacity 180ms ease;
+}
+.main-agent-counters .cost-figure[data-cost="unknown"] {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+.main-agent-counters .counter-num {
+  font-variant-numeric: tabular-nums;
+}
+.main-agent-meta-row {
+  color: var(--text-secondary);
+  padding: 0 0 2px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.main-agent-acompact-footer {
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border-hairline);
+  margin-top: 4px;
+  padding-top: 4px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 720px) {
+  .main-agent-counters {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 2px;
+  }
+  .main-agent-counters .tier-sep {
+    display: none;
+  }
 }
 .main-agent-last-action {
   display: inline-flex;

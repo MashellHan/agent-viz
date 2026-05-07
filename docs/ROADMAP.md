@@ -729,6 +729,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 > iterating.
 
 ### main-agent-strip-counters-split — v0.4.12 hotfix (ADDED 2026-05-07)
+- **STATUS**: IN-PROGRESS (PM 2026-05-07) — spec at `docs/features/main-agent-strip-counters-split/00-spec.md`, competitors at `01-competitors.md`. 19 ACs (data semantics + acompact handling + files split + live-update perf + sub-agent classification + tests + real-Tauri-shell evidence). Differentiation: only tool that surfaces MAIN-vs-SUB cost split inside a session-replay UI (pew has math, no UI; ccusage has UI, no parent-vs-sub split — see `ccusage#313`). 4 Q-DESIGN + 4 Q-DEV logged.
 - **Why**: Today's brainstorm + screenshot-on-real-session (90203e2c) revealed
   the MainAgentStrip counter row (`N spans · N files · Nm tok · started Xd ago`)
   is doing aggregate-only math that hides where cost / activity actually lives.
@@ -860,6 +861,38 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
 ---
 
 ## Recently added
+- **2026-05-07 (main-agent-strip-counters-split)** — v0.4.12 hotfix
+  spec landed. The MainAgentStrip counter row (`N spans · N files ·
+  Nm tok · started Xd ago`) is wrong on all four dimensions on real
+  sessions: (1) no MAIN-vs-SUB split (one QA dispatch ≈$215 invisible
+  in `144m tok` total), (2) flat token sum overstates spend ~3×
+  because cacheRead is ~50% of the four-field sum and is priced at
+  ~10% of input, (3) `started 1d ago` is wall-clock not active time
+  (25h session = ~1.35h actual exec), (4) acompact-snapshot files
+  inflate counts ~22%. Spec ports pew's weighted token math
+  (`packages/cli/src/parsers/claude.ts:30`) + cost formula
+  (`packages/web/src/lib/pricing.ts:211`) verbatim, ships pricing
+  for Opus 4.x / Sonnet 4.x / Haiku 4.x with source-default
+  fallback (`—` for unknown models, never `$0`), adds an
+  active-duration heuristic with `ACTIVE_GAP_THRESHOLD_MS = 5min`
+  exposed as a single named constant for retune, and excludes
+  `agent-acompact-*.jsonl` snapshots from primary counters
+  (surfaced as a small `+ N compact snapshots` footer when
+  non-zero). 19 ACs total — including AC18/AC19 requiring
+  real-Tauri-shell screenshots per project memory ("QA must verify
+  the real shipped artifact"). Pure selector + presentational
+  refactor — no IPC / Rust / schema changes. Stacks on
+  `replay-page-refactor-v2` (commit `cbf4dd3`); the redesigned strip
+  is the only file blast radius for the visible component plus a new
+  `pricing.ts` module. Out-of-scope (iter-2 candidates): per-role
+  drill inside SUB tier, retroactive cost recomputation for old
+  sessions, per-turn cost chart (reserved for `insights-usage`
+  v0.6). Open questions: 4 Q-DESIGN (one row vs three; per-role
+  drill in iter-1 vs iter-2; cost prominence; acompact footer
+  treatment) + 4 Q-DEV (pricing module location for
+  `insights-usage` reuse; selector split; whether new IPC needed for
+  incremental aggregation; acompact detection rule
+  authoritativeness vs `session_index.rs`).
 - **2026-05-07 (inspector-row-detail)** — v0.4.11 hotfix on the
   right-column Inspector's `<AgentConversationBody>` shipped through
   `inspector-agent-conversation` (v0.4.6) + given empty-state polish

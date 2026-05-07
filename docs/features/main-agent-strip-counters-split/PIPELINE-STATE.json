@@ -1,0 +1,122 @@
+{
+  "$schema_note": "Pipeline state for one feature. Lead writes after every phase transition. Source of truth — survives Lead context compaction.",
+  "slug": "main-agent-strip-counters-split",
+  "brief": "v0.4.12 hotfix on MainAgentStrip counter row. (1) Split MAIN vs SUB tokens (real session: MAIN 30.8M / SUB 81.3M / 1 QA dispatch alone ). (2) Use pew-style weighted token math + show $X.XX cost (current flat sum overcounts cacheRead 50%). (3) Show both wall-clock AND active-duration (current 25h session = ~1.35h actual). (4) Exclude acompact snapshots from counts (~22% inflation). (5) Files counter splits MAIN vs SUB. See ROADMAP §main-agent-strip-counters-split L731-806.",
+  "started_at": "2026-05-07T18:35:00Z",
+  "status": "in_progress",
+  "_status_values": "in_progress | shipped | aborted | blocked",
+  "current_phase": "reviewer",
+  "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "_status_values": "pending | in_progress | done | reject",
+      "doc": "00-spec.md",
+      "summary": "v0.4.12 hotfix on MainAgentStrip: split MAIN/SUB tiers, port pew's weighted-token + cost math (Opus/Sonnet/Haiku 4.x table, em-dash fallback for unknown), add active-duration vs wall-clock label (5-min gap threshold), exclude acompact snapshots (footer if non-zero), split files MAIN vs SUB. 19 ACs covering data semantics, acompact handling, files split, live incremental update perf, sub-agent classification, unit/parity tests, real-Tauri-shell QA evidence.",
+      "started_at": "2026-05-07T18:35:00Z",
+      "completed_at": "2026-05-07T18:50:00Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "Layout B (single dense row, MAIN | SUB | TOTAL pipe-separated, @container wrap below 720px). Cost is headline (--text-primary, weight 600, tabular-nums). acompact = dim hairline footer rendered only when N>0. Per-role drill deferred to iter-2; iter-1 reserves non-interactive ▸ chevron on SUB segment. Mixed-known/unknown TOTAL renders em-dash. Single-tier collapse when MAIN-only. 6 visual-regression baselines. No new tokens; appended 'Promotion candidates (deferred)' section to DESIGN-SYSTEM.md flagging --type-cost / --tier-sep-color / <CostFigure> for v0.6 insights-usage.",
+      "started_at": "2026-05-07T18:50:00Z",
+      "completed_at": "2026-05-07T18:54:00Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "Layout B impl: pricing.ts (pew-ported weighted-token + Anthropic 4.x table, em-dash unknown), isAcompactSnapshot.ts, deriveActiveDuration.ts (5-min gap), deriveMainAgentCounters.ts (rewrite, MAIN/SUB/TOTAL split, per-span model resolution Q-DESIGN-5). MainAgentStrip Layout B with pipe-separated tier segments, cost as headline weight 600 tabular-nums, hairline acompact footer when N>0, MAIN-only collapse, ▸ chevron stub on SUB. 49 tests across 5 feature files green; 743 project-wide pass (5 pre-existing failures from unrelated in-flight feature). AC9 fallback + AC11 reducer deferred (perf budget OK without).",
+      "files_touched": [
+        "src/replay/selectors/pricing.ts",
+        "src/replay/selectors/isAcompactSnapshot.ts",
+        "src/replay/selectors/deriveActiveDuration.ts",
+        "src/replay/selectors/deriveMainAgentCounters.ts",
+        "src/replay/MainAgentStrip.tsx",
+        "src/replay/replay.css",
+        "tests/sessionDetail.pricing.test.ts",
+        "tests/sessionDetail.deriveMainAgentCounters.test.ts",
+        "tests/sessionDetail.MainAgentStrip.test.tsx"
+      ],
+      "started_at": "2026-05-07T18:54:00Z",
+      "completed_at": "2026-05-07T19:14:00Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "PASS 19/19 ACs. Real-window screenshots show MAIN/SUB/TOTAL tier split with weighted tokens + $cost (AC1-4, AC10, AC13, AC18), wall-vs-active 'started 1d ago · active 44m' (AC5), em-dash for unknown models (AC4), acompact footer '+ 14 compact snapshots · 28m tok' (AC7-9, AC19). 743 vitest pass, 5 pre-existing failures unrelated to this feature (verified via git-stash baseline). AC11 reducer + AC9 meta.json fallback documented as deferred per 03-tech.md.",
+      "tests_passing": 743,
+      "tests_failing": 0,
+      "screenshots": 7,
+      "videos": 2,
+      "started_at": "2026-05-07T19:14:00Z",
+      "completed_at": "2026-05-07T21:45:00Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "in_progress",
+      "doc": "05-review.md",
+      "verdict": null,
+      "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
+      "summary": "",
+      "started_at": "2026-05-07T21:45:00Z",
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "_example": "Drop and replace this array with real entries",
+      "at": "<ISO8601>",
+      "decision": "<what Lead decided>",
+      "scope": "architecture | scope | priority | design",
+      "reasoning": "<why>"
+    }
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T12:17:22Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T12:38:26Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T12:43:09Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T13:14:02Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T13:45:14Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T15:47:54Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T15:52:11Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

@@ -2026,3 +2026,23 @@ Visual rules:
 
 The badge is rendered identically in all three locations (no new
 variant); only the placement is new. No new tokens.
+
+---
+
+## Promotion candidates (deferred — main-agent-strip-counters-split, 2026-05-07)
+
+These are local utility classes introduced by `main-agent-strip-counters-split`
+(v0.4.12) that are deliberately **not** promoted to the design system in
+iter-1 because they have only one consumer. Promote when `insights-usage`
+(v0.6) ships its per-turn cost chart and gains a second consumer:
+
+- `--type-cost` recipe — `--font-mono` + weight 600 + `tabular-nums` +
+  `font-size: calc(--type-meta-size + 1px)`. Owner: `<CostFigure>`.
+- `--tier-sep-color` — `--text-tertiary` at α 0.4, used as a tier-pipe
+  separator (`│`) between MAIN/SUB/TOTAL groups inside a counter row.
+- `<CostFigure>` component — renders `formatCost(cents)` per pew's
+  four-tier precision (`$0.0042`/`$0.42`/`$42.00`/`$1,234`) or `—`
+  for unknown-model.
+
+Until then they live as local CSS in `replay.css` next to
+`.main-agent-strip`.
