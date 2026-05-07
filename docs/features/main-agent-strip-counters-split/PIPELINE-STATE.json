@@ -3,9 +3,9 @@
   "slug": "main-agent-strip-counters-split",
   "brief": "v0.4.12 hotfix on MainAgentStrip counter row. (1) Split MAIN vs SUB tokens (real session: MAIN 30.8M / SUB 81.3M / 1 QA dispatch alone ). (2) Use pew-style weighted token math + show $X.XX cost (current flat sum overcounts cacheRead 50%). (3) Show both wall-clock AND active-duration (current 25h session = ~1.35h actual). (4) Exclude acompact snapshots from counts (~22% inflation). (5) Files counter splits MAIN vs SUB. See ROADMAP §main-agent-strip-counters-split L731-806.",
   "started_at": "2026-05-07T18:35:00Z",
-  "status": "in_progress",
+  "status": "shipped",
   "_status_values": "in_progress | shipped | aborted | blocked",
-  "current_phase": "reviewer",
+  "current_phase": "shipped",
   "_phase_values": "pm | designer | dev | qa | reviewer | shipped",
   "phases": {
     "pm": {
@@ -57,13 +57,13 @@
       "iteration": 1
     },
     "reviewer": {
-      "status": "in_progress",
+      "status": "done",
       "doc": "05-review.md",
-      "verdict": null,
+      "verdict": "APPROVE_WITH_NITS",
       "_verdict_values": "APPROVE | APPROVE_WITH_NITS | REQUEST_CHANGES | BLOCK",
-      "summary": "",
+      "summary": "Clean tightly-scoped hotfix. Pew-parity math verbatim (AC16 oracle holds). Layout B + cost-as-headline + acompact-footer faithfully implemented. AC11 reducer + AC9 fallback acceptable deferrals. 8 nits (caption rounding drift, acompact stylistic flat formula, CostFigure double formatCost call, double aria-label on tier groups, raw.agentId contract should be documented, MODEL_PRICES exact-id table TODO, mixed-known/unknown TOTAL needs DOM test + screenshot). No blockers.",
       "started_at": "2026-05-07T21:45:00Z",
-      "completed_at": null,
+      "completed_at": "2026-05-07T21:50:00Z",
       "iteration": 1
     }
   },
@@ -115,8 +115,8 @@
     }
   ],
   "ship": {
-    "commit_sha": null,
-    "obsidian_digest": null,
-    "milestone_entry": null
+    "commit_sha": "606ebd1",
+    "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-05/main-agent-strip-counters-split.md",
+    "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-05-07.md"
   }
 }
