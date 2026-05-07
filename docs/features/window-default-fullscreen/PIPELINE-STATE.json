@@ -1,0 +1,118 @@
+{
+  "$schema_note": "Pipeline state for one feature.",
+  "slug": "window-default-fullscreen",
+  "brief": "修复窗口默认大小：(1) 软件默认打开时窗口为全屏（或最大化到屏幕），布局比例参照用户截图（左侧 sessions sidebar ~225px、中间 Replay 主区域 flex 自适应、右侧 inspector ~850px+）。(2) 缩放窗口时三栏按比例同步调整。(3) 左侧 sessions sidebar 有最小宽度限制（避免缩到无法识别）。",
+  "started_at": "2026-05-07T00:00:00Z",
+  "status": "in_progress",
+  "current_phase": "reviewer",
+  "phases": {
+    "pm": {
+      "status": "done",
+      "doc": "00-spec.md",
+      "summary": "tauri.conf.json adds maximized:true + lowers min to 1100x700; sidebar fixed 225px (matches screenshot); inspector default = clamp(560, 0.42*viewport, 1100) computed at first paint from window.screen.availWidth; resize behavior: side cols hold widths, middle absorbs delta (Mail/Notes convention). Sidebar resize handle deferred to iter-2.",
+      "started_at": "2026-05-07T06:52:05Z",
+      "completed_at": "2026-05-07T06:56:33Z",
+      "iteration": 1
+    },
+    "designer": {
+      "status": "done",
+      "doc": "02-design.md",
+      "summary": "Pushed sidebar 225→240 to align with DS line 908 + HIG/Linear; inspector stays at 42% clamp(560,1100). Honest window-min becomes 1280 (not 1100). Pre-declared --sidebar-w token for iter-2 sidebar handle.",
+      "started_at": "2026-05-07T06:56:33Z",
+      "completed_at": "2026-05-07T06:59:21Z",
+      "iteration": 1
+    },
+    "dev": {
+      "status": "done",
+      "doc": "03-tech.md",
+      "summary": "tauri.conf.json maximized:true + min 1280x700; --sidebar-w:240px CSS var; new computeInspectorDefault util (clamp(560, 0.42*screen.availWidth, 1100)) wired into store; localStorage value still wins. 7 new tests; 680/680 vitest green; typecheck + cargo check clean. No Rust changes.",
+      "files_touched": [
+        "src-tauri/tauri.conf.json",
+        "src/App.css",
+        "src/inspector/computeInspectorDefault.ts",
+        "src/replay/store.ts",
+        "tests/inspector.computeInspectorDefault.test.ts"
+      ],
+      "started_at": "2026-05-07T06:59:21Z",
+      "completed_at": "2026-05-07T07:04:06Z",
+      "iteration": 1
+    },
+    "qa": {
+      "status": "done",
+      "doc": "04-qa-report.md",
+      "summary": "PASS. Real Tauri-shell evidence: maximized launch, sidebar holds 240px, OS clamps to 1280x700 min. Inspector formula verified at 1280/1440/1920/2560/5120. 16 new e2e + 680 vitest green. 1 test-fixture update in inspector-agent-conversation beforeEach.",
+      "tests_passing": 696,
+      "tests_failing": 0,
+      "screenshots": 9,
+      "videos": 1,
+      "started_at": "2026-05-07T07:04:06Z",
+      "completed_at": "2026-05-07T07:22:40Z",
+      "iteration": 1
+    },
+    "reviewer": {
+      "status": "in_progress",
+      "doc": "05-review.md",
+      "verdict": null,
+      "summary": "",
+      "started_at": "2026-05-07T07:22:40Z",
+      "completed_at": null,
+      "iteration": 1
+    }
+  },
+  "lead_decisions": [
+    {
+      "at": "2026-05-07T06:59:21Z",
+      "decision": "Accept Designer's override of PM-spec sidebar 225 → 240 px and window-min 1100 → 1280 px",
+      "scope": "design",
+      "reasoning": "Designer cited DESIGN-SYSTEM line 908 + HIG/Linear convention; honest column-sum math forces 1280 not 1100. Won't materially diverge from user's screenshot (sidebar reads similar at 240 vs 225 px)."
+    }
+  ],
+  "open_questions": [],
+  "history": [
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T06:52:05Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T06:56:33Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T06:58:41Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T06:59:21Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T07:04:06Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T07:22:40Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T07:25:12Z",
+      "handoff_logged": true
+    },
+    {
+      "agent": "unknown",
+      "at": "2026-05-07T07:25:13Z",
+      "handoff_logged": true
+    }
+  ],
+  "ship": {
+    "commit_sha": null,
+    "obsidian_digest": null,
+    "milestone_entry": null
+  }
+}

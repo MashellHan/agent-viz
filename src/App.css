@@ -2,6 +2,16 @@
 
 * { box-sizing: border-box; }
 
+/* window-default-fullscreen iter-1 — sidebar width as a CSS custom
+ * property so the iter-2 sidebar resize handle is a one-line change
+ * (see docs/features/window-default-fullscreen/02-design.md §"Sidebar
+ * resize handle — iter-2 pre-spec"). The 240-px value matches
+ * DESIGN-SYSTEM.md:908 (SidebarTabs block) and Apple HIG /
+ * Linear convention. */
+:root {
+  --sidebar-w: 240px;
+}
+
 html, body, #root {
   margin: 0;
   height: 100%;
@@ -14,7 +24,11 @@ html, body, #root {
 
 .app {
   display: grid;
-  grid-template-columns: 317px minmax(0, 1fr) auto;
+  /* Sides hold widths; middle absorbs delta (Mail/Notes/Linear convention).
+   * Middle floor 480 px from replay-two-tier-layout. Inspector column
+   * (`auto`) is sized by `.inspector { width: <Nn>px }` written by the
+   * resize handle / proportional first-paint default. */
+  grid-template-columns: var(--sidebar-w) minmax(480px, 1fr) auto;
   grid-template-rows: 1fr 28px;
   grid-template-areas:
     'left center right'

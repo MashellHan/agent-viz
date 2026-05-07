@@ -14,6 +14,7 @@ import type { Span } from '../types/agent';
 import { sortSpans, SPEED_PRESETS, type Speed, speedToTickMs, clampFrame } from './frame';
 import type { Crumb } from './breadcrumb';
 import { popCrumb, pushCrumb, popToCrumb } from './breadcrumb';
+import { computeInspectorDefault } from '../inspector/computeInspectorDefault';
 
 export type ReplayView = 'flow' | 'timeline' | 'graph';
 export type Density = 'compact' | 'default' | 'roomy';
@@ -50,6 +51,12 @@ const INSPECTOR_COLLAPSED_KEY = 'agent-viz.inspector.collapsed';
 // inspector-agent-conversation: default 480→560 (readability floor),
 // max 900→1100 (iter-1) → 1600 (iter-4, large displays + user feedback
 // "panel 更宽一点"). Min unchanged.
+//
+// window-default-fullscreen iter-1: when no localStorage value is present,
+// the *first-paint* default is computed proportionally from the screen's
+// available width (see `computeInspectorDefault`). The 560-px constant
+// below remains the SSR / no-screen-API fallback and the `setInspectorWidth`
+// post-drag clamp lower bound is unchanged at 320 (`INSPECTOR_WIDTH_MIN`).
 const INSPECTOR_WIDTH_DEFAULT = 560;
 const INSPECTOR_WIDTH_MIN = 320;
 const INSPECTOR_WIDTH_MAX = 1600;
@@ -60,12 +67,28 @@ export const INSPECTOR_WIDTH_LIMITS = {
 } as const;
 
 function loadInspectorWidth(): number {
-  if (typeof localStorage === 'undefined') return INSPECTOR_WIDTH_DEFAULT;
-  const raw = localStorage.getItem(INSPECTOR_WIDTH_KEY);
-  if (!raw) return INSPECTOR_WIDTH_DEFAULT;
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return INSPECTOR_WIDTH_DEFAULT;
-  return Math.min(INSPECTOR_WIDTH_MAX, Math.max(INSPECTOR_WIDTH_MIN, n));
+  // window-default-fullscreen iter-1 (Q-DEV-2): pre-existing localStorage
+  // wins, no migration. Users who already dialed in their inspector keep it.
+  if (typeof localStorage !== 'undefined') {
+    const raw = localStorage.getItem(INSPECTOR_WIDTH_KEY);
+    if (raw) {
+      const n = Number(raw);
+      if (Number.isFinite(n)) {
+        return Math.min(INSPECTOR_WIDTH_MAX, Math.max(INSPECTOR_WIDTH_MIN, n));
+      }
+    }
+  }
+  // No persisted value → proportional first-paint default.
+  // window-default-fullscreen iter-1 (Q-DEV-1): use `window.screen.availWidth`
+  // because Tauri's `maximized: true` window-on-launch ≈ availWidth, and
+  // availWidth is reliable at module-init time (before React mounts /
+  // before `window.innerWidth` settles). On dual-monitor setups availWidth
+  // refers to the primary display — acceptable iter-1, "per-display
+  // proportions" deferred (see 02-design.md "Edge cases").
+  if (typeof window !== 'undefined' && window.screen && window.screen.availWidth) {
+    return computeInspectorDefault(window.screen.availWidth);
+  }
+  return INSPECTOR_WIDTH_DEFAULT;
 }
 
 function loadInspectorCollapsed(): boolean {

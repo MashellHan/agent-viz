@@ -32,6 +32,21 @@ test.beforeAll(() => {
 });
 
 test.beforeEach(async ({ page }) => {
+  // window-default-fullscreen iter-1 introduced a proportional first-paint
+  // inspector default (clamp(560, 0.42 * availWidth, 1100)). These tests
+  // were written assuming the legacy fixed-560 default. Force a small
+  // availWidth (1280) so the proportional formula clamps to 560 and all
+  // legacy "default = 560" assertions hold. Also clear any persisted
+  // value from a previous run so the proportional path is taken.
+  await page.addInitScript(() => {
+    try {
+      Object.defineProperty(window.screen, "availWidth", { configurable: true, get: () => 1280 });
+      Object.defineProperty(window.screen, "availHeight", { configurable: true, get: () => 800 });
+    } catch { /* ignore */ }
+    // NOTE: do NOT clear localStorage here — several tests (AC4, AC6) seed
+    // a value then call reload() to verify the persistence path. The script
+    // re-runs on reload, so removing the key would defeat those tests.
+  });
   await page.addInitScript({ path: MOCK_PATH });
 });
 
