@@ -14,7 +14,7 @@
 # into LEAD-SCRATCHPAD.md as its first action.
 
 set -e
-REPO="/Users/mengxionghan/workspace/agent-viz"
+REPO="/Users/mengxionghan/workspace/agenthub"
 TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 cd "$REPO"

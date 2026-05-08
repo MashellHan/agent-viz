@@ -1,4 +1,4 @@
-# Agent-Viz · Roadmap
+# AgentHub · Roadmap
 
 > PM owns this file. Updated when new requirements come in (`/roadmap-add`) or when priorities shift after a milestone.
 
@@ -6,7 +6,7 @@
 
 ## Vision
 
-agent-viz is the **activity monitor + DVR for Claude Code agents** — a Tauri-native
+AgentHub is the **activity monitor + DVR for Claude Code agents** — a Tauri-native
 macOS desktop app that unifies live session monitoring, historical replay, asset
 catalog (Skills / MCP / sub-agents), and usage analytics in one place. Local-first.
 Zero-config. Reference PRD lives in the Obsidian vault at

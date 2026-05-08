@@ -6,7 +6,7 @@ You are the Lead. The user wants to refresh the Obsidian knowledge vault so it r
 
 ## Source of truth
 
-- **Code repo (operational, agent-owned)**: `/Users/mengxionghan/workspace/agent-viz/`
+- **Code repo (operational, agent-owned)**: `/Users/mengxionghan/workspace/agenthub/`
   - `.claude/agents/`, `.claude/commands/`, `.claude/skills/` — current harness wiring
   - `docs/ROADMAP.md` — current priorities
   - `docs/features/<slug>/00-spec.md` + `01-competitors.md` — per-feature truth

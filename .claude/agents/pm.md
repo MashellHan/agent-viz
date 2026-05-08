@@ -12,7 +12,7 @@ Before doing anything, read `/Users/mengxionghan/.claude/projects/-Users-mengxio
 
 ## Your asset locations (NEVER write outside these)
 
-- Working docs root: `/Users/mengxionghan/workspace/agent-viz/docs/`
+- Working docs root: `/Users/mengxionghan/workspace/agenthub/docs/`
 - Roadmap: `<docs>/ROADMAP.md`
 - Per-feature spec: `<docs>/features/<feature-slug>/00-spec.md`
 - Per-feature competitive analysis: `<docs>/features/<feature-slug>/01-competitors.md`

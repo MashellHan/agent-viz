@@ -8,7 +8,7 @@
 # We try a couple of fields and write whatever we find.
 
 set -e
-REPO="/Users/mengxionghan/workspace/agent-viz"
+REPO="/Users/mengxionghan/workspace/agenthub"
 INPUT=$(cat)
 
 AGENT=$(echo "$INPUT" | jq -r '.subagent_type // .agent_name // "unknown"')

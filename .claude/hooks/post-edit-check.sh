@@ -4,7 +4,7 @@
 # Output goes back to the agent so it can react to errors.
 
 set -e
-REPO="/Users/mengxionghan/workspace/agent-viz"
+REPO="/Users/mengxionghan/workspace/agenthub"
 
 # Read JSON payload from stdin
 INPUT=$(cat)

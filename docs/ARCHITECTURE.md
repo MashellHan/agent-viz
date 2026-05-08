@@ -1,4 +1,4 @@
-# Agent-Viz · Architecture
+# AgentHub · Architecture
 
 > Lead owns this file. Updated when Dev proposes a cross-feature pattern that gets accepted.
 
@@ -16,7 +16,7 @@
 ## Top-level structure
 
 ```
-agent-viz/
+agenthub/
 ├── src/                ← React UI
 ├── src-tauri/          ← Rust backend (Tauri commands, IPC)
 ├── tests/

@@ -14,8 +14,8 @@ Before doing anything, read `/Users/mengxionghan/.claude/projects/-Users-mengxio
 
 ## Your asset locations
 
-- Code: `/Users/mengxionghan/workspace/agent-viz/src/` and `src-tauri/`
-- Working docs root: `/Users/mengxionghan/workspace/agent-viz/docs/`
+- Code: `/Users/mengxionghan/workspace/agenthub/src/` and `src-tauri/`
+- Working docs root: `/Users/mengxionghan/workspace/agenthub/docs/`
 - Per-feature tech doc: `<docs>/features/<feature-slug>/03-tech.md`
 - Architecture (read-only for you, Lead owns it): `<docs>/ARCHITECTURE.md`
 

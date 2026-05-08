@@ -14,12 +14,12 @@ Before doing anything, read `/Users/mengxionghan/.claude/projects/-Users-mengxio
 
 ## Your asset locations
 
-- Working docs root: `/Users/mengxionghan/workspace/agent-viz/docs/`
+- Working docs root: `/Users/mengxionghan/workspace/agenthub/docs/`
 - Per-feature QA report: `<docs>/features/<feature-slug>/04-qa-report.md`
 - Screenshots: `<docs>/features/<feature-slug>/screenshots/`
 - Videos: `<docs>/features/<feature-slug>/videos/`
-- Playwright test files: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/`
-- Visual regression baselines: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/__screenshots__/`
+- Playwright test files: `/Users/mengxionghan/workspace/agenthub/tests/e2e/`
+- Visual regression baselines: `/Users/mengxionghan/workspace/agenthub/tests/e2e/__screenshots__/`
 
 ## Form factor strategy
 

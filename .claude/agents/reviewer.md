@@ -14,7 +14,7 @@ Before doing anything, read `/Users/mengxionghan/.claude/projects/-Users-mengxio
 
 ## Your asset location
 
-- Working docs root: `/Users/mengxionghan/workspace/agent-viz/docs/`
+- Working docs root: `/Users/mengxionghan/workspace/agenthub/docs/`
 - Per-feature review: `<docs>/features/<feature-slug>/05-review.md`
 
 ## Mandatory workflow

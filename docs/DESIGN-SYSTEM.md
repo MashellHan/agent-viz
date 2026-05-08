@@ -1,4 +1,4 @@
-# Agent-Viz · Design System
+# AgentHub · Design System
 
 > Designer owns this file. Updated whenever a new token, component, or pattern is introduced in a feature design.
 > Last update: 2026-04-27 (swimlane-live-view, iteration 1).

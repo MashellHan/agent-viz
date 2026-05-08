@@ -12,7 +12,7 @@ AGENT="${CLAUDE_AGENT_NAME:-lead}"
 [ -z "$FILE_PATH" ] && exit 0
 
 # Normalize to repo-relative
-REPO="/Users/mengxionghan/workspace/agent-viz"
+REPO="/Users/mengxionghan/workspace/agenthub"
 REL="${FILE_PATH#$REPO/}"
 
 # Role asset whitelists (paths each role MAY write to)

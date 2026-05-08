@@ -8,7 +8,7 @@
 # would otherwise miss.
 
 set -e
-REPO="/Users/mengxionghan/workspace/agent-viz"
+REPO="/Users/mengxionghan/workspace/agenthub"
 cd "$REPO"
 
 # Try to read trigger reason from stdin; fall back to "startup"

@@ -15,7 +15,7 @@ Execute the full harness pipeline autonomously. The user will only review at the
    - If `$ARGUMENTS` looks like a path ending in `.md` and the file exists → read it as the brief
    - Otherwise → treat the entire string as a one-liner brief
 2. Generate a kebab-case `<feature-slug>` from the brief (≤ 4 words).
-3. Create directory `/Users/mengxionghan/workspace/agent-viz/docs/features/<feature-slug>/{screenshots,videos}` if missing.
+3. Create directory `/Users/mengxionghan/workspace/agenthub/docs/features/<feature-slug>/{screenshots,videos}` if missing.
 4. **Initialize `PIPELINE-STATE.json`** by copying `docs/features/_template/PIPELINE-STATE.json` into the new folder. Fill in `slug`, `brief`, `started_at`. This file is the durable source of truth — every phase transition you make MUST update it. If you get compacted, the next Lead session reads this to resume.
 5. **Set env var for handoff hook**: `export AGENT_VIZ_ACTIVE_FEATURE=<feature-slug>` so SubagentStop hook writes handoffs to the right folder.
 6. Acknowledge in 1 line to user: which feature, slug, and that pipeline is starting.
@@ -54,7 +54,7 @@ If `STATUS: REQUEST_CHANGES` or `BLOCK` → dispatch Dev again with the blockers
 - Update `ARCHITECTURE.md` when Dev proposes a cross-feature change you accept.
 - Update `<docs>/milestones/` if this feature closes a milestone.
 - After Reviewer approves: run `git add`, `git commit -m "feat(<slug>): <one-line>"` in the project repo. Capture the commit SHA into `PIPELINE-STATE.json` → `ship.commit_sha`.
-- Append a 1-line entry to today's `/Users/mengxionghan/workspace/agent-viz/docs/milestones/<YYYY-MM-DD>.md` (create if missing). Record path in `ship.milestone_entry`.
+- Append a 1-line entry to today's `/Users/mengxionghan/workspace/agenthub/docs/milestones/<YYYY-MM-DD>.md` (create if missing). Record path in `ship.milestone_entry`.
 - After commit: write a digest to `/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/<YYYY-MM>/<slug>.md` with hero screenshot, why-it-matters (1-2 paragraphs), and links back to working artifacts in `<docs>/features/<slug>/`. Record path in `ship.obsidian_digest`.
 - **Final state write**: set `PIPELINE-STATE.json` → `status: "shipped"`, `current_phase: "shipped"`. This is what marks the feature as cleanly closed for SessionStart resume.
 

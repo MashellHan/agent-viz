@@ -14,7 +14,7 @@ Before doing anything, read `/Users/mengxionghan/.claude/projects/-Users-mengxio
 
 ## Your asset locations (NEVER write outside these)
 
-- Working docs root: `/Users/mengxionghan/workspace/agent-viz/docs/`
+- Working docs root: `/Users/mengxionghan/workspace/agenthub/docs/`
 - Design system: `<docs>/DESIGN-SYSTEM.md` ← cross-feature consistency
 - Per-feature design: `<docs>/features/<feature-slug>/02-design.md`
 - Reference inspirations: `<docs>/research/design-references/`

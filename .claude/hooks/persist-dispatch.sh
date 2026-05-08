@@ -32,7 +32,7 @@
 
 set -e
 
-REPO="/Users/mengxionghan/workspace/agent-viz"
+REPO="/Users/mengxionghan/workspace/agenthub"
 INPUT=$(cat)
 
 # jq is the harness convention (see persist-handoff.sh). If absent, log + exit.

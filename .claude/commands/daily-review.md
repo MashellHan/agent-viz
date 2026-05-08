@@ -6,9 +6,9 @@ You are the Lead. The user wants their daily review.
 
 ## What to do
 
-1. Read today's milestone log: `/Users/mengxionghan/workspace/agent-viz/docs/milestones/$(date +%Y-%m-%d).md`. If missing, fall back to the most recent file in `milestones/`.
-2. For each feature listed today, read its `04-qa-report.md` and `05-review.md` under `/Users/mengxionghan/workspace/agent-viz/docs/features/<slug>/`.
-3. Read `/Users/mengxionghan/workspace/agent-viz/docs/ROADMAP.md` to see what's next.
+1. Read today's milestone log: `/Users/mengxionghan/workspace/agenthub/docs/milestones/$(date +%Y-%m-%d).md`. If missing, fall back to the most recent file in `milestones/`.
+2. For each feature listed today, read its `04-qa-report.md` and `05-review.md` under `/Users/mengxionghan/workspace/agenthub/docs/features/<slug>/`.
+3. Read `/Users/mengxionghan/workspace/agenthub/docs/ROADMAP.md` to see what's next.
 
 ## Output format
 

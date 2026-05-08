@@ -1,4 +1,4 @@
-# agent-viz · Claude Code Harness
+# AgentHub · Claude Code Harness
 
 > This project runs as an **autonomous agent harness**. The user gives one-line directives; a virtual team of subagents delivers features end-to-end with daily human review only.
 
@@ -9,7 +9,7 @@
 - **Stack**: Tauri 2 + React 19 + Vite + TypeScript + Bun
 - **State**: scaffold; expected to undergo at least one rewrite
 - **Form factor**: macOS desktop app (Tauri shell over webview)
-- **Working docs (operational, agent-owned)**: `/Users/mengxionghan/workspace/agent-viz/docs/`
+- **Working docs (operational, agent-owned)**: `/Users/mengxionghan/workspace/agenthub/docs/`
   All specs, designs, QA reports, screenshots, and the roadmap live there.
 - **Obsidian vault (human digest, Lead-curated)**: `/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/`
   Product positioning, harness summary, cross-feature competitive landscape, and per-feature ship digests with hero screenshots.
