@@ -12,7 +12,7 @@ The original user complaint is **resolved on real session data**:
 1. The page-header prompt no longer duplicates inside the MAIN AGENT block — strip is now a single 48 px metadata row (counters + LAST breadcrumb).
 2. SUB-AGENTS rollup defaults to `All · N` (highlighted, leftmost). All sub-agents render immediately. Clicking a 0-bucket triggers the inline "No sub-agents are X right now." notice with `Show all` CTA, and auto-recovers within ~200 ms.
 
-Both behaviours are visible in the real-shell screenshots (`screenshots/00-tauri-shell-real-window.png` from iter 1, and `screenshots/06-iter2-tauri-shell-after-revert.png` captured after Dev iter-2's revert) running against the user's own `~/.claude/projects/agent-viz/...jsonl` session.
+Both behaviours are visible in the real-shell screenshots (`screenshots/00-tauri-shell-real-window.png` from iter 1, and `screenshots/06-iter2-tauri-shell-after-revert.png` captured after Dev iter-2's revert) running against the user's own `~/.claude/projects/agenthub/...jsonl` session.
 
 ---
 
@@ -117,7 +117,7 @@ I also implicitly green-lit a second pre-existing entry (`B-PRE-EXISTING-2` — 
 
 After Dev iter-2 reverted B1 and B2 and left the in-scope code (MainAgentStrip / SubAgentRollup / RollupRecoveryNotice / store reset / selectors) untouched:
 
-1. **Tauri shell relaunched** against the user's real `~/.claude/projects/agent-viz/...jsonl` data. Captured `screenshots/06-iter2-tauri-shell-after-revert.png` + `screenshots/07-iter2-strip-rollup-zoom.png`. Visible:
+1. **Tauri shell relaunched** against the user's real `~/.claude/projects/agenthub/...jsonl` data. Captured `screenshots/06-iter2-tauri-shell-after-revert.png` + `screenshots/07-iter2-strip-rollup-zoom.png`. Visible:
    - Slim 48 px MAIN AGENT row: `MAIN AGENT · ACTIVE · 522 spans · 0 files · 25m tok · started 44m ago · LAST SUBAGENT → subagent · 15m ago` (no body row).
    - Rollup: `[All · 4]` (highlighted, leftmost) `[0 active]` `[0 done]` `[0 failed]` `[4 stuck]`. All 4 stuck cards visible above the fold.
    - Header prompt rendered exactly once.
@@ -187,8 +187,8 @@ Going forward: any time a unit test that touches files outside the feature's sta
 
 ## Files / Paths
 
-- This report: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-detail-redesign/04-qa-report.md`
-- Playwright spec: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/replay-detail-redesign.spec.ts`
-- Mock fixture: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/fixtures/init-mock-replay-detail-redesign.js`
-- Screenshots: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-detail-redesign/screenshots/` (8 files, incl. 06 + 07 from iter 2)
-- Videos: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-detail-redesign/videos/` (2 files)
+- This report: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-detail-redesign/04-qa-report.md`
+- Playwright spec: `/Users/mengxionghan/workspace/agenthub/tests/e2e/replay-detail-redesign.spec.ts`
+- Mock fixture: `/Users/mengxionghan/workspace/agenthub/tests/e2e/fixtures/init-mock-replay-detail-redesign.js`
+- Screenshots: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-detail-redesign/screenshots/` (8 files, incl. 06 + 07 from iter 2)
+- Videos: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-detail-redesign/videos/` (2 files)

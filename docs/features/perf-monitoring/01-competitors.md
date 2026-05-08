@@ -12,7 +12,7 @@
 Rows = capabilities our feature must / could provide. Columns = competitors
 + us (perf-monitoring iter-1).
 
-| Capability | VS Code | Sentry Performance | CodSpeed | Lighthouse CI | Tauri + tracing-tracy | **agent-viz (us)** |
+| Capability | VS Code | Sentry Performance | CodSpeed | Lighthouse CI | Tauri + tracing-tracy | **agenthub (us)** |
 |---|---|---|---|---|---|---|
 | Always-on coarse phase markers in shipped binary | Yes (renderer telemetry) | Yes (via SDK) | No (CI only) | No (CI only) | No (dev-only) | **Yes** |
 | On-demand fine-grain profiling | Yes (CPU profile, "Show Running Extensions") | No (sampling only) | Instruction-level sim | Lighthouse trace | Yes (Tracy GUI) | **Yes (Tracy + HUD)** |
@@ -272,7 +272,7 @@ Three sentences:
    first regression guard purpose-built for the **Tauri 2 IPC + React 19
    + jsonl-parser** axis where our actual hot paths live.
 
-3. **Per-feature attribution from day one.** Future agent-viz features
+3. **Per-feature attribution from day one.** Future agenthub features
    (anomaly-detector, catalog-skills-mcp, session-compare) inherit
    instrumentation hooks because the perf bus is shipped before they
    are. We avoid VS Code's "self-report or we don't measure" trap.

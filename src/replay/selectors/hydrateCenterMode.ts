@@ -17,7 +17,7 @@ export interface ModeStorage {
   setItem(key: string, value: string): void;
 }
 
-const MODE_KEY = 'agent-viz.mode';
+const MODE_KEY = 'agenthub.mode';
 
 function coerce(raw: string | null | undefined): CenterMode | null {
   if (raw === 'flow' || raw === 'replay' || raw === 'overview') return raw;

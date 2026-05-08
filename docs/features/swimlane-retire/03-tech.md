@@ -44,7 +44,7 @@
 | `src/App.tsx` | Drop `Swimlane` + `swimlane.css` imports; drop `exitReplay` import; replace inline center-mode hydration with `hydrateCenterMode()`; reroute ⌘2 → `setCenterMode('overview')`; add ⌘3 → overview and ⌘B → toggleInspector handlers; delete the `centerMode === 'swimlane'` exitReplay effect (Q-DEV-1) | AC1, AC2, AC4–7 |
 | `src/replay/ModeTabs.tsx` | Narrow `CenterMode` from `'swimlane' \| 'replay'` to `'replay' \| 'overview'`; rename Replay button → Flow; replace Swimlane button → Overview; tooltip `Overview (⌘2 / ⌘3)` | AC3, AC9, DC-1..4, DC-11 |
 | `src/inspector/Inspector.tsx` | Update header comment ("Flow / Swimlane / Overview" → "Flow / Overview"); drop unused `useEffect` import after the swimlane-only side effect was removed; no functional change to body kind switching (Inspector body is driven by `selection.kind`, not `centerMode`) | AC10 |
-| `src/replay/selectors/hydrateCenterMode.ts` | **New (66 LOC).** Pure selector that reads `?mode=` URL param + `localStorage['agent-viz.mode']`, coerces, and silently migrates `'swimlane'` → `'overview'`. Side-effect rewrites the persisted value on hit. Default `'replay'`. | AC6, AC7 |
+| `src/replay/selectors/hydrateCenterMode.ts` | **New (66 LOC).** Pure selector that reads `?mode=` URL param + `localStorage['agenthub.mode']`, coerces, and silently migrates `'swimlane'` → `'overview'`. Side-effect rewrites the persisted value on hit. Default `'replay'`. | AC6, AC7 |
 | `tests/swimlaneRetire.hydrateCenterMode.test.ts` | **New.** Unit-tests the selector: URL-wins, localStorage-fallback, `'swimlane'` migration with persisted rewrite, garbage URL fallthrough, no-storage default, etc. (9 cases). | AC6, AC7 |
 | `tests/swimlaneRetire.centerMode.test.ts` | **New.** Locks the `CenterMode` union via a compile-time `Equals<>` guard so a future re-add of `'swimlane'` fails typecheck; re-asserts AC6/AC7 at the integration layer; documents the `⌘1/⌘2/⌘3 → mode` keyboard contract via a string-keyed table. | AC3, AC6, AC7, AC9 |
 | `docs/ROADMAP.md` | (PM pre-pass) `swimlane-live-view` moved to `## Retired` with rationale + git-resurrection pointer | AC13 |
@@ -68,7 +68,7 @@ mounting React.
 **`hydrateCenterMode.ts` core (post-retire):**
 
 ```ts
-const MODE_KEY = 'agent-viz.mode';
+const MODE_KEY = 'agenthub.mode';
 
 function coerce(raw: string | null | undefined): CenterMode | null {
   if (raw === 'replay' || raw === 'overview') return raw;
@@ -97,7 +97,7 @@ export function hydrateCenterMode({ urlMode, storage }: HydrateModeArgs): Center
 const m = new URLSearchParams(window.location.search).get('mode');
 if (m === 'replay' || m === 'swimlane') return m;
 if (typeof localStorage !== 'undefined') {
-  const saved = localStorage.getItem('agent-viz.mode');
+  const saved = localStorage.getItem('agenthub.mode');
   if (saved === 'replay' || saved === 'swimlane') return saved as CenterMode;
 }
 return 'replay';
@@ -105,7 +105,7 @@ return 'replay';
 
 The migration is **synchronous** (lazy `useState` initializer, before React's first
 render), so users never see a flash. The mirror-write
-`useEffect(() => localStorage.setItem('agent-viz.mode', centerMode), [centerMode])`
+`useEffect(() => localStorage.setItem('agenthub.mode', centerMode), [centerMode])`
 in `App.tsx` then overwrites `'swimlane'` with the resolved value (`'overview'`) on
 the next render commit, providing a second cleanup layer.
 
@@ -139,7 +139,7 @@ next `bun run test:e2e` invocation.
 |---|---|---|
 | Typecheck | `bun run typecheck` (`tsc --noEmit`) | **PASS** — exit 0, no diagnostics |
 | Unit tests | `bun run test --run` (vitest) | **PASS** — 457 / 457 tests, 70 / 70 files, 9.88s |
-| Tauri release build | `bun run tauri build` | **PASS** — built `agent-viz.app` + `.dmg` (`Finished release profile [optimized] target(s) in 33.03s`) |
+| Tauri release build | `bun run tauri build` | **PASS** — built `agenthub.app` + `.dmg` (`Finished release profile [optimized] target(s) in 33.03s`) |
 | Real-shell screenshot | manual launch + `screencapture -l<windowID>` | **PASS** — saved to `screenshots/01-two-tab-strip-real-shell.png` (1086×624 region of a 2080×1200 window; tab strip clearly shows `Flow` + `Overview` only) |
 | `src/swimlane/` absent | `ls src/swimlane` | **PASS** — `No such file or directory` (AC1) |
 | No swimlane imports | `grep -r "from .*swimlane" src/` | **PASS** — zero `import` matches (only doc-comment mentions of the retire feature itself remain, in App.tsx, ModeTabs.tsx, Inspector.tsx, hydrateCenterMode.ts) (AC2) |
@@ -155,13 +155,13 @@ next `bun run test:e2e` invocation.
 **Build tail (`bun run tauri build`):**
 ```
     Finished `release` profile [optimized] target(s) in 33.03s
-       Built application at: /Users/mengxionghan/workspace/agent-viz/src-tauri/target/release/agent-viz
-    Bundling agent-viz.app (…/bundle/macos/agent-viz.app)
-    Bundling agent-viz_0.1.0_aarch64.dmg (…/bundle/dmg/agent-viz_0.1.0_aarch64.dmg)
+       Built application at: /Users/mengxionghan/workspace/agenthub/src-tauri/target/release/agenthub
+    Bundling agenthub.app (…/bundle/macos/agenthub.app)
+    Bundling agenthub_0.1.0_aarch64.dmg (…/bundle/dmg/agenthub_0.1.0_aarch64.dmg)
      Running bundle_dmg.sh
     Finished 2 bundles at:
-        …/bundle/macos/agent-viz.app
-        …/bundle/dmg/agent-viz_0.1.0_aarch64.dmg
+        …/bundle/macos/agenthub.app
+        …/bundle/dmg/agenthub_0.1.0_aarch64.dmg
 ```
 
 ## Known Limitations

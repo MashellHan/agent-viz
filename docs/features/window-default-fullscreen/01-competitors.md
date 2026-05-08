@@ -259,7 +259,7 @@ as iter-2 follow-up.
   minWidth: 1100` + CSS `minmax(480px, 1fr)`.
 - **Apple Mail's persistence regression** is a warning that even
   "trivial" persistence breaks. iter-1 introduces zero new persistence
-  surface — we lean on the pre-existing `agent-viz.inspector.width`
+  surface — we lean on the pre-existing `agenthub.inspector.width`
   key. If we ever add a sidebar resize handle (iter-2), we need a
   visual-regression baseline for it from day one.
 

@@ -1,4 +1,4 @@
-$ cat .claude/agent-viz-state/dispatches.jsonl  (2026-05-07 20:04Z)
+$ cat .claude/agenthub-state/dispatches.jsonl  (2026-05-07 20:04Z)
 
 {"tool_use_id":"toolu_test","child_agent_id":"agent-test","agentType":"dev","parentSessionId":"sess-test","status":"ok","at":"2026-05-07T10:54:45Z"}
 {"tool_use_id":"","child_agent_id":"a72131ae156bd6dd3","agentType":"","parentSessionId":"448b1f38-c099-44e8-a68f-e422fcc03de7","status":"ok","at":"2026-05-07T10:58:41Z"}     <- iter-1 (broken)

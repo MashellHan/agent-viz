@@ -38,7 +38,7 @@
 - `src/replay/ReplayToolbar.tsx` — 3-way segmented control (Flow/Timeline/Graph).
 - `src/replay/NodeDetailDrawer.tsx` — replace internal NodeBody with `<NodeBody/>` import.
 - `src/replay/replay.css` — Flow-specific styles.
-- `src/App.tsx` — default centerMode to `'replay'` (localStorage `agent-viz.mode`); ⌘1 = Replay, ⌘2 = Swimlane.
+- `src/App.tsx` — default centerMode to `'replay'` (localStorage `agenthub.mode`); ⌘1 = Replay, ⌘2 = Swimlane.
 - `src/replay/ModeTabs.tsx` — re-order so Replay appears first.
 
 **Tests (`tests/`):** 10 new files (see Tasks 12–21).
@@ -49,7 +49,7 @@
 
 **Files:** `package.json`, `bun.lockb`
 
-- [ ] **Step 1:** `cd /Users/mengxionghan/workspace/agent-viz && bun add framer-motion`
+- [ ] **Step 1:** `cd /Users/mengxionghan/workspace/agenthub && bun add framer-motion`
 - [ ] **Step 2:** Verify version pinned: `bun pm ls | grep framer-motion`
 - [ ] **Step 3:** Confirm typecheck still passes: `bun run typecheck`
 - [ ] **Step 4:** Commit nothing yet — Lead handles commits at feature boundaries.
@@ -487,7 +487,7 @@ This is the largest task; split into 11a–11g. Each sub-step has a test where i
     ? new URLSearchParams(window.location.search).get('mode') : null;
   if (url === 'replay' || url === 'swimlane') return url;
   if (typeof localStorage !== 'undefined') {
-    const saved = localStorage.getItem('agent-viz.mode');
+    const saved = localStorage.getItem('agenthub.mode');
     if (saved === 'replay' || saved === 'swimlane') return saved as CenterMode;
   }
   return 'replay';

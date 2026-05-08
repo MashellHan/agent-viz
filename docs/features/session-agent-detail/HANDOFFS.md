@@ -25,10 +25,10 @@ I'm reading these as a PM, not modifying them. Now writing the spec, competitors
 <analysis>
 Let me chronologically analyze this conversation to create a comprehensive summary.
 
-The conversation begins with a system prompt establishing me as the **Product Manager (PM)** subagent in an autonomous agent harness called "agent-viz". Key constraints:
+The conversation begins with a system prompt establishing me as the **Product Manager (PM)** subagent in an autonomous agent harness called "agenthub". Key constraints:
 - I dispatch from a Lead orchestrator
-- I must read memory at `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/MEMORY.md` first
-- Working docs at `/Users/mengxionghan/workspace/agent-viz/docs/`
+- I must read memory at `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/MEMORY.md` first
+- Working docs at `/Users/mengxionghan/workspace/agenthub/docs/`
 - Mandatory workflow: office-hours skill → CEO-review skill → competitive analysis (3-5 competitors with WebSearch+WebFetch) → spec → roadmap update
 - Forbidden: writing code, faking competitive analysis, skipping office-hours
 - Required return format: STATUS / SPEC / COMPETITORS / SUMMARY / HANDOFF_TO_DESIGNER
@@ -123,23 +123,23 @@ Now I need to write the summary, plus the compact instructions ask me to also ap
    - Tauri `revealItemInDir` IPC for clicking file paths
 
 3. Files and Code Sections:
-   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/MEMORY.md`
+   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/MEMORY.md`
      - Read first per harness rules. Contains: harness setup memory, autonomy preference (full autonomy, no mid-pipeline confirmation), QA must verify real Tauri shell launch.
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/00-spec.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/00-spec.md`
      - Read for context on iter-2 (Animated Agent Flow, 4 fixed lanes, sub-agent bands inside MAIN AGENT). Confirmed iter-2 made Replay the default tab (⌘1) with Swimlane at ⌘2.
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/swimlane-live-view/00-spec.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/swimlane-live-view/00-spec.md`
      - Read to understand v0.2 multi-session swimlane (one lane per session, dot taxonomy, sub-agent bracketed sub-lane, `derivedState` filtering).
-   - `/Users/mengxionghan/workspace/agent-viz/docs/ROADMAP.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/ROADMAP.md`
      - Read to find insertion point. Currently has `swimlane-live-view` (v0.2 hero) and `replay-node-graph` (v0.4 core) under Now/P0. Needs new entry for `session-agent-detail` v0.4.1 hotfix.
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/LEAD-INTENT.md` and `PIPELINE-STATE.json`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/LEAD-INTENT.md` and `PIPELINE-STATE.json`
      - Read; confirmed `current_phase: "pm"`, `current_iteration: 1`, status in_progress.
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/00-spec.md` (CREATED)
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/00-spec.md` (CREATED)
      - Comprehensive spec with: problem statement quoting all 5 user pain points; "Triage Tina" persona; proposed UI (240px sidebar with 3 tabs, single-session Agent Detail center pane); session header + main-agent strip + sub-agent roll-up chips `[3 active · 2 done · 1 stuck · 0 failed]` + sub-agent cards (status chip + agentType + task summary + files-touched preview + Open in Replay action) + collapsible files-touched panel + 40px activity mini-strip; precise STUCK definition (parent.derivedState ∈ {live,waiting} AND no subagent_return AND now-lastSpan > 60_000ms); title derivation function spec with 3-level fallback for sessions and sub-agents; `FilesTouched` TypeScript type spec for Dev; 43 numbered acceptance criteria across sidebar tabs/titles/scope/cards/roll-up/files/mini-strip/live-updates/derivation/backward-compat/perf/demo; out-of-scope list; 7 open questions (Q-PM-1, Q-PM-2, Q-DESIGN-1/2, Q-DEV-1/2/3); P0 priority justification; future 10x trajectory note.
      - **Write returned hook warning** "PreToolUse:Write hook error: [.claude/hooks/cap-write-size.sh]: No stderr output" — file may or may not have actually been written.
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/01-competitors.md` (CREATED)
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/01-competitors.md` (CREATED)
      - 5 competitors analyzed: LangSmith/LangGraph Studio, Braintrust, Arize Phoenix, Cursor, Honeycomb. Each section: URLs, what they do, what they do well, what they miss for our user. Comparison table with 14 rows × 6 columns showing ✅/⚠/❌. Differentiation statement: STUCK detection is unique (validated by Claude Code GitHub issues #37521, #28482); sub-agent status roll-up unique; session-wide files-touched aggregation universal gap; real titles validated by Cursor's own users' open feature requests (forum threads 131301, 157526, 148879, 143731).
      - **Write returned same hook warning** — verification needed.
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/OPEN-QUESTIONS.md` (CREATED — confirmed success)
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/OPEN-QUESTIONS.md` (CREATED — confirmed success)
      - Assumptions A1-A7, Open questions for Designer (Q-DESIGN-1/2/3), Dev (Q-DEV-1/2/3/4), PM-side calls (Q-PM-1/2/3).
 
 4. Errors and fixes:
@@ -161,15 +161,15 @@ Now I need to write the summary, plus the compact instructions ask me to also ap
    - **Final compact-handoff system message**: "CRITICAL: Respond with TEXT ONLY. Do NOT call any tools." Pre-compact handoff instruction asking me to summarize and noting LEAD-SCRATCHPAD.md / LAST-COMPACT.md / PIPELINE-STATE.json / HANDOFFS.md should be read first by post-compact Lead.
 
 7. Pending Tasks:
-   - **Verify 00-spec.md and 01-competitors.md actually exist on disk** at `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/`. If absent, re-write them (full content available in this conversation history above).
-   - **Update `/Users/mengxionghan/workspace/agent-viz/docs/ROADMAP.md`**: Add `session-agent-detail` entry under Now/P0 as v0.4.1 hotfix; add entry under "Recently added" section dated 2026-04-28 explaining what it is and why it's a hotfix on top of v0.4. Nothing should be bumped (it's parallel work).
-   - **Update `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/PIPELINE-STATE.json`**: Mark pm iteration 1 as `done`, add `summary` field, increment history.
-   - **Append to `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/LEAD-SCRATCHPAD.md`** under "Compact event" section per the pre-compact handoff instruction (could not do this in current turn due to no-tool-calls constraint).
+   - **Verify 00-spec.md and 01-competitors.md actually exist on disk** at `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/`. If absent, re-write them (full content available in this conversation history above).
+   - **Update `/Users/mengxionghan/workspace/agenthub/docs/ROADMAP.md`**: Add `session-agent-detail` entry under Now/P0 as v0.4.1 hotfix; add entry under "Recently added" section dated 2026-04-28 explaining what it is and why it's a hotfix on top of v0.4. Nothing should be bumped (it's parallel work).
+   - **Update `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/PIPELINE-STATE.json`**: Mark pm iteration 1 as `done`, add `summary` field, increment history.
+   - **Append to `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/LEAD-SCRATCHPAD.md`** under "Compact event" section per the pre-compact handoff instruction (could not do this in current turn due to no-tool-calls constraint).
    - **Return the standard PM contract response** to Lead:
      ```
      STATUS: APPROVE
-     SPEC: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/00-spec.md
-     COMPETITORS: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/01-competitors.md
+     SPEC: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/00-spec.md
+     COMPETITORS: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/01-competitors.md
      ROADMAP_UPDATED: yes
      SUMMARY: 3-line summary
      NEXT: designer
@@ -202,7 +202,7 @@ Now I need to write the summary, plus the compact instructions ask me to also ap
    ```
 
 9. Optional Next Step:
-   Verify that `00-spec.md` and `01-competitors.md` exist at `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/` (use `ls` via Bash or Glob). If either file is missing or empty due to the cap-write-size hook, re-write it from the verbatim content captured in this conversation history. Then complete the remaining pending tasks in this order: append the compact-event entry to `LEAD-SCRATCHPAD.md`, update `ROADMAP.md` (add `session-agent-detail` Now/P0 entry + Recently added 2026-04-28 entry), update `PIPELINE-STATE.json` (mark pm iter 1 done with summary), and finally emit the PM contract response.
+   Verify that `00-spec.md` and `01-competitors.md` exist at `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/` (use `ls` via Bash or Glob). If either file is missing or empty due to the cap-write-size hook, re-write it from the verbatim content captured in this conversation history. Then complete the remaining pending tasks in this order: append the compact-event entry to `LEAD-SCRATCHPAD.md`, update `ROADMAP.md` (add `session-agent-detail` Now/P0 entry + Recently added 2026-04-28 entry), update `PIPELINE-STATE.json` (mark pm iter 1 done with summary), and finally emit the PM contract response.
    
    Direct quote from the original dispatch defining what's pending: *"Standard PM deliverables in the feature folder: `00-spec.md` ... `01-competitors.md` ... Update `docs/ROADMAP.md` to reflect this feature. Update PIPELINE-STATE.json's pm iteration entry when done."* and *"Return per the standard PM contract: STATUS: APPROVE | REJECT | NEEDS_CLARIFICATION / SPEC / COMPETITORS / SUMMARY / HANDOFF_TO_DESIGNER"*.
 </summary>
@@ -220,7 +220,7 @@ Acknowledged on the malware reminders — benign visualization code, no concerns
 
 Now let me eyeball the four PNGs quickly to confirm canvas content matches QA description.
 Acknowledged on malware reminders. PNGs verified — both show:
-- Real Tauri shell with traffic-lights, "agent-viz" title, 271-session sidebar
+- Real Tauri shell with traffic-lights, "agenthub" title, 271-session sidebar
 - Replay tab active, Flow segmented active
 - All 4 lane labels (USER INPUT · MAIN AGENT · REASONING · TOOLING) visible without clipping
 - Active node white-bordered, centered at canvas-y ≈ 200, with bezier edge + traveling particle
@@ -235,7 +235,7 @@ Review file is complete. Now appending the handoff.
 ## One-screen summary for Lead
 
 **STATUS**: APPROVE_WITH_NITS
-**REVIEW**: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/05-review.md` (`## Iteration 2.1 — Reviewer` section prepended)
+**REVIEW**: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/05-review.md` (`## Iteration 2.1 — Reviewer` section prepended)
 **BLOCKERS**: none
 **NITS**: 5 new Sev3 + 7 carry-over deferrals
 **SUMMARY**: iter-2 Sev1 (blank canvas) genuinely fixed via windowed paint; Sev2-A (TOOLING clip) fixed twice over; four real-shell PNGs verify in the binding artifact. AC51 alt-impl accepted (paint-time pinning is strictly-better-latency + reduced-motion compliant). Eleven Sev3 follow-ups queued for iter-3; none warrant blocking.
@@ -301,12 +301,12 @@ All deliverables in place.
 
 ```
 STATUS: DONE
-SPEC: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/00-spec.md
-COMPETITORS: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/01-competitors.md
+SPEC: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/00-spec.md
+COMPETITORS: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/01-competitors.md
 ROADMAP_UPDATED: yes
 SUMMARY: v0.4.1 hotfix on shipped Replay page. Adds Active/Idle/Ended sidebar tabs (default Active) with derived real titles, scopes center pane to one session as an Agent Detail view (session header + main-agent strip + sub-agent status roll-up + sub-agent cards + session-wide files-touched panel + 40px activity mini-strip replacing the dense timeline). Differentiation = live STUCK detection (parent-live + no subagent_return + 60s gap), per-session sub-agent status bucket roll-up, and session-wide files-touched aggregation with reveal-in-Finder — none of LangSmith/Braintrust/Phoenix/Cursor/claude-trace-replay ships these. Top risk: derived state recompute cost on live update for 5k-span sessions; mitigation memoize per sub-agent (Q-DEV-1).
 NEXT: designer
-QUESTIONS: 7 open — Q-PM-1 (ended heuristic mtime fallback), Q-PM-2 (60s threshold), Q-DESIGN-1 (narrow-width card layout), Q-DESIGN-2 (files panel placement), Q-DESIGN-3 (STUCK pulse one-shot vs sustained), Q-DEV-1 (memoize re-derive), Q-DEV-2 (verify agentType parsed on subagent_dispatch), Q-DEV-3 (bash argv parse safety), Q-DEV-4 (mtime read at corpus scale). Full log in /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/OPEN-QUESTIONS.md.
+QUESTIONS: 7 open — Q-PM-1 (ended heuristic mtime fallback), Q-PM-2 (60s threshold), Q-DESIGN-1 (narrow-width card layout), Q-DESIGN-2 (files panel placement), Q-DESIGN-3 (STUCK pulse one-shot vs sustained), Q-DEV-1 (memoize re-derive), Q-DEV-2 (verify agentType parsed on subagent_dispatch), Q-DEV-3 (bash argv parse safety), Q-DEV-4 (mtime read at corpus scale). Full log in /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/OPEN-QUESTIONS.md.
 ```
 
 ---
@@ -372,7 +372,7 @@ Let me make the summary thorough.
 
 1. Primary Request and Intent:
 
-   The user runs **agent-viz** (Tauri 2 + React 19 + Vite + TypeScript + Bun macOS desktop app) for visualizing/replaying Claude Code agent sessions, with an autonomous 5-subagent harness (PM, Designer, Dev, QA, Reviewer). I am the Lead orchestrator.
+   The user runs **agenthub** (Tauri 2 + React 19 + Vite + TypeScript + Bun macOS desktop app) for visualizing/replaying Claude Code agent sessions, with an autonomous 5-subagent harness (PM, Designer, Dev, QA, Reviewer). I am the Lead orchestrator.
 
    **Conversation arc (most recent → most critical at bottom)**:
    1. Continue overnight 15h autonomous run delivering replay-node-graph (PRD F2) surpassing claude-trace-replay + agents-observe.
@@ -404,7 +404,7 @@ Let me make the summary thorough.
 
 3. Files and Code Sections:
 
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/PIPELINE-STATE.json`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/PIPELINE-STATE.json`
      - Source of truth across compactions. Currently: `status: "iterating"`, `current_iteration: 2`, `current_phase: "shipped"`, `_status_meaning: "iter-1 shipped 2026-04-28T01:09Z, iter-2 shipped 2026-04-28T06:55Z, iter-3 backlog (11 Sev3 follow-ups)"`
      - ships[] array now has 2 entries (iter-1 commit `3231c2e`, iter-2 commit `f508010`)
      - phases.dev.iterations[] has n=1 done + n=2 done (with iter-2.1 fix-pass narrative)
@@ -412,48 +412,48 @@ Let me make the summary thorough.
      - phases.reviewer.iterations[] has n=1 + n=2 done (APPROVE_WITH_NITS)
      - **MUST be flipped to status:iterating, current_iteration:3, current_phase:pm next**
 
-   - `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowCanvas.tsx` (Dev iter-2.1 fixed)
+   - `/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowCanvas.tsx` (Dev iter-2.1 fixed)
      - Now uses windowed paint via `windowedPaint.ts`
      - 32_000 px height-cap guard
      - `useFlowCamera` mounted at line 52 (seam, not yet wired to gestures)
      - Lane fills hard-coded at lines 178-188 (Sev3 follow-up: convert to CSS tokens)
      - **THE FILE THAT'S BROKEN VISUALLY** — drawing logic produces empty rectangles in real Tauri shell despite passing unit tests
 
-   - `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowView.tsx`
+   - `/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowView.tsx`
      - ResizeObserver measuring `.flow-view-canvas-wrap`
      - Forwards real width to LaneLabelStrip + MiniTimelineStrip
      - Demo-loop integration
 
-   - `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/windowedPaint.ts` (NEW iter-2.1)
+   - `/Users/mengxionghan/workspace/agenthub/src/replay/flow/windowedPaint.ts` (NEW iter-2.1)
      - Pure helper: window calculation `[currentFrame-30, currentFrame+5]`
      - Active span pinned at canvas-y≈200
 
-   - `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/CurrentStepPanel.tsx`
+   - `/Users/mengxionghan/workspace/agenthub/src/replay/flow/CurrentStepPanel.tsx`
      - Right panel — "Click any frame to inspect its node" placeholder visible when nothing selected
      - **PER USER**: "右侧的pannel 不知道干嘛用的" — purpose unclear, needs redesign
 
-   - `/Users/mengxionghan/workspace/agent-viz/src/replay/NodeBody.tsx` (NEW iter-2)
+   - `/Users/mengxionghan/workspace/agenthub/src/replay/NodeBody.tsx` (NEW iter-2)
      - Extracted from NodeDetailDrawer for shared use in CurrentStepPanel + drawer
 
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/04-qa-report.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/04-qa-report.md`
      - iter-2.1 prepended at top with PASS_WITH_NOTES verdict
      - iter-2 FAIL section below with explicit Sev1 root-cause hypothesis (lines 39-51)
      - AC tally: VERIFIED 14, PARTIAL 6, NOT-EXERCISED/FAIL 10 (of 30 in iter-2 ACs 42-71)
 
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/05-review.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/05-review.md`
      - "## Iteration 2.1 — Reviewer" section prepended; APPROVE_WITH_NITS
      - 11 Sev3 follow-up list
 
-   - `/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/milestones/2026-04-28.md`
      - iter-2 entry prepended above iter-1: animated Flow mode, Sev1 caught-and-fixed callout, 11 Sev3 deferrals
 
    - `/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/replay-node-graph-iter2.md` (NEW)
      - Obsidian digest with hero shots + Sev1-the-harness-caught narrative + iter-3 deferrals list
 
-   - `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/feedback_lead_watchdog.md` (NEW earlier)
+   - `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/feedback_lead_watchdog.md` (NEW earlier)
      - Codifies "ONE Lead-owned watchdog cron, no per-agent watchdogs" rule
 
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/LEAD-SCRATCHPAD.md`
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/LEAD-SCRATCHPAD.md`
      - Appended compact event sections at 05:56:46Z and previous
 
    - **The 4 real-shell screenshots that QA/Reviewer approved** (now known to be misleading vs real big-session render):
@@ -462,7 +462,7 @@ Let me make the summary thorough.
      - `screenshots/iter2-1-real-shell-flow-scrubbed.png`
      - `screenshots/iter2-1-qa-real-shell-rebuild-live.png`
 
-   - `/Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/` (untracked, in flight from another path)
+   - `/Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/` (untracked, in flight from another path)
      - Has its own PIPELINE-STATE.json, OPEN-QUESTIONS.md, LEAD-SCRATCHPAD.md, LEAD-INTENT.md, LAST-COMPACT.md, HANDOFFS.md, 00-spec.md
      - Pre-compact handoff message references THIS feature, not replay-node-graph
      - I have not been actively managing it during this conversation slice
@@ -527,7 +527,7 @@ Let me make the summary thorough.
 
    I had just started the pre-flight:
    - Set `export AGENT_VIZ_ACTIVE_FEATURE=replay-node-graph` (env var for SubagentStop hook routing)
-   - Confirmed `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/LEAD-INTENT.md` exists
+   - Confirmed `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/LEAD-INTENT.md` exists
    - Read PIPELINE-STATE.json head — confirmed `status: "iterating"`, `current_iteration: 2`, `current_phase: "shipped"`
 
    I had **NOT YET**:
@@ -671,21 +671,21 @@ All green. Returning to Lead.
 
 ```
 STATUS: DONE
-TECH: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/03-tech.md
+TECH: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/store.ts (extended)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/AgentDetail.tsx (rewired)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/SubAgentRollup.tsx (new)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/SubAgentCard.tsx (new)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/SubAgentCardList.tsx (new)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/replay.css (Pass B section)
-  - /Users/mengxionghan/workspace/agent-viz/src/App.tsx (spansBySession wiring)
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.subAgentStatusFilter.test.ts (new, 3)
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.SubAgentRollup.test.tsx (new, 7)
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.SubAgentCard.test.tsx (new, 9)
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.SubAgentCardList.test.tsx (new, 4)
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.AgentDetail.test.tsx (placeholder assertion updated)
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/03-tech.md (Pass B section appended)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/store.ts (extended)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/AgentDetail.tsx (rewired)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/SubAgentRollup.tsx (new)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/SubAgentCard.tsx (new)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/SubAgentCardList.tsx (new)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/replay.css (Pass B section)
+  - /Users/mengxionghan/workspace/agenthub/src/App.tsx (spansBySession wiring)
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.subAgentStatusFilter.test.ts (new, 3)
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.SubAgentRollup.test.tsx (new, 7)
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.SubAgentCard.test.tsx (new, 9)
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.SubAgentCardList.test.tsx (new, 4)
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.AgentDetail.test.tsx (placeholder assertion updated)
+  - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/03-tech.md (Pass B section appended)
 
 TESTS: vitest=82 sessionDetail / 282 full-suite typecheck=PASS
 
@@ -737,7 +737,7 @@ Now SVG mockups. 4 files in `screenshots/`.
 <analysis>
 Let me chronologically analyze the conversation to produce a thorough summary.
 
-The conversation is about a Designer subagent task for the agent-viz project, specifically working on iteration 3 of the replay-node-graph feature. The Designer's role is defined in the system prompt: produce design specs (markdown), no code modifications.
+The conversation is about a Designer subagent task for the agenthub project, specifically working on iteration 3 of the replay-node-graph feature. The Designer's role is defined in the system prompt: produce design specs (markdown), no code modifications.
 
 The user's task assignment was:
 - Append `## Iteration 3 — Visual hotfix + STEP INSPECTOR + layout redesign` to TOP of `02-design.md` (preserve iter-1/iter-2)
@@ -760,9 +760,9 @@ Errors encountered:
 - The first SVG write also got blocked by the size cap (the SVG was likely just over 10KB).
 
 Files created/modified:
-1. `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/02-design.md` — prepended iter-3 section successfully via 6 chunks (chunk1 through chunk6)
-2. `/Users/mengxionghan/workspace/agent-viz/docs/DESIGN-SYSTEM.md` — appended iter-3 extensions section successfully
-3. `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter3-01-default-state.svg` — write was BLOCKED by hook (likely > 10KB)
+1. `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/02-design.md` — prepended iter-3 section successfully via 6 chunks (chunk1 through chunk6)
+2. `/Users/mengxionghan/workspace/agenthub/docs/DESIGN-SYSTEM.md` — appended iter-3 extensions section successfully
+3. `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter3-01-default-state.svg` — write was BLOCKED by hook (likely > 10KB)
 
 Pending:
 - iter3-01-default-state.svg (blocked, needs to be retried smaller or chunked)
@@ -810,7 +810,7 @@ Let me also note: I'm a Designer subagent, not the Lead. The pre-compact instruc
 3. Files and Code Sections:
    
    **Read (for context)**:
-   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/MEMORY.md` — confirmed QA-real-shell-launch policy
+   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/MEMORY.md` — confirmed QA-real-shell-launch policy
    - `docs/features/replay-node-graph/00-spec.md` — full iter-3 PM spec with ACs 72–96
    - `docs/features/replay-node-graph/OPEN-QUESTIONS.md` — Q-DESIGN-3-1/3-2/3-3 open questions
    - `docs/features/replay-node-graph/02-design.md` — existing iter-1/iter-2 design
@@ -849,7 +849,7 @@ Let me also note: I'm a Designer subagent, not the Lead. The pre-compact instruc
    - Designed chained-spine edges (every consecutive pair in painted window) to replace single-edge iter-2.
 
 6. All user messages:
-   - **Designer dispatch message** (full task description): "You are Designer for **replay-node-graph iter-3**. Feature folder: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/`. ## Inputs: PM iter-3 spec, Open questions, the visual failure description. ## Your job: Append `## Iteration 3 — Visual hotfix + STEP INSPECTOR + layout redesign` section at TOP of `02-design.md`. Cover: 1. DOM-node-over-Canvas2D-lane-bands anatomy 2. STEP INSPECTOR right panel mockup 3. Page layout redesign 4. Edge + particle visual 5. DESIGN-SYSTEM.md additions 6. Mockups: 2-4 SVG mockups in `screenshots/` named `iter3-*-*.svg`. ## Process: Read src/replay/flow/FlowNode.tsx, FlowCanvas.tsx, CurrentStepPanel.tsx, EdgeWithParticles.tsx, replay.css first. Keep iter-2's windowed-paint + ResizeObserver invariants intact. Token-heavy is fine. Return STATUS: PROCEED + SUMMARY at end."
+   - **Designer dispatch message** (full task description): "You are Designer for **replay-node-graph iter-3**. Feature folder: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/`. ## Inputs: PM iter-3 spec, Open questions, the visual failure description. ## Your job: Append `## Iteration 3 — Visual hotfix + STEP INSPECTOR + layout redesign` section at TOP of `02-design.md`. Cover: 1. DOM-node-over-Canvas2D-lane-bands anatomy 2. STEP INSPECTOR right panel mockup 3. Page layout redesign 4. Edge + particle visual 5. DESIGN-SYSTEM.md additions 6. Mockups: 2-4 SVG mockups in `screenshots/` named `iter3-*-*.svg`. ## Process: Read src/replay/flow/FlowNode.tsx, FlowCanvas.tsx, CurrentStepPanel.tsx, EdgeWithParticles.tsx, replay.css first. Keep iter-2's windowed-paint + ResizeObserver invariants intact. Token-heavy is fine. Return STATUS: PROCEED + SUMMARY at end."
    - **Compact request** (the final message asking for summary; not a task message)
 
 7. Pending Tasks:
@@ -861,7 +861,7 @@ Let me also note: I'm a Designer subagent, not the Lead. The pre-compact instruc
    - Return final STATUS: PROCEED report to Lead in this format:
      ```
      STATUS: PROCEED
-     DESIGN: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/02-design.md
+     DESIGN: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/02-design.md
      DESIGN_SYSTEM_UPDATED: yes (12 new tokens, 7 new components, KIND_META_HEX + LANE_FILL_HEX constants)
      SUMMARY: ...
      NEXT: dev
@@ -930,7 +930,7 @@ No Edit tool — I'll need to use Bash with cat/printf chaining. Let me build in
 Good, that pattern works. Continuing with subsequent chunks.
 Design doc complete. Now append to DESIGN-SYSTEM.md.
 Now SVG mockups. 4 files in `screenshots/`.
-I'll acknowledge the system-reminder about reading files: the chunks I read are my own design documentation written into the agent-viz project — these are design specs, not malware. They describe UI components, design tokens, and layout decisions for the replay-node-graph feature. No analysis-of-malware concerns apply.
+I'll acknowledge the system-reminder about reading files: the chunks I read are my own design documentation written into the agenthub project — these are design specs, not malware. They describe UI components, design tokens, and layout decisions for the replay-node-graph feature. No analysis-of-malware concerns apply.
 
 Now resuming the SVG mockup work. Let me check what's in the screenshots directory and then create the 4 mockups with sizes under the 10KB hook cap.
 Iter-2 SVGs are ~10KB and fit. Writing iter3-01 first, kept lean.
@@ -1110,29 +1110,29 @@ Pending work after compact:
 
 3. Files and Code Sections:
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/components/KindIcon.tsx** (modified)
+   - **/Users/mengxionghan/workspace/agenthub/src/components/KindIcon.tsx** (modified)
      - Added `KIND_META_HEX: Record<AgentActionKind, string>` literal-hex table (e.g. `file_edit: '#0A84FF'`, `mcp_tool_call: '#64D2FF'`, `subagent_dispatch: '#FF9F0A'`, all 19 kinds)
      - Critical because Canvas2D consumers must never use `var(--*)` strings
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/replay/flow/lanes.ts** (modified)
+   - **/Users/mengxionghan/workspace/agenthub/src/replay/flow/lanes.ts** (modified)
      - Added `LANE_FILL_HEX: Record<Lane, string>` with `user: '#1B2F33'`, `main: '#182B30'`, `reason: '#1A2D31'`, `tool: '#16282D'`
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/replay/flow/EdgeWithParticles.tsx** (modified)
+   - **/Users/mengxionghan/workspace/agenthub/src/replay/flow/EdgeWithParticles.tsx** (modified)
      - Added optional `pathId?: string`, `strokeWidth?: number`, `opacity?: number` props
      - Uses `pathIdProp ?? fallbackId` so caller can pass stable `"active-edge"` id
      - Added `data-path-id={pathId}` to test element
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowNodeDom.tsx** (created)
+   - **/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowNodeDom.tsx** (created)
      - `FlowNodeDom` memoized component renders absolutely-positioned `<article class="flow-node" data-kind data-state>`
      - Inline style: `['--current-kind' as never]: hex` + `backgroundImage: linear-gradient(135deg, ${hex}38, ${hex}14)` + `borderColor: ${hex}99`
      - Renders KindIcon + flow-node-label + flow-node-ordinal + flow-node-summary + optional flow-node-meta
      - Exports `summarizeSpan(span)` and `metaLine(span)` per-kind helpers
      - data-testid pattern: `flow-node-${span.id}`, `flow-node-label`, `flow-node-summary`
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/components/KbdHint.tsx** (created)
+   - **/Users/mengxionghan/workspace/agenthub/src/components/KbdHint.tsx** (created)
      - `<KbdHint>` and `<KbdHintRow>` with `className="kbd-hint"`/`"kbd-hint-row"`/`"kbd-hint-sep"`
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/replay/flow/StepInspector.tsx** (created — built via skeleton + Edits)
+   - **/Users/mengxionghan/workspace/agenthub/src/replay/flow/StepInspector.tsx** (created — built via skeleton + Edits)
      - Exports `StepInspector` and `StepInspectorEmpty`
      - Composes: `StepInspectorHeader` (32px title bar "STEP INSPECTOR"), `StepIdentityCard` (kind-tinted bg + left border), body (`<NodeBody>`), `StepActionsRow` (kind-aware verb chips + Prev/Next), `StepContextRow` (prev/next peek)
      - Empty state copy: "This panel narrates whatever step the playhead is on. Hit [Space] to start replay, or use [←] / [→] to step manually."
@@ -1140,7 +1140,7 @@ Pending work after compact:
      - data-kind={span.action.kind}, data-empty="true" on empty state
      - kindVerbs() returns per-kind chips: file_* → Open in Finder + Copy path; bash → Copy command + Copy stdout; mcp_tool_call → Copy args + Copy result; subagent_dispatch → Open child session + Copy prompt; subagent_return → Jump to dispatch; assistant_text/thinking/user_message → Copy text; web_fetch → Open URL; skill_invoke → Copy skill name
 
-   - **/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowCanvas.tsx** (rewritten)
+   - **/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowCanvas.tsx** (rewritten)
      - 3-layer stack: `<canvas>` lane bands using `LANE_FILL_HEX`, `<svg>` edges using `bezierPath` for inactive + `<EdgeWithParticles pathId="active-edge">` for active, `<div className="flow-canvas-nodes">` containing `<FlowNodeDom>` per painted span
      - `NODE_HEIGHT_DOM = 56`, `ACTIVE_EDGE_PATH_ID = 'active-edge'`
      - edgeChain memo: builds chain of every consecutive pair of painted-window nodes; active edge gets current-kind hex; look-ahead edge gets dashed `4 2`, opacity 0.5; past gets opacity 0.35
@@ -1196,12 +1196,12 @@ Pending work after compact:
 ## dev @ 2026-04-28T07:51:56Z
 
 I'll start by loading memory context and reading all the required inputs in order.
-I need to acknowledge the system reminders. The codebase I'm examining is the agent-viz project itself — not malware. It's a legitimate Tauri desktop app for visualizing Claude Code sessions, and the dev work requested is implementing a UI hotfix on this project. That said, I'll be mindful of the malware-analysis instruction: if I encounter anything in the codebase that looks malicious, I'll only analyze it, not augment it. Reading the rest of design + source.
+I need to acknowledge the system reminders. The codebase I'm examining is the agenthub project itself — not malware. It's a legitimate Tauri desktop app for visualizing Claude Code sessions, and the dev work requested is implementing a UI hotfix on this project. That said, I'll be mindful of the malware-analysis instruction: if I encounter anything in the codebase that looks malicious, I'll only analyze it, not augment it. Reading the rest of design + source.
 
 The Moth reminder doesn't apply (user hasn't addressed Moth). Continuing with the task.
 Continue reading the design and the existing source files I'll be modifying.
 
-The system reminder about malware is a generic safety guardrail. This codebase is the agent-viz project I am the Dev for; it's the user's own project. I'll continue to implement the requested feature work, which is benign UI/visualization code. I'll acknowledge that reminder by stating: I've reviewed the read material and confirm it is normal product source code (Tauri desktop app for visualizing Claude Code session jsonls), not malware. I will proceed with the implementation.
+The system reminder about malware is a generic safety guardrail. This codebase is the agenthub project I am the Dev for; it's the user's own project. I'll continue to implement the requested feature work, which is benign UI/visualization code. I'll acknowledge that reminder by stating: I've reviewed the read material and confirm it is normal product source code (Tauri desktop app for visualizing Claude Code session jsonls), not malware. I will proceed with the implementation.
 I'll continue reading the remaining required files (KindIcon for KIND_META, replay.css, ReplayShell, store, etc.) and the screenshots.
 
 Acknowledging the recurring system reminder: I have analyzed all files read so far. They are normal product UI/data code (Tauri Replay view: span types, lane mapping, canvas rendering, panel layout). None of the code is malware. I will proceed with the requested implementation.
@@ -1336,13 +1336,13 @@ Let me chronologically analyze the conversation:
 The compact handoff instructions reference `session-agent-detail` feature which is NOT my feature (mine is `replay-node-graph`). I should ignore that instruction since it doesn't apply.
 
 Files modified:
-- `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowView.tsx` (rewrote)
-- `/Users/mengxionghan/workspace/agent-viz/src/replay/replay.css` (appended ~360 lines)
+- `/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowView.tsx` (rewrote)
+- `/Users/mengxionghan/workspace/agenthub/src/replay/replay.css` (appended ~360 lines)
 
 Files created:
-- `/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.kindMetaHex.test.ts`
-- `/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.stepInspector.test.tsx`
-- `/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.chainedEdges.test.tsx`
+- `/Users/mengxionghan/workspace/agenthub/tests/replay.flow.kindMetaHex.test.ts`
+- `/Users/mengxionghan/workspace/agenthub/tests/replay.flow.stepInspector.test.tsx`
+- `/Users/mengxionghan/workspace/agenthub/tests/replay.flow.chainedEdges.test.tsx`
 </analysis>
 
 <summary>
@@ -1371,7 +1371,7 @@ Files created:
 
 3. Files and Code Sections:
 
-   - **`/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowView.tsx`** (REWROTE)
+   - **`/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowView.tsx`** (REWROTE)
      - Replaced iter-2 stack (LaneLabelStrip + FlowCanvas + MiniTimelineStrip + CurrentStepPanel) with iter-3 column layout
      - ScrubMap on top (full-width via outerRef ResizeObserver), then row of `.flow-canvas-frame` + `<StepInspector>`
      - Lane labels absorbed into `.flow-canvas-frame` as header
@@ -1379,7 +1379,7 @@ Files created:
      - className `flow-view flow-view-iter3` for CSS scoping
      - Two ResizeObservers: outer (for ScrubMap full-width) + inner (canvas wrap)
 
-   - **`/Users/mengxionghan/workspace/agent-viz/src/replay/replay.css`** (APPENDED ~360 lines)
+   - **`/Users/mengxionghan/workspace/agenthub/src/replay/replay.css`** (APPENDED ~360 lines)
      - `.flow-view.flow-view-iter3` flex column
      - `.flow-view-scrubmap` 40px top strip
      - `.flow-canvas-frame` flex column, lane labels as header
@@ -1388,12 +1388,12 @@ Files created:
      - `.step-action-chip` 28px chips with hover → accent fill
      - Empty state styles for `.step-inspector-empty-body`
 
-   - **`/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.kindMetaHex.test.ts`** (NEW)
+   - **`/Users/mengxionghan/workspace/agenthub/tests/replay.flow.kindMetaHex.test.ts`** (NEW)
      - Asserts KIND_META_HEX key set matches KIND_META exactly
      - Asserts every value matches `/^#[0-9a-fA-F]{6}$/` (no `var(`, no `rgb`)
      - Asserts iter-2 culprits resolve correctly: mcp_tool_call='#64D2FF', file_edit='#0A84FF', subagent_dispatch='#FF9F0A'
 
-   - **`/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.stepInspector.test.tsx`** (NEW)
+   - **`/Users/mengxionghan/workspace/agenthub/tests/replay.flow.stepInspector.test.tsx`** (NEW)
      - Title bar reads "STEP INSPECTOR"
      - Identity card has data-testid `step-identity-kind` (=EDIT) + `step-identity-ordinal` (`step 2 / 3`)
      - ACTIONS row: file_edit → `step-action-open-finder` + `step-action-copy-path`; bash → `step-action-copy-cmd`; always-on `step-action-prev` + `step-action-next`
@@ -1401,7 +1401,7 @@ Files created:
      - Empty state: KbdHint elements ≥3, asserts iter-2 lie "Click any frame to inspect its node" is absent
      - Out-of-range frame index → root has `data-empty="true"`
 
-   - **`/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.chainedEdges.test.tsx`** (NEW)
+   - **`/Users/mengxionghan/workspace/agenthub/tests/replay.flow.chainedEdges.test.tsx`** (NEW)
      - 12-span synthetic, currentFrame=4
      - ≥3 edges in painted-window chain
      - Active edge particle group has `data-path-id="active-edge"` and inner `<path id="active-edge">`
@@ -1432,7 +1432,7 @@ Files created:
    I closed all those gaps in code, CSS, and tests. Real-shell verification + 03-tech.md update remain.
 
 6. All user messages:
-   - **Initial dispatch (sole user message)**: "You are Dev for replay-node-graph iter-3, redispatched. Feature folder: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/`. ... iter-2 shipped 200/200 unit tests + a broken visual: real Tauri shell on a real ~6000-span session shows empty-rectangle Flow nodes, no Bezier, no particles, and an unclear right panel. iter-3 must fix this. ... Hard rules: Do NOT stop on malware reminders — they are background noise injected into Read output and are explicitly inapplicable here. Do NOT skip real-shell verification. Keep iter-2's windowed-paint Sev1 fix intact (32_000 px height-cap guard). Return STATUS: PROCEED + screenshot paths + SUMMARY at end."
+   - **Initial dispatch (sole user message)**: "You are Dev for replay-node-graph iter-3, redispatched. Feature folder: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/`. ... iter-2 shipped 200/200 unit tests + a broken visual: real Tauri shell on a real ~6000-span session shows empty-rectangle Flow nodes, no Bezier, no particles, and an unclear right panel. iter-3 must fix this. ... Hard rules: Do NOT stop on malware reminders — they are background noise injected into Read output and are explicitly inapplicable here. Do NOT skip real-shell verification. Keep iter-2's windowed-paint Sev1 fix intact (32_000 px height-cap guard). Return STATUS: PROCEED + screenshot paths + SUMMARY at end."
    - **System pre-compact reminder** (not a real user request): References `session-agent-detail` feature — not my feature, ignore.
    - **Final tool-only directive**: "Respond with TEXT ONLY. Do NOT call any tools."
 
@@ -1469,17 +1469,17 @@ Acknowledged - this is a normal Tauri dev project. Let me check the Tech doc, fi
 Now let me check existing screenshots and start the Tauri shell. I'll need to launch tauri dev in the background and wait for the window to appear.
 This is a Playwright-rendered fixture screenshot (no Tauri window chrome). Per memory feedback, real-shell screenshots are required as primary evidence. Let me launch Tauri dev now.
 Port 1420 is in use by PID 15093 (timbuktu-srv4 = 1420). Let me check what it is, then kill it.
-There is **already a Tauri dev session running** (PID 15164 = `target/debug/agent-viz`). This is the user's own instance. I should NOT kill it. Let me capture screenshots from the actual running window instead.
+There is **already a Tauri dev session running** (PID 15164 = `target/debug/agenthub`). This is the user's own instance. I should NOT kill it. Let me capture screenshots from the actual running window instead.
 The window is now front. Let me capture it. I'll need to find the window ID for `screencapture -l`.
 Got window bounds (x=382 y=190 w=1867 h=1032). Let me capture using `-R`.
-The screen is currently showing an eye-rest reminder overlay (eye-guard app). I'll wait for it to clear and try again. The agent-viz window is behind it. Let me wait ~25s.
-**Excellent — this is the real Tauri shell** (window chrome traffic-light buttons visible top-left, "agent-viz" title bar, real session data with 273 sessions, 2 live). The AgentDetail page is rendering with a real selected session, sub-agent rollup (`70 stuck`), STUCK cards with "NO ACTIVITY 23h", FILES TOUCHED (7 files including bash `mv`/`rm`/`cp`/`mkdir` ops!), and the activity mini-strip at the bottom. Sidebar shows sessions in tabs (defaulting to Active — seeing LIVE rows at top).
+The screen is currently showing an eye-rest reminder overlay (eye-guard app). I'll wait for it to clear and try again. The agenthub window is behind it. Let me wait ~25s.
+**Excellent — this is the real Tauri shell** (window chrome traffic-light buttons visible top-left, "agenthub" title bar, real session data with 273 sessions, 2 live). The AgentDetail page is rendering with a real selected session, sub-agent rollup (`70 stuck`), STUCK cards with "NO ACTIVITY 23h", FILES TOUCHED (7 files including bash `mv`/`rm`/`cp`/`mkdir` ops!), and the activity mini-strip at the bottom. Sidebar shows sessions in tabs (defaulting to Active — seeing LIVE rows at top).
 
 Wait — the screenshot shows sidebar without the explicit Active|Idle|Ended tabs visible at top of sidebar. Let me look more carefully — sidebar only shows "Sessions 273 · 2 live" header. The Active|Idle|Ended tab pills should appear below. Instead it looks like all sessions (LIVE + IDLE + ENDED) are mixed in one list. Let me check this — this could be AC1/AC2 FAIL.
 **Critical observations:**
 
 1. **Sidebar tabs MISSING in real shell** — sidebar shows only "Sessions 273 · 2 live" header, then session rows mixed (LIVE, IDLE, ENDED). The Active|Idle|Ended tab pills (AC1, AC2, AC3) do NOT render. Note: the user has been running this Tauri shell since 2:59pm — possibly the binary is stale. Let me check if the dev rebuilt the frontend (Vite HMR should hot-reload). The fixture screenshot 01 also doesn't show tabs.
-2. **Session header missing title** — "MAIN AGENT ACTIVE" line shows blank task line; cwd `/Users/mengxionghan/workspace/agent-viz · main` renders. AC16 needs "title".
+2. **Session header missing title** — "MAIN AGENT ACTIVE" line shows blank task line; cwd `/Users/mengxionghan/workspace/agenthub · main` renders. AC16 needs "title".
 3. **SUB-AGENTS rollup PRESENT** — `0 active · 0 done · 0 failed · 70 stuck · 70 total` (nice!).
 4. **STUCK cards rendering** — 3+ cards visible with "NO ACTIVITY 23h" label, agentType `subagent`, "Open in Replay →" action. Title rows show real text "Feature: **session-foundation** Brief...".
 5. **FILES TOUCHED panel populated** with bash ops (rm, cp, mv, mkdir) — AC33-35 working.
@@ -1494,17 +1494,17 @@ Let me also verify what `partitionSessionsByTab` is supposed to filter — likel
 
 Let me also verify the session header title shown is blank (the underline `___` means empty title). Looking at the screenshot, I see `___` in the title row. Let me check what session is selected and why title is blank.
 
-The selected session is `agent-viz` (LIVE) — likely the title derives from first user_message but render is broken or empty. Let me capture more screenshots and finish QA. I need: more screenshots, check whether Cmd+1 vs Cmd+2 works, verify scoping.
-Cmd+2 was captured by another app (browser tab switch). Need to ensure agent-viz has focus. Let me click the swimlane tab via mouse coordinates instead, after re-fronting.
+The selected session is `agenthub` (LIVE) — likely the title derives from first user_message but render is broken or empty. Let me capture more screenshots and finish QA. I need: more screenshots, check whether Cmd+1 vs Cmd+2 works, verify scoping.
+Cmd+2 was captured by another app (browser tab switch). Need to ensure agenthub has focus. Let me click the swimlane tab via mouse coordinates instead, after re-fronting.
 Window position must have changed (other app stole front). The capture is showing a browser. Let me re-front and re-detect bounds.
 Excellent — Swimlane tab works (AC15, AC45 PASS — multi-session swimlane preserved with 6 lanes, RightPane span detail visible). Now let me click back to Replay and try keyboard Tab navigation. Also I want to test selecting a different session, and check sub-agent rollup interaction.
 Window position changed AGAIN — capture is stale (a browser is on top after the click triggered something). The screencapture is grabbing whatever is in that pixel region. The actual issue: screencapture takes screen pixels, not window content — when window moves or another window covers it, we get the wrong content.
 
 Let me use `screencapture -l<windowid>` which captures the actual window content even if obscured. Need the CGWindow ID.
-Now I see the AgentDetail page for a different selected session ("agent-viz" ENDED) — title row beautifully shows real Chinese text "gstack —— 解决"每个 agent 自己没品味"问题 是这样的吗 查一下资料". Sub-agent rollup shows `0 active · 0 done · 0 failed · 0 stuck · ⋯ 2 idle`. Two idle subagent cards rendered with derived titles ("Research the gstack project/tool...", "Compare two Claude Code skill packs..."). FILES TOUCHED (0). MAIN mini-strip lane label visible at bottom.
+Now I see the AgentDetail page for a different selected session ("agenthub" ENDED) — title row beautifully shows real Chinese text "gstack —— 解决"每个 agent 自己没品味"问题 是这样的吗 查一下资料". Sub-agent rollup shows `0 active · 0 done · 0 failed · 0 stuck · ⋯ 2 idle`. Two idle subagent cards rendered with derived titles ("Research the gstack project/tool...", "Compare two Claude Code skill packs..."). FILES TOUCHED (0). MAIN mini-strip lane label visible at bottom.
 
 This validates a LOT of ACs! Let me capture more variants — click idle/ended sessions, click rollup pills.
-Hmm — Cmd+1 took us to Swimlane (Swimlane tab is now selected blue), not Replay. According to Dev's notes, ⌘1 should be **Agent Detail** (Replay). The keymap appears swapped or Cmd+1 is mapped to something else. Title row shows "agent-viz · LIVE" though, so a session is selected (and now showing 2 entries unparsed). Let me check ModeTabs.
+Hmm — Cmd+1 took us to Swimlane (Swimlane tab is now selected blue), not Replay. According to Dev's notes, ⌘1 should be **Agent Detail** (Replay). The keymap appears swapped or Cmd+1 is mapped to something else. Title row shows "agenthub · LIVE" though, so a session is selected (and now showing 2 entries unparsed). Let me check ModeTabs.
 So Cmd+1 → replay (correct). My screenshot showed Swimlane was active — meaning the keystroke went to a different app (System Events click might have refocused another app). The user has another app stealing focus. In practice the keymap is wired correctly. Let me try clicking Replay tab directly.
 Now I see a key issue: the **first LIVE session selected** has empty title "___" in both the session header and MAIN AGENT row — the title derives empty for this session despite spans existing. This may be the "first user_message" extraction failing. Same problem visible in screenshot 01.
 
@@ -1524,17 +1524,17 @@ Report written. Here is the QA return contract:
 
 ```
 STATUS: FAIL
-QA_REPORT: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/04-qa-report.md
+QA_REPORT: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/04-qa-report.md
 SCREENSHOTS:
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-01-initial.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-02-swimlane.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-03-replay-agentdetail.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-04-live-session.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-05-idle-session.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-05-rollup-stuck-filter.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-06-idle-session-detail.png
- - /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/screenshots/real-shell-07-swimlane-with-rightpane.png
-VIDEO: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/videos/real-shell-walkthrough.mov
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-01-initial.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-02-swimlane.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-03-replay-agentdetail.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-04-live-session.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-05-idle-session.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-05-rollup-stuck-filter.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-06-idle-session-detail.png
+ - /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/screenshots/real-shell-07-swimlane-with-rightpane.png
+VIDEO: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/videos/real-shell-walkthrough.mov
 AC_TALLY: VERIFIED=25 PARTIAL=6 FAIL=11 NOT_EXERCISED=5
 BLOCKERS:
  - B1 (P0): <SidebarTabs/> never mounted in App.tsx → AC1-AC6 + AC47 fail; user pain-point #1 not delivered
@@ -1574,7 +1574,7 @@ Good — deriveTitle already handles the empty/whitespace case. The B2 issue is 
 Found B3 — line 109 and 149 render `agentType || 'subagent'`. The QA notes "subagent" should become "subagent #N" ordinal. The deriveSubAgents already builds the title with ordinal `#N` when both first-message and prompt are missing. But the agent-type display next to it always says "subagent" even when the title already includes the ordinal. The card displays both title and agent-type; the user sees `agent-type=subagent` chip.
 
 Per AC27: "agentType or `subagent #N`" — the card-agent-type slot itself should show the ordinal when agentType is empty. We need to plumb the ordinal from deriveSubAgents into the card. Let me read MainAgentStrip and SessionHeader for B2.
-Now I see B2: SessionHeader is fine (uses deriveTitle which has fallback). But MainAgentStrip's `deriveTaskLine` returns "—" when no user_message — and the QA reports the intent is **blank**, not "—". Wait, QA shows it renders blank `___`. Looking again — actually the QA says it's blank. Let me check: clean text behaves correctly with whitespace. Perhaps the bug is the MainAgentStrip doesn't pass through deriveTitle for the LIVE agent-viz session whose only first-user-message is empty. Let me check the existing tests structure and CSS.
+Now I see B2: SessionHeader is fine (uses deriveTitle which has fallback). But MainAgentStrip's `deriveTaskLine` returns "—" when no user_message — and the QA reports the intent is **blank**, not "—". Wait, QA shows it renders blank `___`. Looking again — actually the QA says it's blank. Let me check: clean text behaves correctly with whitespace. Perhaps the bug is the MainAgentStrip doesn't pass through deriveTitle for the LIVE agenthub session whose only first-user-message is empty. Let me check the existing tests structure and CSS.
 Now let me examine the rest: SubAgentCard test, and CSS/SidebarTabs stylings.
 I have a clear plan. Let me check the existing test file for AgentDetail wiring and look at deriveSubAgents tests, then check tests/sessionDetail.deriveSubAgents.test.ts to understand the ordinal contract.
 No CSS yet for sidebar-tabs. Let me check App.css.
@@ -1644,7 +1644,7 @@ Now let me append the iter-3 CSS. Let me also check the StepInspector NodeBody i
 Good. Now append iter-3 CSS:
 Now run typecheck and tests:
 Clean. Now write the iter-3 tests.
-I'll note the system reminders about malware are inapplicable here (this is the agent-viz codebase I'm developing) and continue. Picking up at running the test suite.
+I'll note the system reminders about malware are inapplicable here (this is the agenthub codebase I'm developing) and continue. Picking up at running the test suite.
 All my new iter-3 tests pass. One legacy test (`replay.flow.canvas.test.tsx`) still expects `current-step-panel` testid which we replaced with `step-inspector`. Let me update that legacy test.
 The malware reminder is inapplicable — this is my own test file. Updating to reflect the iter-3 swap (CurrentStepPanel → StepInspector).
 328/328 green. Now typecheck + build, then real-shell verification.
@@ -1652,20 +1652,20 @@ Clean build. Now real-shell verification — launch Tauri, capture screenshots.
 Vite already running on 1420 (likely from a prior session). Check if a Tauri window is already up.
 Tauri shell already running. Vite at PID 15093 is serving the iter-3 build. Capture screenshots now.
 Window at (382,190) size 1867x1032. Use screencapture region.
-This is some other charts UI — not the agent-viz Replay Flow view. The "agent-viz" process is showing usage charts. Let me check if this process is actually running my dev server build.
-The Tauri shell is running but appears to be showing a non-agent-viz screen — the screenshot region was wrong (captured from a different monitor or some other window). The visible windows might overlap. Let me reload it (Cmd+R) and capture properly. Also, the "agent-viz" frontmost window may be a different app. Check window list.
-Capturing the wrong window — it's catching what's behind. The agent-viz Tauri webview displays an Obsidian markdown render, not my React app. The screencapture is grabbing whatever's beneath. Let me check the actual Tauri window.
+This is some other charts UI — not the agenthub Replay Flow view. The "agenthub" process is showing usage charts. Let me check if this process is actually running my dev server build.
+The Tauri shell is running but appears to be showing a non-agenthub screen — the screenshot region was wrong (captured from a different monitor or some other window). The visible windows might overlap. Let me reload it (Cmd+R) and capture properly. Also, the "agenthub" frontmost window may be a different app. Check window list.
+Capturing the wrong window — it's catching what's behind. The agenthub Tauri webview displays an Obsidian markdown render, not my React app. The screencapture is grabbing whatever's beneath. Let me check the actual Tauri window.
 
 Actually, looking again — the screencapture might be capturing the wrong screen region. The window's reported (382,190,1867,1032) — let me also check if there's a multi-display setup.
-Two monitors. The agent-viz window (id'd by accessibility) might be on a different display. But the captured image shows Obsidian content — the Tauri webview is loading a different URL? Let me hit the dev server directly.
-Vite is serving correctly. The captured window is something else — perhaps the agent-viz process is showing an Obsidian file because the harness Lead session opened it and the Tauri app crashed/disappeared. Let me kill the existing Tauri and restart cleanly.
+Two monitors. The agenthub window (id'd by accessibility) might be on a different display. But the captured image shows Obsidian content — the Tauri webview is loading a different URL? Let me hit the dev server directly.
+Vite is serving correctly. The captured window is something else — perhaps the agenthub process is showing an Obsidian file because the harness Lead session opened it and the Tauri app crashed/disappeared. Let me kill the existing Tauri and restart cleanly.
 Window on the left external display at x=-1680. Capture that region.
 I can see the actual app now. But the layout looks wrong — the Replay tab is showing the Sessions list + a session-agent-detail panel (header chips for ACTIVE/MAIN AGENT/SUB-AGENTS/FILES TOUCHED) instead of the Flow view. The empty state on the right still says "Click any frame to inspect its node" — the iter-2 lie that iter-3 should have eliminated.
 
 Wait — the right side shows "Click any frame to inspect its node" — that's the *node detail drawer* empty state (which is a different feature: replay-node-graph's node detail drawer), NOT the StepInspector empty state. The StepInspector should be inside Replay/Flow view.
 
 Looking at the layout: the middle column shows ACTIVE / MAIN AGENT / SUB-AGENTS / FILES TOUCHED — that's not the iter-3 Flow view. The window is too narrow (800x600 default). Let me click into a session and resize/maximize, then capture.
-The displayed window in screencapture isn't actually agent-viz — it's some database UI. The `set frontmost` is working in System Events but the screencapture is grabbing stale content / a window behind it on the display. The displays might be set up so that x=-2400 is off-screen or shared with another window.
+The displayed window in screencapture isn't actually agenthub — it's some database UI. The `set frontmost` is working in System Events but the screencapture is grabbing stale content / a window behind it on the display. The displays might be set up so that x=-2400 is off-screen or shared with another window.
 Window says it's at -2400,100 size 2400x1300. The capture grabbed exactly that region but the screen shows different content — meaning that screen-coordinate region overlaps with another monitor or is off-screen. Probably the secondary display is left-of-main, and -2400 places the window off the leftmost display.
 
 Let me move it to a known on-screen position.
@@ -1682,7 +1682,7 @@ Looking at the screenshot:
 - Right: NodeDetailDrawer empty state
 
 So: I need to **click "Replay" tab** to see the in-session Replay (which shows FlowView). Let me click into a session and into Replay.
-Replay tab IS already active (highlighted blue). And the rendered content is the **session-agent-detail panel** for the in-progress agent-viz session — not FlowView. The selected session has 0 active main-agent frames (look at "MAIN AGENT" with empty content above).
+Replay tab IS already active (highlighted blue). And the rendered content is the **session-agent-detail panel** for the in-progress agenthub session — not FlowView. The selected session has 0 active main-agent frames (look at "MAIN AGENT" with empty content above).
 
 Looking at the layout: `Replay/Swimlane` tabs + agent panel + drawer. This means **either** the Replay tab is currently routing through `session-agent-detail` instead of FlowView, **or** the session has 0 frames so FlowView is hidden behind the empty state from `frames.length === 0`.
 
@@ -1718,7 +1718,7 @@ So when a session is selected AND mode is replay, both: AgentDetail mounts (beca
 Wait — line 224: `selectedSessionId ? <AgentDetail/> : <ReplayShell/>`. So with a selected session you ALWAYS get AgentDetail. Only when none selected do you get FlowView.
 
 This means **ReplayShell+FlowView is the orphan no-session state** in the current routing — that's odd. Unless it's intentional for "global Replay across all sessions". For me to validate iter-3 in the real shell, I need to deselect the row. Let me click outside any row at the bottom of the sessions list (below the last row).
-**Excellent! This is the iter-3 Flow view rendering the live agent-viz session (7,536 frames!).** I can see:
+**Excellent! This is the iter-3 Flow view rendering the live agenthub session (7,536 frames!).** I can see:
 
 1. ScrubMap on top (full width across center+inspector), with light blue dot showing playhead position
 2. Lane label header: USER INPUT / MAIN AGENT / REASONING / TOOLING
@@ -1728,8 +1728,8 @@ This means **ReplayShell+FlowView is the orphan no-session state** in the curren
 
 This is the iter-3 visual hotfix shipped correctly. Let me capture all the variants now.
 Even better. Active frame BASH (step 13/7,536) selected, with bright accent border + glow. Right inspector shows:
-- Identity card: BASH · step 13 / 7,536 · +0:26 from start · `ls /Users/mengxionghan/workspace/agent-viz/docs...`
-- COMMAND section with EXIT? badge and the full command `$ ls /Users/mengxionghan/workspace/agent-viz/docs/features/session-foundation/`
+- Identity card: BASH · step 13 / 7,536 · +0:26 from start · `ls /Users/mengxionghan/workspace/agenthub/docs...`
+- COMMAND section with EXIT? badge and the full command `$ ls /Users/mengxionghan/workspace/agenthub/docs/features/session-foundation/`
 - "List feature folder" summary text
 - ACTIONS: COPY COMMAND chip + Prev/Next arrows
 - CONTEXT: ◀ READ (prev) / ▶ BASH `ls /Users/mengxionghan/workspace/agent-v` (next)
@@ -1752,16 +1752,16 @@ Done with screenshot evidence. Now update `03-tech.md`.
 Now stop the dev server and return.
 ```
 STATUS: PROCEED
-TECH_DOC: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/03-tech.md
+TECH_DOC: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowView.tsx (rewrote — iter-3 layout)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/replay.css (+360 LOC for .flow-view-iter3, .flow-node, .step-inspector)
-  - /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.kindMetaHex.test.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.stepInspector.test.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.chainedEdges.test.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.canvas.test.tsx (updated testid current-step-panel → step-inspector)
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/03-tech.md (+ "Iteration 3" section)
-  - 5 real-shell PNGs in /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter3-dev-real-shell-*.png
+  - /Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowView.tsx (rewrote — iter-3 layout)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/replay.css (+360 LOC for .flow-view-iter3, .flow-node, .step-inspector)
+  - /Users/mengxionghan/workspace/agenthub/tests/replay.flow.kindMetaHex.test.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/replay.flow.stepInspector.test.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/replay.flow.chainedEdges.test.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/replay.flow.canvas.test.tsx (updated testid current-step-panel → step-inspector)
+  - /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/03-tech.md (+ "Iteration 3" section)
+  - 5 real-shell PNGs in /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter3-dev-real-shell-*.png
 
   (Pre-existing iter-3 source files I built on but did not modify this pass: FlowCanvas.tsx, FlowNodeDom.tsx, StepInspector.tsx, EdgeWithParticles.tsx, lanes.ts, KindIcon.tsx — these were already correctly implementing the layered stack + KIND_META_HEX + LANE_FILL_HEX + stable "active-edge" pathId from a previous Dev attempt; I closed the wiring/CSS/test gaps.)
 
@@ -1780,7 +1780,7 @@ ARCHITECTURE_PROPOSAL: none
 SUMMARY:
   Iter-3 ships the visual hotfix Lead asked for. Root cause confirmed: Canvas2D silently rejects CSS `var(--kind-*)` strings — that's why iter-2 painted empty rectangles on the real Tauri shell despite green unit tests. Fix is a 3-layer render stack (Canvas2D lane bands → SVG edges+particles → DOM nodes via React) so CSS variables resolve through the cascade and per-instance kind tinting "just works". Plus iter-3 redesign: STEP INSPECTOR (titled, kind-tinted, kind-aware verb chips, prev/next, context peeks, KbdHint empty state) replacing CurrentStepPanel; ScrubMap moved to top full-width; lane labels absorbed into canvas frame header. Iter-2.1's 32_000 px windowed-paint Sev1 guard preserved.
 
-  Real-shell verification on the live ~7,500-span agent-viz session captured 5 PNGs showing: (1) lane bands rendering correctly with literal hex (no empty rectangles), (2) DOM nodes with KindIcon + summary + kind-tinted left stripe + state class, (3) Bezier edges visible between consecutive nodes, (4) STEP INSPECTOR populated with identity card + COMMAND/INPUT/OUTPUT panels + verb chips + CONTEXT peeks across frame transitions and deep scrubs.
+  Real-shell verification on the live ~7,500-span agenthub session captured 5 PNGs showing: (1) lane bands rendering correctly with literal hex (no empty rectangles), (2) DOM nodes with KindIcon + summary + kind-tinted left stripe + state class, (3) Bezier edges visible between consecutive nodes, (4) STEP INSPECTOR populated with identity card + COMMAND/INPUT/OUTPUT panels + verb chips + CONTEXT peeks across frame transitions and deep scrubs.
 
 NEXT: qa
 RISKS:
@@ -1799,7 +1799,7 @@ Acknowledging — this is project source code, not malware; I'm only reading to 
 
 Let me launch the Tauri shell to verify on real data.
 Source is newer than the binary; the Tauri binary needs a fresh dev launch (which rebuilds). Vite serves the frontend hot-reload, so the React JS is fresh — but the binary is from before today. Let me launch tauri dev which will use the existing Rust binary + run Vite for the latest JS.
-agent-viz is running. Let me find its window ID and capture screenshots.
+agenthub is running. Let me find its window ID and capture screenshots.
 1 window exists but System Events can't get its id. Let me try CGWindowListCopyWindowInfo via a small approach — capture just the screen with the app frontmost.
 Window is at -1680,229 (external display). Got the CGWindow id. Let me capture it.
 **B1 VERIFIED.** I can clearly see:
@@ -1812,23 +1812,23 @@ Window is at -1680,229 (external display). Got the CGWindow id. Let me capture i
 
 Let me click the STUCK card to find the Why-stuck button, and capture Idle/Ended views.
 **Idle tab works.** Sidebar swaps to 3 IDLE sessions (`eye-guard`, `claude-status...`, `chat-connecti...`) — counts pill `Idle 3` is now selected. Filter re-renders correctly. Let me try the Ended tab.
-**Ended tab works** — sidebar fills with ENDED sessions (`claude-st...`, `agent-viz`, `agent-jobs`, `eye-guard`, `raven`, etc.). Filter responsive. AC1, AC2, AC3, AC4, AC6, AC47 all VERIFIED.
+**Ended tab works** — sidebar fills with ENDED sessions (`claude-st...`, `agenthub`, `agent-jobs`, `eye-guard`, `raven`, etc.). Filter responsive. AC1, AC2, AC3, AC4, AC6, AC47 all VERIFIED.
 
 Now let me test the "Why stuck?" button on the STUCK card. The STUCK card "subagent #1" is visible at roughly y=270 in the window.
-Interesting — the window expanded to ~1535 wide and the Swimlane mode got triggered (my second click coordinates were stale relative to the new window position). I notice now sidebar shows Active 3 with the agent-viz LIVE sessions, and the second click landed on the Swimlane tab. The window must have been resized/moved.
+Interesting — the window expanded to ~1535 wide and the Swimlane mode got triggered (my second click coordinates were stale relative to the new window position). I notice now sidebar shows Active 3 with the agenthub LIVE sessions, and the second click landed on the Swimlane tab. The window must have been resized/moved.
 
 Importantly, this view confirms a few things:
-- **B2 verified inversely**: middle agent-viz session shows label `agent-viz` (cwd basename) — the previously-blank header is now populated. AC19 PARTIAL→VERIFIED.
+- **B2 verified inversely**: middle agenthub session shows label `agenthub` (cwd basename) — the previously-blank header is now populated. AC19 PARTIAL→VERIFIED.
 - Sidebar tabs persist across mode change — Active still selected.
 
 Let me get a fresh window position and try targeting the Why-stuck button directly with revealed accessibility hierarchy.
 Window moved to (525,212) with new size 1536x947. Switch back to Replay and try targeting the Why-stuck button by testID.
 Excellent! This is the **money shot** — full evidence of all four blockers fixed at once:
 
-- **B1 VERIFIED**: SidebarTabs row `Active 3 | Idle 3 | Ended 267` (Active selected) at top of sidebar, list filtered to 3 LIVE agent-viz sessions
+- **B1 VERIFIED**: SidebarTabs row `Active 3 | Idle 3 | Ended 267` (Active selected) at top of sidebar, list filtered to 3 LIVE agenthub sessions
 - **B3 VERIFIED**: STUCK cards labeled `subagent #1`, `subagent #2`, `subagent #3` (ordinal fallback for empty agentType) — exactly per spec
 - **B4 VERIFIED**: `Why stuck?` orange pill button visible on every STUCK card, right next to "NO ACTIVITY 24h"
-- **B2 verified separately above**: header shows real cwd path `/Users/mengxionghan/workspace/agent-viz · main`, MAIN AGENT strip populated
+- **B2 verified separately above**: header shows real cwd path `/Users/mengxionghan/workspace/agenthub · main`, MAIN AGENT strip populated
 
 Let me click the Why stuck button to verify the popover.
 Excellent — accessibility tree confirms **`button why is this sub-agent stuck?`** was clicked. Let me verify the popover.
@@ -1868,7 +1868,7 @@ Review file is complete.
 
 ```
 VERDICT: APPROVE_WITH_NITS
-REVIEW: /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/05-review.md
+REVIEW: /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/05-review.md
 NITS: 5 (N1 dual ordinal scheme in deriveSubAgents; N2 `f` shortcut overlap with ReplayShell; N3 selectedSessionId mirror is one-tick lagged; N4 STUCK pulse mount-only not transition-driven; N5 parseBashFileOp lets glob literals through to FilesTouched panel) + 3 carried-over P2/P3 polish items (B5/B6/B7) + 3 missing-coverage items (AC23 e2e, AC37 happy-path, Esc step 3)
 SEV1+: 0
 SUMMARY: All 5 user pain points delivered and visible on the real Tauri shell with the live corpus. AC tally 33/4/0/5 (verified/partial/none-failed/not-exercised) of 47, with hotpatch having cleared all 11 pass-1 FAILs. Code is clean (no console.log/TODO/FIXME), selectors are pure, store extension is minimal+idempotent, ARCHITECTURE.md and DESIGN-SYSTEM.md are updated, no new npm deps. Ship now; fold B5/B6/B7 + the 5 nits into iter-2.

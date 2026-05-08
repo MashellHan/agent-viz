@@ -150,7 +150,7 @@
       "shipped_at": "2026-04-29T07:00:00Z",
       "commit_sha": "9514e89 (code, bundled with flow-layout-redesign) + bookkeeping commit pending",
       "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/swimlane-retire.md",
-      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agenthub/docs/milestones/2026-04-28.md",
       "qa_verdict": "PASS_WITH_NOTES",
       "reviewer_verdict": "APPROVE_WITH_NITS",
       "ac_tally": "12/2/0/0 of 14 (2 doc-bookkeeping FAIL Lead-patched inline)",

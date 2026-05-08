@@ -144,8 +144,8 @@ target so when the user requests it, we don't redesign from scratch.
   competes with middle).
 - **Default reset**: double-click snaps to **240 px**.
 - **Keyboard**: `←/→` ±16 px, `Shift+←/→` ±64 px, `Home`→200, `End`→400.
-- **Persistence**: new `localStorage` key `agent-viz.sidebar.width`.
-  Mirrors the existing `agent-viz.inspector.width` pattern. Migration:
+- **Persistence**: new `localStorage` key `agenthub.sidebar.width`.
+  Mirrors the existing `agenthub.inspector.width` pattern. Migration:
   none (new key; absence = use 240 default).
 
 ### What iter-2 needs from this iter-1 ship
@@ -206,7 +206,7 @@ consistent:
 | Cold launch on 1280×800 (smallest supported) | Window opens maximized, all three columns at floor or close to it. Usable; further shrink blocked by OS min. |
 | Cold launch on 5120×2880 Studio Display | Inspector clamps to 1100; middle gets ~3780 px. Whitespace flanking the two-tier replay column is acceptable (cards centered in a max-width container is *not* required iter-1 — defer to a "wide-display content centering" feature if user complains). |
 | User drags inspector to 320 px (below 560 first-paint floor) | Allowed. The 560 clamp is initialization-only; user override always wins. (Matches PM's Q-DEV-2 conservative stance.) |
-| Returning user with persisted `agent-viz.inspector.width = 560` | Honored. They keep their old default. To opt into the new proportional default they clear localStorage. PM-acknowledged. |
+| Returning user with persisted `agenthub.inspector.width = 560` | Honored. They keep their old default. To opt into the new proportional default they clear localStorage. PM-acknowledged. |
 | Multi-monitor, app launches on a small external display | `window.screen.availWidth` reads that display. Inspector default is proportional to *that* display. If user moves the window to a larger display, the inspector keeps the original first-paint width (no reflow). Acceptable iter-1; "per-display proportions" logged as out-of-scope. |
 | User has Dock on the side eating ~80 px | Maximized window respects the Dock automatically (Tauri uses macOS available-frame). Inspector default proportional to actual viewport. Correct. |
 | `prefers-reduced-motion` | No motion changes in this feature. Maximize is an OS-level window state; no fade in/out. |

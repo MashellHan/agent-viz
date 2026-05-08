@@ -128,7 +128,7 @@ Filed as Q-DESIGN-3 in OPEN-QUESTIONS.md.
 | Risk | Mitigation |
 |---|---|
 | User presses ⌘2 expecting Swimlane → lands on Overview without warning. | Acceptable. Tooltip on Overview tab calls out `⌘2`. Two-way door if user complains. |
-| `localStorage['agent-viz.mode'] === 'swimlane'` users boot into a blank pane during the migration tick. | Migration is **synchronous** in the lazy `useState` initializer — no flash. PM Q-DEV-1 settled this. **Do not show a migration toast or banner** — silent is correct; users explicitly asked for the surface to disappear. A banner advertising removal contradicts the directive. |
+| `localStorage['agenthub.mode'] === 'swimlane'` users boot into a blank pane during the migration tick. | Migration is **synchronous** in the lazy `useState` initializer — no flash. PM Q-DEV-1 settled this. **Do not show a migration toast or banner** — silent is correct; users explicitly asked for the surface to disappear. A banner advertising removal contradicts the directive. |
 | Empty-state where Swimlane used to be — does anything else mount in that pane region? | No. The center pane is owned by `Flow` or `Overview`; removing the swimlane mode means the ternary at `App.tsx:373` simply has one fewer branch. No new "what was here" placeholder. |
 | Inspector regresses when the `mode === 'swimlane'` branch is removed. | Dev must verify Inspector renders correctly in both Flow and Overview (AC10). Designer's spot-check: Inspector kind-aware bodies are driven by the **selected span's `kind`**, not by `centerMode`, so the swimlane branch is likely dead-code. Confirm in Dev pass. |
 | Snapshot tests reference swimlane CSS classes. | Out of scope visually; QA's domain. |

@@ -23,7 +23,7 @@
   - **Layer 1**: tool_result → SubagentReturn promotion (matches by
     tool_use_id).
   - **Layer 2**: `load_dispatch_table` reads
-    `<cwd>/.claude/agent-viz-state/dispatches.jsonl`; primary lookup for
+    `<cwd>/.claude/agenthub-state/dispatches.jsonl`; primary lookup for
     `(tool_use_id) → (agentType, child_session_id)`.
   - **Layer 3**: `load_meta_table` scans
     `<parent-jsonl-dir>/<sid>/subagents/agent-*.meta.json` and matches by
@@ -55,7 +55,7 @@
 ### Hook + harness wiring
 - `.claude/hooks/persist-dispatch.sh` — NEW. SubagentStop hook that appends
   one jsonl record per sub-agent return to
-  `.claude/agent-viz-state/dispatches.jsonl`. Field-mapping is best-effort
+  `.claude/agenthub-state/dispatches.jsonl`. Field-mapping is best-effort
   across Claude Code versions (`tool_use_id // toolUseId //
   invocation.tool_use_id` etc.). Failure-tolerant: jq missing or write
   failure logs to stderr and exits 0.
@@ -271,7 +271,7 @@ file.
 
 Hook will fire when this Dev session ends (Lead `Agent` tool dispatch =
 SubagentStop event). QA should:
-1. `cat .claude/agent-viz-state/dispatches.jsonl` — expect a NEW line
+1. `cat .claude/agenthub-state/dispatches.jsonl` — expect a NEW line
    with non-empty `agentType:"dev"` and likely non-empty `tool_use_id`
    recovered from the parent transcript.
 2. Relaunch Tauri shell, navigate to the live `/feature` parent session,

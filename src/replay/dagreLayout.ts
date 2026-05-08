@@ -108,7 +108,7 @@ interface BuildOpts {
  *
  * Defensive guards:
  *   - Sessions over `MAX_NODES_HARD` (default 1500) skip dagre entirely and
- *     use a deterministic vertical strip fallback. Real agent-viz sessions
+ *     use a deterministic vertical strip fallback. Real AgentHub sessions
  *     reach 3000+ spans which blow dagre's recursive DFS stack (dagre
  *     `acyclic.js` walks edges with un-trampolined recursion).
  *   - Any layout exception falls back to the same vertical strip rather

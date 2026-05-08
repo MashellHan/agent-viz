@@ -20,7 +20,7 @@ TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 cd "$REPO"
 
 # Find active feature(s) — same logic as persist-handoff.sh
-SLUG="${AGENT_VIZ_ACTIVE_FEATURE:-}"
+SLUG="${AGENTHUB_ACTIVE_FEATURE:-}"
 if [ -z "$SLUG" ]; then
   SLUG=$(ls -t docs/features/ 2>/dev/null | grep -v '^_template$' | head -1)
 fi

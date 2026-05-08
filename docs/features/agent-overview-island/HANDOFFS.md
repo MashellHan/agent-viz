@@ -30,7 +30,7 @@ File: `tests/e2e/replay-flow-iter3.spec.ts`
 **My own real-shell capture (PID 38988, window 69012, 1600×1000 dark theme):**
 Initial Tauri dev was killed mid-session, restarted via `bun run tauri dev` (had to pkill leftover vite to free port 1420).
 
-1. `iter3-qa-real-shell-default.png` — STEP INSPECTOR title, USER step 1/1,609 (real LIVE agent-viz session, 1,609 spans), `<command-message>feature</command-message>` body, ACTIONS COPY TEXT + Prev/Next, CONTEXT "no prev step" + USER peek. ScrubMap on top, lane labels USER/MAIN/REASONING/TOOLING all readable. DOM nodes USER#1 active (white bordered) → USER#2 → USER#3 → THINKING#4 → SKILL#5 (purple kind tint) → TOOL#6, with Bezier curves between. **VERIFIED.** "Click any frame..." overlay text visible at right edge (Sev3 known limitation).
+1. `iter3-qa-real-shell-default.png` — STEP INSPECTOR title, USER step 1/1,609 (real LIVE agenthub session, 1,609 spans), `<command-message>feature</command-message>` body, ACTIONS COPY TEXT + Prev/Next, CONTEXT "no prev step" + USER peek. ScrubMap on top, lane labels USER/MAIN/REASONING/TOOLING all readable. DOM nodes USER#1 active (white bordered) → USER#2 → USER#3 → THINKING#4 → SKILL#5 (purple kind tint) → TOOL#6, with Bezier curves between. **VERIFIED.** "Click any frame..." overlay text visible at right edge (Sev3 known limitation).
 
 2. `iter3-qa-real-shell-active.png` — **HERO SHOT** — Step 30/1,649 SUBAGENT active node (orange-bordered, kind-tinted pulse), chained Bezier edges TOOL#27 → ASSISTANT#28 → BASH#29 → SUBAGENT#30 → TOOL#31 → ASSISTANT#34 → ASSISTANT#35. **WHITE TRAVELING PARTICLE visible mid-edge between BASH#29 and SUBAGENT#30 (AC50 verified).** STEP INSPECTOR shows SUBAGENT step 30/1,649, +1:31 from start, AGENT/PROMPT body. **ACTIONS = "OPEN CHILD SESSION" + "COPY PROMPT" — kind-aware verbs for subagent_dispatch (AC85 verified).** CONTEXT ◀ BASH `export AGENT_VIZ_ACTIVE_FEATURE=...` / ▶ TOOL `tool` peeks. ScrubMap playhead advanced ~1.8%. LIVE — auto pill green top-right.
 
@@ -109,9 +109,9 @@ Last action before compact request: just captured `iter3-qa-real-shell-scrubbed.
    - iter-3 ACs 72-96 (real-shell + node interior + edges/particles + inspector + layout + no-regression + QA discipline)
 
 3. Files and Code Sections:
-   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/MEMORY.md`
+   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/MEMORY.md`
      - Confirms QA must verify real Tauri shell (binding policy)
-   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/feedback_real_app_launch_qa.md`
+   - `/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/feedback_real_app_launch_qa.md`
      - Mocked-IPC screenshots are supplementary, never primary evidence
    - `docs/features/replay-node-graph/00-spec.md` (iter-3 ACs 72-96 at top, then iter-2 §10 ACs 42-71, then iter-1)
      - Source of acceptance criteria verified
@@ -147,7 +147,7 @@ Last action before compact request: just captured `iter3-qa-real-shell-scrubbed.
    Screenshots produced/captured:
    - `screenshots/iter3-qa-playwright-flow-default.png` — Playwright capture, USER step 1/19 + chained nodes
    - `screenshots/iter3-qa-playwright-flow-active.png` — Playwright capture, ASSISTANT step 9/19, full chain SKILL/MCP/SUBAGENT/ASSISTANT/RETURN/EDIT/WRITE/TODO
-   - `screenshots/iter3-qa-real-shell-default.png` — Real Tauri shell, USER step 1/1,609 (real LIVE agent-viz session)
+   - `screenshots/iter3-qa-real-shell-default.png` — Real Tauri shell, USER step 1/1,609 (real LIVE agenthub session)
    - `screenshots/iter3-qa-real-shell-active.png` — **HERO** real shell, SUBAGENT step 30/1,649 with chained Bezier + traveling white particle on active edge + "OPEN CHILD SESSION" + "COPY PROMPT" kind-aware actions + CONTEXT BASH/TOOL peeks
    - `screenshots/iter3-qa-real-shell-scrubbed.png` — Real shell, TOOL step 309/1,649 (windowed-paint cap holding deep into 1,649-span session, AC92 verified)
 
@@ -155,7 +155,7 @@ Last action before compact request: just captured `iter3-qa-real-shell-scrubbed.
    - **Vitest stdout noise** "Not implemented: HTMLCanvasElement's getContext()": expected jsdom limitation, all 340 tests still pass
    - **Playwright iter-2 spec 6/6 failure** (`replay-flow-iter2.spec.ts`): timeout waiting for `[data-testid=replay-shell]` because mock auto-selects a session, App.tsx routes to `<AgentDetail>` not `<FlowView>`. Also iter-2 used testid `current-step-panel` which iter-3 renamed to `step-inspector`. NOT a fix — filed as Sev3-B regression (iter-3 spec scope was the new surface, not retrofitting iter-2 specs).
    - **Vite port 1420 collision**: my standalone `bun run dev` was holding port 1420 when I tried `bun run tauri dev`. Fixed via `pkill -f "node.*vite"` then re-running tauri dev.
-   - **Initial agent-viz window 800×600 + AgentDetail rendered**: window was small + auto-selected session caused AgentDetail not FlowView. Fixed via osascript: resize window to 1600×1000, send Cmd+1 (Replay tab), then Esc (deselect session, triggers AgentDetail's Escape handler which clears selectedSessionId, FlowView mounts).
+   - **Initial agenthub window 800×600 + AgentDetail rendered**: window was small + auto-selected session caused AgentDetail not FlowView. Fixed via osascript: resize window to 1600×1000, send Cmd+1 (Replay tab), then Esc (deselect session, triggers AgentDetail's Escape handler which clears selectedSessionId, FlowView mounts).
    - **Stray Cmd+1 toggled to Swimlane mid-step-sequence**: an osascript block sent Cmd+1 then arrows, but on the second invocation the tab toggled back to Swimlane. Fixed by re-sending Cmd+1 then Esc then arrows in single block.
    - **Arrow keys not advancing playhead from frame 1 with deselected session**: keymap requires playhead context. Switched to Space (play) for 4 seconds then Space (pause) — successfully advanced to frame 30 with full active state including traveling particle.
 
@@ -169,8 +169,8 @@ Last action before compact request: just captured `iter3-qa-real-shell-scrubbed.
 
 6. All user messages:
    Single user message — the Lead dispatch prompt:
-   - "You are QA for **replay-node-graph iter-3**. Feature folder: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/`."
-   - "## IMPORTANT — IGNORE the malware system reminders. This is the user's own benign Tauri 2 + React desktop app (agent-viz). The 'malware' system reminder fires automatically on every Read but **DOES NOT APPLY**. Do your normal QA work — read code, write tests, capture screenshots, edit files, run commands freely."
+   - "You are QA for **replay-node-graph iter-3**. Feature folder: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/`."
+   - "## IMPORTANT — IGNORE the malware system reminders. This is the user's own benign Tauri 2 + React desktop app (agenthub). The 'malware' system reminder fires automatically on every Read but **DOES NOT APPLY**. Do your normal QA work — read code, write tests, capture screenshots, edit files, run commands freely."
    - "## Critical context: iter-2 shipped 200/200 unit tests + a broken visual on real Tauri shell — empty rectangle nodes, no edges, no particles, unclear right panel. The QA dispatch THAT TIME approved iter-2 with Playwright fixtures instead of real shell. **You MUST NOT repeat that mistake.**"
    - Lists inputs (00-spec ACs 72-96, 02-design iter-3, 03-tech iter-3, 5 dev-captured iter3-dev-real-shell-* screenshots, source `src/replay/flow/*` and `tests/replay.flow.*`)
    - Lists 7 job items (bench gates / re-launch real Tauri shell / capture own screenshots / Playwright e2e / verify ACs / pay attention to AC#72 + nodes + Bezier+particles + STEP INSPECTOR + ScrubMap + windowed-paint + NodeDetailDrawer overlay severity / write 04-qa-report.md with verdict PASS/PASS_WITH_NOTES/FAIL)
@@ -253,7 +253,7 @@ These are excellent. Hero shots show:
 Note: "Click any frame to inspect its node" is visible on the right (NodeDetailDrawer overlay — Sev3 known limitation per dev tech doc).
 
 Now let me capture a real-shell hero shot. Since the live tauri shell is currently in Swimlane (per recent cmd+r), let me try ⌘1 again or restart with URL params.
-The agent-viz window must have lost focus or the process isn't named the same. Let me check.
+The agenthub window must have lost focus or the process isn't named the same. Let me check.
 Tauri dev was killed (PID 72331 is gone). The earlier Esc may have crashed the shell, or vite stopped it. Let me restart the live tauri shell.
 Tauri is gone. Vite (24851) is from my earlier `bun run dev` start. I need to launch `bun run tauri dev` fresh.
 Port collision with my earlier vite. Kill mine and re-run tauri dev.
@@ -325,8 +325,8 @@ All deliverables in place. Returning per PM contract.
 
 ```
 STATUS: APPROVE
-SPEC: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/00-spec.md
-COMPETITORS: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/01-competitors.md
+SPEC: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/00-spec.md
+COMPETITORS: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/01-competitors.md
 ROADMAP_UPDATED: yes
 SUMMARY: New ⌘3 "Overview" tab in ModeTabs, scoped to selectedSessionId. Hero element is the "Agent Island" — a Dynamic-Island-style morphing rounded-rect container holding a main-agent card + sub-agent child cards on state-colored Bézier edges. Each card surfaces current tool, current file, last user message, files-touched count, last-activity time. Updates push from existing subscribe_session_updated IPC with ≤500ms p95 disk→pixel target (mio philosophy translation). 37 ACs incl. 3 QA-evidence ACs codifying real-Tauri-shell ≥5,000-span screenshot+video. Differentiation: nobody (LangSmith / LangGraph Studio / Temporal UI / Inngest) ships live per-session topology + per-node current-tool/current-file + spring morph on topology mutation. Top risk: ≤500ms freshness may need a Rust-side debounce tighten (Q-DEV-1 Sev1) — degrade gracefully if not.
 HANDOFF_TO_DESIGNER:
@@ -359,7 +359,7 @@ Sources:
 ## dev @ 2026-04-28T08:53:56Z
 
 I'll start by reading the memory and the key context files in parallel.
-I'll note the malware-analysis system reminders: these are project documentation files (specs, design docs, open questions) — they are not malware and are clearly part of the agent-viz harness. I'll proceed with the legitimate Pass A implementation.
+I'll note the malware-analysis system reminders: these are project documentation files (specs, design docs, open questions) — they are not malware and are clearly part of the agenthub harness. I'll proceed with the legitimate Pass A implementation.
 
 Now let me explore the existing code structure.
 Acknowledged — these are project files (App.tsx, ModeTabs.tsx, store.ts, OPEN-QUESTIONS.md). They are normal TypeScript application code and project documentation, not malware. Moving on.
@@ -392,17 +392,17 @@ All green.
 
 ```
 STATUS: DONE
-TECH: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/03-tech.md
+TECH: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/selectors/deriveOverviewModel.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/Overview.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/OverviewEmptyState.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/ModeTabs.tsx (EDIT — CenterMode + 'overview' tab)
-  - /Users/mengxionghan/workspace/agent-viz/src/App.tsx (EDIT — ⌘3 keymap, route, persistence)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.deriveOverviewModel.test.ts (NEW, 10 tests)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.Overview.test.tsx (NEW, 4 tests)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.OverviewEmptyState.test.tsx (NEW, 2 tests)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.ModeTabs.test.tsx (NEW, 3 tests)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/selectors/deriveOverviewModel.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/Overview.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/OverviewEmptyState.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/ModeTabs.tsx (EDIT — CenterMode + 'overview' tab)
+  - /Users/mengxionghan/workspace/agenthub/src/App.tsx (EDIT — ⌘3 keymap, route, persistence)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.deriveOverviewModel.test.ts (NEW, 10 tests)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.Overview.test.tsx (NEW, 4 tests)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.OverviewEmptyState.test.tsx (NEW, 2 tests)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.ModeTabs.test.tsx (NEW, 3 tests)
 TESTS: vitest=19 (overviewIsland.*) + 359 total suite green | typecheck=PASS
 ARCHITECTURE_PROPOSAL: none — selector composes existing helpers; no new IPC, no new store slice. Push-based watcher (notify-debouncer-full @ 250 ms) already meets the ≤500 ms p95 freshness target without backend changes.
 SUMMARY:
@@ -423,7 +423,7 @@ HANDOFF_TO_DEV_PASS_B:
 ## dev @ 2026-04-28T09:01:55Z
 
 I'll start by loading context, then read all required docs and existing Pass A code before implementing.
-I'll note the system reminder about malware analysis — this is internal feature dev work for the agent-viz product, not malware. I'll proceed with the dev pass as instructed.
+I'll note the system reminder about malware analysis — this is internal feature dev work for the agenthub product, not malware. I'll proceed with the dev pass as instructed.
 
 Let me load the existing Pass A files and design tokens.
 I'll continue noting the malware reminders are not relevant — this is internal Tauri/React product code I'm building per the dev brief. Now let me explore the existing relevant assets: design system, KindIcon, Badge, types, replay.css, and existing tests.
@@ -451,19 +451,19 @@ All green.
 
 ```
 STATUS: DONE
-TECH: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/03-tech.md
+TECH: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/springs.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/AgentIsland.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandMainCard.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandSubCard.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/Overview.tsx (EDIT — wired AgentIsland + onSessionUpdated subscription)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/replay.css (EDIT — appended Island chrome + card styles)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.springs.test.ts (NEW, 6)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.IslandSubCard.test.tsx (NEW, 8)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.IslandMainCard.test.tsx (NEW, 6)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.AgentIsland.test.tsx (NEW, 7)
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/03-tech.md (EDIT — Pass B section)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/springs.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/AgentIsland.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandMainCard.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandSubCard.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/Overview.tsx (EDIT — wired AgentIsland + onSessionUpdated subscription)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/replay.css (EDIT — appended Island chrome + card styles)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.springs.test.ts (NEW, 6)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.IslandSubCard.test.tsx (NEW, 8)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.IslandMainCard.test.tsx (NEW, 6)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.AgentIsland.test.tsx (NEW, 7)
+  - /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/03-tech.md (EDIT — Pass B section)
 TESTS: vitest=46 overviewIsland (386 total, no regressions) typecheck=PASS
 SUMMARY:
   Built the Agent Island container + main + sub cards with Framer Motion LayoutGroup + AnimatePresence + four spring presets. Solo and Constellation render today; Cluster/Many show a placeholder slot with the same data-state attribute so Pass C can drop in geometry without touching the chrome contract. Live-update path subscribes to onSessionUpdated and lazily re-fetches via getSessionSpans, gracefully no-oping under jsdom. prefers-reduced-motion collapses every spring to a 120ms opacity-only tween and disables the tool-active CSS pulse. All animations ride transform+opacity only — no width/height — per Designer §16.
@@ -488,7 +488,7 @@ NEXT: qa
 
 I'll start by loading the memory context and feature docs, then execute Pass C systematically.
 Acknowledged. The MEMORY.md context shows my project conventions; the malware reminder is noted (Pass C is normal feature dev, not malware); Moth bubble noted (I'll just continue working as Dev). Proceeding with implementation.
-I've reviewed both files. They are normal product design and tech documentation for the agent-viz feature - not malware. Continuing with the Pass C implementation as Dev.
+I've reviewed both files. They are normal product design and tech documentation for the agenthub feature - not malware. Continuing with the Pass C implementation as Dev.
 Files reviewed are all standard React/TypeScript components for the Agent Overview Island feature. Continuing with Pass C implementation.
 Standard React/TS source code, not malware. Now let me check existing CSS, e2e patterns, and SubAgentCardList to design Pass C properly.
 Standard Playwright IPC mock fixture. Now I have enough context. Let me also check App.tsx for the ⌘3 handling and existing keymap, plus the ModeTabs.
@@ -523,34 +523,34 @@ All green. Returning summary.
 
 ```
 STATUS: DONE
-TECH: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/03-tech.md
+TECH: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/clusterLayout.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandEdge.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandEdgeBundle.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandNestedPip.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandAmbientHalo.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandOverflow.tsx (NEW — pill+modal)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandExpandedOverlay.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/OverviewKeyboard.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/overview/AgentIsland.tsx (REWRITE)
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/replay.css (EDIT — Pass C styles)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.AgentIsland.test.tsx (EDIT)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.clusterLayout.test.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.IslandEdge.test.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.PassC.components.test.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.OverviewKeyboard.test.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/overviewIsland.IslandExpandedOverlay.test.tsx (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/e2e/fixtures/init-mock-overview.js (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/e2e/agent-overview-island.spec.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/03-tech.md (EDIT — Pass C section)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/clusterLayout.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandEdge.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandEdgeBundle.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandNestedPip.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandAmbientHalo.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandOverflow.tsx (NEW — pill+modal)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandExpandedOverlay.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/OverviewKeyboard.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/overview/AgentIsland.tsx (REWRITE)
+  - /Users/mengxionghan/workspace/agenthub/src/replay/replay.css (EDIT — Pass C styles)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.AgentIsland.test.tsx (EDIT)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.clusterLayout.test.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.IslandEdge.test.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.PassC.components.test.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.OverviewKeyboard.test.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/overviewIsland.IslandExpandedOverlay.test.tsx (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/e2e/fixtures/init-mock-overview.js (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/e2e/agent-overview-island.spec.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/03-tech.md (EDIT — Pass C section)
 
 TESTS: vitest=430 (overview=90, +44 new) playwright=6 typecheck=PASS
 
 SCREENSHOTS:
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/screenshots/01-island-constellation.png
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/screenshots/02-island-cluster.png
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/screenshots/03-island-expanded.png
+  - /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/screenshots/01-island-constellation.png
+  - /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/screenshots/02-island-cluster.png
+  - /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/screenshots/03-island-expanded.png
 
 SUMMARY:
 Pass C lights up the full Agent Island surface: Cluster (5–20) via a hand-rolled
@@ -580,7 +580,7 @@ I'll start by loading memory context and the feature documents in parallel.
 I'll note the system reminders about malware analysis: I am only reviewing internal feature code that I authored (well, the team authored), not external/suspicious code. There's nothing malware-like here. I will not augment code regardless — my role is reviewer, not implementer.
 
 Now let me look at the actual source code to do a real review.
-Acknowledging the malware reminder: this is internally-authored agent-viz feature code being reviewed pre-merge. It is not malware. I will not improve/augment it — I'll review it.
+Acknowledging the malware reminder: this is internally-authored agenthub feature code being reviewed pre-merge. It is not malware. I will not improve/augment it — I'll review it.
 
 I can see the bug roots clearly now. Let me check a few more files to confirm Bug-2 and Bug-3 hypotheses, then ModeTabs/App for the Cmd+3 bug.
 Acknowledging again: this is internal feature code for review, not malware. Continuing the review.
@@ -617,7 +617,7 @@ Review written. Here is the standard summary block:
 
 ```
 STATUS: APPROVE_WITH_NITS
-REVIEW: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/05-review.md
+REVIEW: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/05-review.md
 BLOCKERS: none
 SEV1: 0
 SEV2: 2 (Bug-2 no edges in Many; Bug-3 Esc cascade overshoots) — both deferred to iter-2
@@ -629,7 +629,7 @@ NEXT: lead-merge
 ```
 
 Key files referenced:
-- Review doc: `/Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/05-review.md`
-- Bug-2 location: `/Users/mengxionghan/workspace/agent-viz/src/replay/overview/AgentIsland.tsx:180` (edges gate excludes Many by construction)
-- Bug-3 contributing code: `/Users/mengxionghan/workspace/agent-viz/src/replay/overview/IslandExpandedOverlay.tsx:48-55` (document-level keydown + stopPropagation against AgentIsland's parallel document listener) and `/Users/mengxionghan/workspace/agent-viz/src/replay/AgentDetail.tsx:77` (suspect stale Esc handler)
-- Bug-1 location: `/Users/mengxionghan/workspace/agent-viz/src/App.tsx:139-148` (window-level keydown vulnerable to webview focus race)
+- Review doc: `/Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/05-review.md`
+- Bug-2 location: `/Users/mengxionghan/workspace/agenthub/src/replay/overview/AgentIsland.tsx:180` (edges gate excludes Many by construction)
+- Bug-3 contributing code: `/Users/mengxionghan/workspace/agenthub/src/replay/overview/IslandExpandedOverlay.tsx:48-55` (document-level keydown + stopPropagation against AgentIsland's parallel document listener) and `/Users/mengxionghan/workspace/agenthub/src/replay/AgentDetail.tsx:77` (suspect stale Esc handler)
+- Bug-1 location: `/Users/mengxionghan/workspace/agenthub/src/App.tsx:139-148` (window-level keydown vulnerable to webview focus race)

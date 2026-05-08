@@ -348,7 +348,7 @@ The footer hint bar shows the 3–4 most relevant shortcuts for the focused pane
 
 ## Theming
 
-App defaults to system theme via `prefers-color-scheme`, overridable from the toolbar (`⌘ ⇧ D`). Theme is persisted in `localStorage` under `agent-viz.theme` (`'system' | 'light' | 'dark'`).
+App defaults to system theme via `prefers-color-scheme`, overridable from the toolbar (`⌘ ⇧ D`). Theme is persisted in `localStorage` under `agenthub.theme` (`'system' | 'light' | 'dark'`).
 
 Tauri vibrancy: enable `NSVisualEffectMaterial.sidebar` on the left pane window region (Tauri 2 supports via `tauri-plugin-window-vibrancy`). Right pane stays opaque to keep code readable. Swimlane center pane is opaque (vibrancy under animated content causes flicker).
 
@@ -579,7 +579,7 @@ left-edge tick on the scrubber track.
 6 px ★ glyph in `--replay-bookmark-color` (warn). Renders on the scrubber
 track at bookmark wall-clock positions. Right-click opens context menu:
 `Jump here / Remove / Edit label`. Bookmarks persist via `localStorage` keyed
-`agent-viz.bookmarks.<sessionId>`.
+`agenthub.bookmarks.<sessionId>`.
 
 #### `BookmarkList`
 Compact panel opened by `⇧B` or the toolbar star icon. Each row: ★ + frame
@@ -907,7 +907,7 @@ No new typography. No new motion tokens — reuses `--motion-micro` and
 #### `SidebarTabs`
 36 px strip at the top of the 240 px sidebar. Three pill tabs `Active N · Idle N
 · Ended N`, default selection `Active`, persisted in
-`localStorage['agent-viz.sidebar.tab']`. Active tab fills with `--accent-soft` /
+`localStorage['agenthub.sidebar.tab']`. Active tab fills with `--accent-soft` /
 `--accent`; inactive tabs `--bg-panel` / `--text-secondary`. Counts in `--type-
 micro` chips that pulse once on increment. Empty tab shows a 1-line affordance
 (`"No active sessions — run claude in a terminal."`). Tab switch fades the row
@@ -990,7 +990,7 @@ recent activity.
   Sustained pulse remains reserved for `live` and `waiting`. The single-shot
   STUCK transition pulse lives on the *card border*, not the badge.
 
-- **`Row`** (sidebar variant): adds an `agent-viz.row.titleSource` data
+- **`Row`** (sidebar variant): adds an `agenthub.row.titleSource` data
   attribute (`first-message` | `cwd-basename` | `id-short`) so the hover
   Tooltip can explain which fallback produced the title.
 
@@ -1137,7 +1137,7 @@ Contrast verified WCAG AA in both themes (warn light 5.7:1, bad light 6.0:1, war
 ### Components — additions
 
 #### `<PerfHud />`
-Self-contained dev-tooling component. Mounted only when `URLSearchParams.get('perf') === 'hud'`. Imports zero design-system components — the HUD is its own surface. Internally composes `<PerfHudRow />` × ≤10 and `<PerfHudFooterStrip />`. Subscribes to `src/perf/bus.ts` and polls `invoke('get_perf_buffer')` at 1 Hz. State persisted to `sessionStorage['agent-viz.perf-hud.hidden']` for `⌘⇧P` toggle. `position: fixed; right: 8px; bottom: 8px; z-index: var(--z-perf-hud);`.
+Self-contained dev-tooling component. Mounted only when `URLSearchParams.get('perf') === 'hud'`. Imports zero design-system components — the HUD is its own surface. Internally composes `<PerfHudRow />` × ≤10 and `<PerfHudFooterStrip />`. Subscribes to `src/perf/bus.ts` and polls `invoke('get_perf_buffer')` at 1 Hz. State persisted to `sessionStorage['agenthub.perf-hud.hidden']` for `⌘⇧P` toggle. `position: fixed; right: 8px; bottom: 8px; z-index: var(--z-perf-hud);`.
 
 ### Keyboard additions
 
@@ -1296,7 +1296,7 @@ count ▾`) in the header right, the live-window cap (50 visible rows
 Bottom-right reserves `--live-perfhud-reserve-w` × `--live-perfhud-reserve-h`
 no-paint zone for PerfHud overlap (unconditional — no layout shift on
 `?perf=hud` toggle). Persists height to
-`localStorage['agent-viz.flow.tickerHeight']`.
+`localStorage['agenthub.flow.tickerHeight']`.
 
 #### `<LiveTickerResizeHandle>`
 4px tall row-resize handle, `--gray-3`, full-width, between

@@ -89,7 +89,7 @@ how it is structured. Specifically:
 - A live, smooth picture — when a new sub-agent spawns, she should
   see the diagram morph with a spring-y expansion, not a hard refresh.
 
-**Scenario in scope.** Tomo opens agent-viz, picks "Build OAuth" in
+**Scenario in scope.** Tomo opens agenthub, picks "Build OAuth" in
 the sidebar, presses ⌘3 (or clicks the "Overview" tab). The center
 pane shows:
 

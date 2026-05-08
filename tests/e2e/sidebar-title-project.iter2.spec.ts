@@ -36,8 +36,8 @@ test.describe('iter-2 Bug-X2: title↔project collision suppressed', () => {
     await page.getByTestId('session-row').first().waitFor();
     // After auto-select+hydrate of row 0:
     //   row 0 → user-message title (no collision)
-    //   rows 1, 2 → cwd "agent-viz" → collide → suppressed
-    //   row 3 → disambig "src" vs "agent-viz/src" → no collision
+    //   rows 1, 2 → cwd "agenthub" → collide → suppressed
+    //   row 3 → disambig "src" vs "agenthub/src" → no collision
     //   row 4 → cwd "Private" → collide → suppressed
     //   row 5 → no cwd → falls to id source → no collision
     // Expected suppressed count: 3.
@@ -84,7 +84,7 @@ test.describe('iter-2 Bug-X2: title↔project collision suppressed', () => {
     }
   });
 
-  test('parent-disambig row keeps a real title (basename "src" ≠ "agent-viz/src")', async ({ page }) => {
+  test('parent-disambig row keeps a real title (basename "src" ≠ "agenthub/src")', async ({ page }) => {
     await page.goto('/');
     const disambigRow = page.getByTestId('session-row').filter({
       has: page.locator('[data-project-source="parent-disambig"]'),

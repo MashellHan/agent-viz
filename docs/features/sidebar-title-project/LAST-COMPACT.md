@@ -112,7 +112,7 @@ Pre-existing typecheck errors aside, the new error is `titleDisplay` unused — 
 Need to look at the existing titles test to update it for collision behavior.
 Standard test file, no malware. Two existing tests collide with my fix because they use cwds (`/a/b/myapp`, `/Users/me/code/myapp`) where basename equals project label. Let me update these tests to reflect new contract — use cwds where basename differs from project label, OR explicitly verify the collision sentinel.
 
-Test 1 (`renders the cwd-basename derived title`): Need a cwd where basename ≠ project label. Use a parent-disambig case so title=`src` and project=`agent-viz/src` differ. Or just use a different cwd. Actually simplest: change cwd to one that doesn't trip COMMON_LEAF, then basename will be the title and project, so it collides. Switch to assert collision behavior, since that IS the new contract.
+Test 1 (`renders the cwd-basename derived title`): Need a cwd where basename ≠ project label. Use a parent-disambig case so title=`src` and project=`agenthub/src` differ. Or just use a different cwd. Actually simplest: change cwd to one that doesn't trip COMMON_LEAF, then basename will be the title and project, so it collides. Switch to assert collision behavior, since that IS the new contract.
 
 Better: split into two cases — assert the collision sentinel for cwd-basename fallback (the new behavior), and a separate disambig case for non-collision.
 GREEN. Now wire `titleFor` in App.tsx using the cached frames in the replay store.
@@ -128,14 +128,14 @@ All green.
 
 ```
 STATUS: DONE
-TECH_DOC: /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/03-tech.md
+TECH_DOC: /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/App.tsx
-  - /Users/mengxionghan/workspace/agent-viz/src/components/SessionList.tsx
-  - /Users/mengxionghan/workspace/agent-viz/src/App.css
-  - /Users/mengxionghan/workspace/agent-viz/tests/SessionList.test.tsx
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.SessionList.titles.test.tsx
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/03-tech.md
+  - /Users/mengxionghan/workspace/agenthub/src/App.tsx
+  - /Users/mengxionghan/workspace/agenthub/src/components/SessionList.tsx
+  - /Users/mengxionghan/workspace/agenthub/src/App.css
+  - /Users/mengxionghan/workspace/agenthub/tests/SessionList.test.tsx
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.SessionList.titles.test.tsx
+  - /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/03-tech.md
 TESTS_PASSING: 463/463 vitest (full suite)
   - tests/SessionList.test.tsx (18 incl. 4 new Bug-X2 tests)
   - tests/sessionDetail.SessionList.titles.test.tsx (4 reworked)
@@ -144,7 +144,7 @@ SUMMARY: Two-line defence for Bug-X2. (1) App.tsx now wires titleFor by reading 
 NEXT: qa
 RISKS:
   - Re-shoot the iter-1 hero screenshots — they all captured the duplicate. Verify the placeholder reads cleanly in both themes and that real-shell rows show the upgrade after the user clicks/Replays a session.
-  - Confirm collision sentinel does NOT fire for sessions whose first-user-message just happens to equal the cwd basename (e.g. user typed `agent-viz` as a literal first message). Current logic only suppresses when source==='cwd', so this is correct, but worth a smoke check.
+  - Confirm collision sentinel does NOT fire for sessions whose first-user-message just happens to equal the cwd basename (e.g. user typed `agenthub` as a literal first message). Current logic only suppresses when source==='cwd', so this is correct, but worth a smoke check.
   - Verify perf: titleFor depends on the replay store's `sessions` Map identity; ensure SessionList does not thrash when the store updates an unrelated session (the Map identity changes on every enterReplay, so all visible rows re-derive — acceptable at sidebar sizes but worth monitoring).
 ```
 ```

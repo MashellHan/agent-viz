@@ -36,7 +36,7 @@ fn init_tracing() {
 
     let stderr_layer = tracing_subscriber::fmt::layer().with_target(false);
 
-    // PERFLOG: tee to /tmp/agent-viz-perf.log so measurements survive the
+    // PERFLOG: tee to /tmp/agenthub-perf.log so measurements survive the
     // macOS Tauri shell stdout/stderr → /dev/null redirect (dev mode forks
     // the binary as a GUI app and detaches its stdio).
     let file_layer = tracing_subscriber::fmt::layer()
@@ -46,7 +46,7 @@ fn init_tracing() {
             std::fs::OpenOptions::new()
                 .create(true)
                 .append(true)
-                .open("/tmp/agent-viz-perf.log")
+                .open("/tmp/agenthub-perf.log")
                 .unwrap_or_else(|_| std::fs::File::create("/dev/null").unwrap())
         });
 
@@ -215,13 +215,13 @@ fn perflog(msg: String) {
 }
 
 /// Direct file appender that bypasses tracing. Used by everything we want
-/// to guarantee lands in /tmp/agent-viz-perf.log regardless of subscriber state.
+/// to guarantee lands in /tmp/agenthub-perf.log regardless of subscriber state.
 fn perflog_write(msg: &str) {
     use std::io::Write;
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open("/tmp/agent-viz-perf.log")
+        .open("/tmp/agenthub-perf.log")
     {
         let _ = writeln!(
             f,
@@ -241,7 +241,7 @@ pub fn run() {
         if let Ok(mut f) = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
-            .open("/tmp/agent-viz-perf.log")
+            .open("/tmp/agenthub-perf.log")
         {
             let _ = writeln!(
                 f,

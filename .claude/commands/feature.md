@@ -3,7 +3,7 @@ description: Run the full harness pipeline (PM → Designer → Dev → QA → R
 argument-hint: <one-liner OR path to .md>
 ---
 
-You are the **Lead** for agent-viz. The user just invoked `/feature` with: $ARGUMENTS
+You are the **Lead** for AgentHub. The user just invoked `/feature` with: $ARGUMENTS
 
 ## Your job RIGHT NOW
 
@@ -17,7 +17,7 @@ Execute the full harness pipeline autonomously. The user will only review at the
 2. Generate a kebab-case `<feature-slug>` from the brief (≤ 4 words).
 3. Create directory `/Users/mengxionghan/workspace/agenthub/docs/features/<feature-slug>/{screenshots,videos}` if missing.
 4. **Initialize `PIPELINE-STATE.json`** by copying `docs/features/_template/PIPELINE-STATE.json` into the new folder. Fill in `slug`, `brief`, `started_at`. This file is the durable source of truth — every phase transition you make MUST update it. If you get compacted, the next Lead session reads this to resume.
-5. **Set env var for handoff hook**: `export AGENT_VIZ_ACTIVE_FEATURE=<feature-slug>` so SubagentStop hook writes handoffs to the right folder.
+5. **Set env var for handoff hook**: `export AGENTHUB_ACTIVE_FEATURE=<feature-slug>` so SubagentStop hook writes handoffs to the right folder.
 6. Acknowledge in 1 line to user: which feature, slug, and that pipeline is starting.
 
 ## Pipeline (execute in sequence; record each handoff)
@@ -88,4 +88,4 @@ If `SessionStart` shows an in-flight feature with `status: in_progress`:
 2. Read `docs/features/<slug>/HANDOFFS.md` — see what each subagent returned
 3. Read whichever phase doc is current (e.g., `00-spec.md` if PM was last)
 4. **Resume from `current_phase`** — don't re-run completed phases
-5. `export AGENT_VIZ_ACTIVE_FEATURE=<slug>` so handoff hook keeps targeting this feature
+5. `export AGENTHUB_ACTIVE_FEATURE=<slug>` so handoff hook keeps targeting this feature

@@ -2,7 +2,7 @@
 
 **QA**: 2026-05-07. Spec: `00-spec.md` (17 ACs). Design: `02-design.md`.
 Implementation: `03-tech.md`. Tested artifact: built Tauri shell
-(`src-tauri/target/release/bundle/macos/agent-viz.app`) + Vite dev server
+(`src-tauri/target/release/bundle/macos/agenthub.app`) + Vite dev server
 under Playwright (mocked IPC).
 
 ---
@@ -13,7 +13,7 @@ under Playwright (mocked IPC).
 |---|---|---|---|
 | AC1 | bash command verbatim, mono | `inspector-row-detail.spec.ts` AC1 case — `bun run typecheck && bun test` rendered; real Tauri shell shows `grep -n "2026-05-07" backlog\|… \| head -30` and `sed -n '540,810p' …` (closeup `08`) | PASS |
 | AC2 | bash empty command → description | Vitest unit `inspectorRowPreview` `bash AC2 case` (724/724 green) | PASS (unit) |
-| AC3 | file_edit cwd-strip | e2e: row text contains `src/inspector/AgentConversationBody.tsx` (cwd was `/Users/mengxionghan/workspace/agent-viz`) | PASS |
+| AC3 | file_edit cwd-strip | e2e: row text contains `src/inspector/AgentConversationBody.tsx` (cwd was `/Users/mengxionghan/workspace/agenthub`) | PASS |
 | AC4 | file_read offset/limit suffix | e2e regex `offset 100 · limit 50` matches | PASS |
 | AC5 | subagent_dispatch never literal "subagent" | e2e per-row guard: `text.toLowerCase()` !== `'subagent'` for every tool row; real-shell shows `dev` agentType | PASS |
 | AC6 | dispatch with agentType+prompt → `<type>: <prompt>` | e2e regex `dev:\s*Refactor the inspector row formatter` matches | PASS |
@@ -27,7 +27,7 @@ under Playwright (mocked IPC).
 | AC14 | USER row green tint preserved | e2e reads computed `border-left-color`, asserts `rgb(52, 199, 89)`; hero `01` shows green stripe + 10% green wash on USER row above THINKING/BASH | PASS |
 | AC15 | dispatch preview in `no-child` empty state uses new formatter | The dispatch row in the parent transcript in fixture is rendered via the same `<ConvoRow>` (Inspector.tsx line 412 for the dispatch-preview branch in EmptyState). Code-path identity verified in `AgentConversationBody.tsx` line 412; `<ConvoRow span={dispatch} sessionCwd={sessionCwd} />`. e2e covers the formatter output. | PASS (code-path identity + e2e formatter coverage) |
 | AC16 | auto-scroll / pinned-only / `↓ N new` unchanged | No code touched in scroll machine; pre-existing `inspector-agent-conversation` e2e suite still green (175/175 e2e) | PASS (regression-guarded) |
-| AC17 | Real Tauri-shell evidence | `06-tauri-shell-real-app.png` (full window), `07-tauri-shell-main-agent-clicked.png` (Inspector live transcript with BASH/FILE_READ/FILE_EDIT/SUBAGENT_DISPATCH/TOOL_OTHER/THINKING/ASSISTANT all rendered with concrete content), `08-tauri-inspector-closeup.png` (cropped Inspector). Session: live agent-viz session ID, 3910 spans, real CC log. | PASS |
+| AC17 | Real Tauri-shell evidence | `06-tauri-shell-real-app.png` (full window), `07-tauri-shell-main-agent-clicked.png` (Inspector live transcript with BASH/FILE_READ/FILE_EDIT/SUBAGENT_DISPATCH/TOOL_OTHER/THINKING/ASSISTANT all rendered with concrete content), `08-tauri-inspector-closeup.png` (cropped Inspector). Session: live agenthub session ID, 3910 spans, real CC log. | PASS |
 
 **AC pass: 17/17.**
 

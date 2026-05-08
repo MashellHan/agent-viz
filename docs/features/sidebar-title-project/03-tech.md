@@ -122,7 +122,7 @@ None. New selector and CSS class fit existing patterns; no cross-feature rewrite
 ## Iter-2 (Bug-X2 fix) — 2026-04-28
 
 ### Problem
-QA's Bug-X2: `App.tsx` never wired the optional `titleFor` prop introduced in iter-1, so `SessionList` fell through to `deriveTitle(s, [])` which returns the cwd basename. Combined with the new bold project line (also derived from cwd), the user saw the same string in line 1 and line 2 (e.g. `agent-viz` / `agent-viz`), defeating the feature's hierarchy promise.
+QA's Bug-X2: `App.tsx` never wired the optional `titleFor` prop introduced in iter-1, so `SessionList` fell through to `deriveTitle(s, [])` which returns the cwd basename. Combined with the new bold project line (also derived from cwd), the user saw the same string in line 1 and line 2 (e.g. `agenthub` / `agenthub`), defeating the feature's hierarchy promise.
 
 ### Approach
 Two-line defence:
@@ -141,7 +141,7 @@ For sessions without cached frames (the common case at first paint and for any s
 | `src/components/SessionList.tsx` | Added collision detection (`derived.source === 'cwd' && derived.title === project.label`) → renders `(no preview)` placeholder with `data-title-collision="suppressed"`; tooltip switches to `"No first-user-message preview yet"`. |
 | `src/App.css` | New `.session-title[data-title-collision='suppressed']` rule (tertiary text + italic). |
 | `tests/SessionList.test.tsx` | New `describe('Bug-X2 fix')` group, 4 tests: collision-without-titleFor, collision-with-titleFor-cwd-source, no-collision-with-user-message-source, no-collision-with-disambig. |
-| `tests/sessionDetail.SessionList.titles.test.tsx` | Updated 3 existing tests to use a parent-disambig cwd (`/a/b/agent-viz/src`) so the cwd-source title (`src`) does not collide with the project label (`agent-viz/src`). |
+| `tests/sessionDetail.SessionList.titles.test.tsx` | Updated 3 existing tests to use a parent-disambig cwd (`/a/b/agenthub/src`) so the cwd-source title (`src`) does not collide with the project label (`agenthub/src`). |
 
 ### Tests
 
@@ -190,7 +190,7 @@ src/App.css:111:.session-row-line3 {
 | `src/App.css` | 302 | `.session-row { height: var(--row-height-stacked-3) }`; new `.t-project` (700/13/18 primary, ellipsize); `.t-project[data-project-source="missing"]` (italic + tertiary, weight 400); `.session-row-line3` (was old `.session-row-line2` styling — muted, ellipsize); `.session-title[data-title-collision="suppressed"]` (tertiary + italic). |
 | `src/styles/tokens.css` | 185 | New `--row-height-stacked-3: 72px` token in the row-heights block. |
 | `tests/SessionList.test.tsx` | 238 | Added two new `describe` blocks: "3-line stacked layout" (6 cases — testids, height 72, basename / disambig / missing data-project-source, `N spans` suffix) and "title/project collision suppression (Bug-X2 fix)" (4 cases — collision triggers, no-suppress for user-message source, no-suppress for disambig, no-suppress for missing). |
-| `tests/sessionDetail.SessionList.titles.test.tsx` | 84 | Reworked default `mk()` cwd to `/Users/me/code/agent-viz/src` so the cwd-source title (`src`) does not collide with the project label (`agent-viz/src`); switched the data-attribute / tooltip assertions to `getByTestId('session-row-title')` (was `getByText('myapp')` which now collides with the project line). |
+| `tests/sessionDetail.SessionList.titles.test.tsx` | 84 | Reworked default `mk()` cwd to `/Users/me/code/agenthub/src` so the cwd-source title (`src`) does not collide with the project label (`agenthub/src`); switched the data-attribute / tooltip assertions to `getByTestId('session-row-title')` (was `getByText('myapp')` which now collides with the project line). |
 
 `src/replay/selectors/deriveProjectLabel.ts` (72 lines) and `tests/sessionDetail.deriveProjectLabel.test.ts` (83 lines) are unchanged from iter-1 — they were the only artifacts that survived prior recovery.
 
@@ -206,6 +206,6 @@ src/App.css:111:.session-row-line3 {
 
 Tauri-shell screenshots from iter-2 are stale (they were taken against the still-baseline build). Real-shell evidence must be re-shot against this iter-3 build:
 - AC-24 — ≥5 sessions across ≥2 projects, glance test
-- AC-25 — disambig (`agent-viz/src`) row
+- AC-25 — disambig (`agenthub/src`) row
 - AC-26 — `(no project)` row
-- Bug-X2 verification — no duplicate "agent-viz / agent-viz" in any row; collisions render as bold project line above muted italic `(no preview)`.
+- Bug-X2 verification — no duplicate "agenthub / agenthub" in any row; collisions render as bold project line above muted italic `(no preview)`.

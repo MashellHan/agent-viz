@@ -9,28 +9,28 @@ import { formatBreadcrumb } from '../src/inspector/breadcrumb';
 
 describe('formatBreadcrumb', () => {
   it('returns single-crumb path for root session only', () => {
-    const out = formatBreadcrumb(['agent-viz']);
-    expect(out.visible).toEqual(['agent-viz']);
+    const out = formatBreadcrumb(['agenthub']);
+    expect(out.visible).toEqual(['agenthub']);
     expect(out.elided).toBe(false);
   });
 
   it('returns 2 crumbs unchanged', () => {
-    const out = formatBreadcrumb(['agent-viz', 'main']);
-    expect(out.visible).toEqual(['agent-viz', 'main']);
+    const out = formatBreadcrumb(['agenthub', 'main']);
+    expect(out.visible).toEqual(['agenthub', 'main']);
     expect(out.elided).toBe(false);
   });
 
   it('returns 3 crumbs unchanged', () => {
-    const out = formatBreadcrumb(['agent-viz', 'main', 'designer']);
-    expect(out.visible).toEqual(['agent-viz', 'main', 'designer']);
+    const out = formatBreadcrumb(['agenthub', 'main', 'designer']);
+    expect(out.visible).toEqual(['agenthub', 'main', 'designer']);
     expect(out.elided).toBe(false);
   });
 
   it('elides middle when 4+ crumbs: first › … › last2', () => {
-    const out = formatBreadcrumb(['agent-viz', 'main', 'pm', 'designer', 'research']);
-    expect(out.visible).toEqual(['agent-viz', '…', 'designer', 'research']);
+    const out = formatBreadcrumb(['agenthub', 'main', 'pm', 'designer', 'research']);
+    expect(out.visible).toEqual(['agenthub', '…', 'designer', 'research']);
     expect(out.elided).toBe(true);
-    expect(out.fullChain).toBe('agent-viz › main › pm › designer › research');
+    expect(out.fullChain).toBe('agenthub › main › pm › designer › research');
   });
 
   it('truncates per-crumb at 14 chars with ellipsis', () => {

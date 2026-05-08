@@ -13,7 +13,7 @@
 ## Iteration 2 — Hotpatch verification (Apr 28 2026)
 
 **Tauri shell launched fresh** via `bun run tauri dev`; Vite served the
-post-hotpatch JS, debug binary `target/debug/agent-viz` rebuilt by cargo
+post-hotpatch JS, debug binary `target/debug/agenthub` rebuilt by cargo
 on launch. CGWindow id `67761`. All `real-shell-08…12` PNGs captured via
 `screencapture -l67761 -o`. Real corpus, no mocks.
 
@@ -21,8 +21,8 @@ on launch. CGWindow id `67761`. All `real-shell-08…12` PNGs captured via
 
 | ID | Pass-1 status | Hotpatch fix | Pass-2 status | Evidence |
 |---|---|---|---|---|
-| **B1** | P0 / blocker | `SidebarTabs` mounted in App.tsx, `partitionSessionsByTab` filter, `localStorage['agent-viz.sidebarTab']` persistence | **VERIFIED** | `real-shell-08-sidebar-tabs-active.png` shows `Active 3 \| Idle 3 \| Ended 267` pill row at top of sidebar with Active selected; sidebar list correctly filtered to 3 LIVE agent-viz sessions. `09-…-idle.png` — Idle selected, 3 IDLE rows (`eye-guard`, `claude-status…`, `chat-connecti…`). `10-…-ended.png` — Ended selected, 8+ ENDED rows. Tab change re-renders sidebar within one frame. Empty-bucket affordance not exercised (no empty bucket in corpus) but code path present in `App.tsx:248-251`. |
-| **B2** | P1 | `MainAgentStrip.deriveTaskLine` returns `''` (not `'—'`) on whitespace; falls back to `cwdBasename(session.cwd)` | **VERIFIED** | `real-shell-11-stuck-cards-with-why-button.png` header reads `/Users/mengxionghan/workspace/agent-viz · main` (real cwd) with `MAIN AGENT ACTIVE` strip populated — no more blank `___`. Same agent-viz LIVE session that produced the bare em-dash in pass-1. |
+| **B1** | P0 / blocker | `SidebarTabs` mounted in App.tsx, `partitionSessionsByTab` filter, `localStorage['agenthub.sidebarTab']` persistence | **VERIFIED** | `real-shell-08-sidebar-tabs-active.png` shows `Active 3 \| Idle 3 \| Ended 267` pill row at top of sidebar with Active selected; sidebar list correctly filtered to 3 LIVE agenthub sessions. `09-…-idle.png` — Idle selected, 3 IDLE rows (`eye-guard`, `claude-status…`, `chat-connecti…`). `10-…-ended.png` — Ended selected, 8+ ENDED rows. Tab change re-renders sidebar within one frame. Empty-bucket affordance not exercised (no empty bucket in corpus) but code path present in `App.tsx:248-251`. |
+| **B2** | P1 | `MainAgentStrip.deriveTaskLine` returns `''` (not `'—'`) on whitespace; falls back to `cwdBasename(session.cwd)` | **VERIFIED** | `real-shell-11-stuck-cards-with-why-button.png` header reads `/Users/mengxionghan/workspace/agenthub · main` (real cwd) with `MAIN AGENT ACTIVE` strip populated — no more blank `___`. Same agenthub LIVE session that produced the bare em-dash in pass-1. |
 | **B3** | P1 | `SubAgentCard` non-compact variant now reads `agentTypeLabel` (`agentType \|\| \`subagent #${ordinal}\``) instead of literal `'subagent'` | **VERIFIED** | `real-shell-08` and `11` show ordinal labels `subagent #1`, `subagent #2`, `subagent #3` on STUCK cards (corpus has empty `agent_type` for swarm). Ordering matches dispatch order. |
 | **B4** | P1 | `SubAgentCard` STUCK variant adds inline `Why stuck?` pill (`data-testid="why-stuck-btn"`) toggling `data-testid="why-stuck-popover"` | **VERIFIED** | `real-shell-11` — every STUCK card carries an orange-bordered `Why stuck?` pill next to `NO ACTIVITY 24h`. `real-shell-12-why-stuck-popover.png` — clicking it (osascript landed on accessibility node `button why is this sub-agent stuck?`) opens a popover reading **"No span activity for 24h while the parent session is still live."** Popover positioned beneath the row as designed. |
 
@@ -72,10 +72,10 @@ All under `docs/features/session-agent-detail/screenshots/`:
 
 | File | Content |
 |---|---|
-| `real-shell-08-sidebar-tabs-active.png` | Active tab default; pill row `Active 3 \| Idle 3 \| Ended 267`; sidebar filtered to 3 LIVE agent-viz; AgentDetail rollup `0 active · 0 done · 0 failed · 72 stuck · 72 total`; STUCK card `subagent #1`; FILES TOUCHED with bash ops |
+| `real-shell-08-sidebar-tabs-active.png` | Active tab default; pill row `Active 3 \| Idle 3 \| Ended 267`; sidebar filtered to 3 LIVE agenthub; AgentDetail rollup `0 active · 0 done · 0 failed · 72 stuck · 72 total`; STUCK card `subagent #1`; FILES TOUCHED with bash ops |
 | `real-shell-09-sidebar-tabs-idle.png` | Idle tab; sidebar shows 3 IDLE rows — confirms re-filter |
 | `real-shell-10-sidebar-tabs-ended.png` | Ended tab; 8 ENDED rows visible |
-| `real-shell-11-stuck-cards-with-why-button.png` | **Hero shot**: full AgentDetail on LIVE agent-viz with proper cwd header (B2 fix), three STUCK cards labeled `subagent #1/2/3` (B3 fix), each with `Why stuck?` orange pill (B4 fix), FILES TOUCHED panel populated, ActivityMiniStrip pinned bottom |
+| `real-shell-11-stuck-cards-with-why-button.png` | **Hero shot**: full AgentDetail on LIVE agenthub with proper cwd header (B2 fix), three STUCK cards labeled `subagent #1/2/3` (B3 fix), each with `Why stuck?` orange pill (B4 fix), FILES TOUCHED panel populated, ActivityMiniStrip pinned bottom |
 | `real-shell-12-why-stuck-popover.png` | After click on `Why stuck?` button: popover open reading "No span activity for 24h while the parent session is still live." (B4 verified end-to-end) |
 
 ### Final verdict — iter-2
@@ -97,7 +97,7 @@ backward-compat) is working in the real Tauri shell with real
 `~/.claude/projects/` data (273 sessions, 2 live).
 
 Evidence: actual running Tauri-shell instance (CGWindow #66796), captured
-via `screencapture -l66796 -o`. Window chrome (traffic lights, `agent-viz`
+via `screencapture -l66796 -o`. Window chrome (traffic lights, `agenthub`
 title bar) visible top-left in every `real-shell-*.png`.
 
 ---
@@ -129,7 +129,7 @@ Fix: in `src/App.tsx` between `<header>` and `<SessionList>` mount
 
 ## Real-shell launch evidence (per memory feedback rule)
 
-- Tauri shell process `target/debug/agent-viz` PID 15164 already running.
+- Tauri shell process `target/debug/agenthub` PID 15164 already running.
 - New `bun run tauri dev` failed with port-1420 in-use; left user's
   instance untouched.
 - All `real-shell-*.png` captures use CGWindow ID, not Playwright.
@@ -167,7 +167,7 @@ Legend: ✅ VERIFIED · ⚠️ PARTIAL · ❌ FAIL · ⭕ NOT-EXERCISED
 | AC | Status | Evidence |
 |---|---|---|
 | AC7 user_message title | ✅ | `real-shell-03` — selected ENDED session header reads `gstack —— 解决"每个 agent 自己没品味"问题…` (real first user message) |
-| AC8 cwd basename fallback | ✅ | sidebar rows `agent-viz`, `claude-stat...`, `eye-guard`, `chat-conne...` are cwd basenames |
+| AC8 cwd basename fallback | ✅ | sidebar rows `agenthub`, `claude-stat...`, `eye-guard`, `chat-conne...` are cwd basenames |
 | AC9 short id fallback | ⭕ | not exercised (no qualifying corpus session) |
 | AC10 single-line ellipsis | ✅ | `real-shell-01` — `claude-stat...`, `chat-conne...`, `mengxion...` are ellipsised |
 | AC11 tooltip full title | ⭕ | `title=` attr exists in code; hover not exercised |
@@ -190,7 +190,7 @@ Legend: ✅ VERIFIED · ⚠️ PARTIAL · ❌ FAIL · ⭕ NOT-EXERCISED
 | AC | Status | Evidence |
 |---|---|---|
 | AC18 status chip color | ✅ | green ACTIVE in 03/04, grey IDLE in 06 |
-| AC19 current intent text | ⚠️ | renders user_message in 06; for LIVE agent-viz session in 04 the intent line is BLANK (`___`) — title-derivation falls through silently when first user_message is empty/whitespace. **B2.** |
+| AC19 current intent text | ⚠️ | renders user_message in 06; for LIVE agenthub session in 04 the intent line is BLANK (`___`) — title-derivation falls through silently when first user_message is empty/whitespace. **B2.** |
 | AC20 live counters | ⭕ | "spans · files · tokens" not visible in main strip in any frame. **B5.** |
 
 ### Sub-agent rollup bar
@@ -204,7 +204,7 @@ Legend: ✅ VERIFIED · ⚠️ PARTIAL · ❌ FAIL · ⭕ NOT-EXERCISED
 ### Sub-agent cards
 | AC | Status | Evidence |
 |---|---|---|
-| AC25 one card per dispatch | ✅ | LIVE agent-viz ~70 stuck cards = `70 stuck`; gstack 2 idle cards = `2 idle` |
+| AC25 one card per dispatch | ✅ | LIVE agenthub ~70 stuck cards = `70 stuck`; gstack 2 idle cards = `2 idle` |
 | AC26 derived title | ✅ | cards in 01/05 show real prompt text |
 | AC27 agentType or `subagent #N` | ⚠️ | shows `subagent` literal when `agent_type==""` instead of `subagent #N` ordinal. **B3.** |
 | AC28 STUCK shows NO ACTIVITY Xm Ys | ✅* | shows "NO ACTIVITY 23h" (units collapsed for >1h, format-spec wording mismatch). **B7.** |
@@ -261,7 +261,7 @@ Legend: ✅ VERIFIED · ⚠️ PARTIAL · ❌ FAIL · ⭕ NOT-EXERCISED
 | # | Sev | Title |
 |---|---|---|
 | B1 | **P0 / blocker** | `<SidebarTabs/>` not mounted in App.tsx — Active/Idle/Ended pills missing; sidebar shows unfiltered list (AC1–AC6, AC47) |
-| B2 | P1 | Selected session header + main-agent intent line render blank `___` for the agent-viz LIVE session (real-shell-01/04); `deriveTitle` falls through silently when first user_message is empty/whitespace and cwd basename is not used in the header path |
+| B2 | P1 | Selected session header + main-agent intent line render blank `___` for the agenthub LIVE session (real-shell-01/04); `deriveTitle` falls through silently when first user_message is empty/whitespace and cwd basename is not used in the header path |
 | B3 | P1 | Sub-agent cards render `subagent` literal instead of `subagent #N` ordinal when `agent_type==""` (AC27) |
 | B4 | P1 | "Why stuck?" button missing on STUCK cards (AC32) |
 | B5 | P2 | Main-agent strip missing live counters `spans · files · tokens` (AC20); session header missing duration / model / cumulative tokens (AC16) |
@@ -290,7 +290,7 @@ Legend: ✅ VERIFIED · ⚠️ PARTIAL · ❌ FAIL · ⭕ NOT-EXERCISED
 ## Visual evidence
 
 Real-shell hero shots (all captured via `screencapture -l66796 -o`):
-- `screenshots/real-shell-01-initial.png` — AgentDetail on LIVE agent-viz: rollup `1 active · 70 stuck`, STUCK cards with NO ACTIVITY 23h, FILES TOUCHED with bash ops
+- `screenshots/real-shell-01-initial.png` — AgentDetail on LIVE agenthub: rollup `1 active · 70 stuck`, STUCK cards with NO ACTIVITY 23h, FILES TOUCHED with bash ops
 - `screenshots/real-shell-02-swimlane.png` — ⌘2 Swimlane preserved (AC45)
 - `screenshots/real-shell-03-replay-agentdetail.png` — AgentDetail on ENDED Chinese-titled session, 2 idle cards with derived prompt titles
 - `screenshots/real-shell-04-live-session.png` — Active LIVE session, full sub-agent stack, live counters incrementing

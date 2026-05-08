@@ -8,7 +8,7 @@
 Sidebar today, two equal lines:
 ```
 [●] My first user message…                          [src] ⚠
-/Users/m…/agent-viz · main · 47 · 2m ago
+/Users/m…/agenthub · main · 47 · 2m ago
 ```
 The **project** (cwd basename) is buried mid-ellipsized inside the path on line 2, in muted color, separated by `·`. Answering "which repo?" requires parsing a path string. With 5+ parallel sessions across multiple repos, that is the dominant cost of glancing at the sidebar.
 
@@ -21,9 +21,9 @@ User verbatim: 在侧边栏展示 active session 的时候,展示 title name 以
 
 ## 2. User & Use Case
 
-Persona: agent-viz dogfood user (Mengxiong Han) running 5+ Claude Code sessions across `agent-viz` + 1–3 other repos. Cwd values like `/Users/mengxionghan/workspace/agent-viz`, `/Users/mengxionghan/workspace/Private`, `/Users/mengxionghan/workspace/some-experiment/src`. Glances every 30–60 s.
+Persona: agenthub dogfood user (Mengxiong Han) running 5+ Claude Code sessions across `agenthub` + 1–3 other repos. Cwd values like `/Users/mengxionghan/workspace/agenthub`, `/Users/mengxionghan/workspace/Private`, `/Users/mengxionghan/workspace/some-experiment/src`. Glances every 30–60 s.
 
-Scenario: 7 Active sessions — 3 in `agent-viz`, 2 in `Private`, 1 in `some-experiment`, 1 scratch. Today: 7 rows starting `/Users/m…/`, must read each path. After: rows show `agent-viz`, `agent-viz`, `agent-viz`, `Private`, `Private`, `some-experiment`, `(no project)` — bold, primary color. Zero path parsing.
+Scenario: 7 Active sessions — 3 in `agenthub`, 2 in `Private`, 1 in `some-experiment`, 1 scratch. Today: 7 rows starting `/Users/m…/`, must read each path. After: rows show `agenthub`, `agenthub`, `agenthub`, `Private`, `Private`, `some-experiment`, `(no project)` — bold, primary color. Zero path parsing.
 
 Secondary (out of scope v1, not precluded): monorepo subdir crews. See Q-PM-2.
 
@@ -32,8 +32,8 @@ Secondary (out of scope v1, not precluded): monorepo subdir crews. See Q-PM-2.
 ### 3.1 Row anatomy (3 lines, ~72 px)
 ```
 [●] First user message becomes the title here…    [src] ⚠     ← line 1 (title)
-agent-viz                                                       ← line 2 (project, BOLD, primary)
-/Users/m…/agent-viz · main · 47 spans · 2m ago                 ← line 3 (meta, muted, smaller)
+agenthub                                                       ← line 2 (project, BOLD, primary)
+/Users/m…/agenthub · main · 47 spans · 2m ago                 ← line 3 (meta, muted, smaller)
 ```
 
 | Line | Content | Type | Color |
@@ -84,9 +84,9 @@ Visual / layout:
 - AC-7 Stable `data-testid`s: `session-row-title`, `session-row-project`, `session-row-meta`.
 
 Derivation:
-- AC-8 cwd `/a/b/agent-viz` → `agent-viz`.
+- AC-8 cwd `/a/b/agenthub` → `agenthub`.
 - AC-9 cwd `/a/b/monorepo/packages` → `monorepo/packages` (disambig).
-- AC-10 cwd `/a/b/agent-viz/src` → `agent-viz/src` (disambig).
+- AC-10 cwd `/a/b/agenthub/src` → `agenthub/src` (disambig).
 - AC-11 cwd `/foo` → `foo`.
 - AC-12 cwd `/` → `(no project)`.
 - AC-13 cwd null/empty → `(no project)`, `data-project-source="missing"`.
@@ -106,8 +106,8 @@ Cross-cutting:
 - AC-23 Row-height change does NOT break swimlane / replay / overview panes.
 
 QA evidence (real-Tauri-shell, per project memory):
-- AC-24 Real shell screenshot: ≥ 5 sessions across ≥ 2 projects. Reviewer can count "3 in agent-viz, 2 in Private" in < 2 s without reading paths.
-- AC-25 Real shell screenshot of disambig case (label like `agent-viz/src`).
+- AC-24 Real shell screenshot: ≥ 5 sessions across ≥ 2 projects. Reviewer can count "3 in agenthub, 2 in Private" in < 2 s without reading paths.
+- AC-25 Real shell screenshot of disambig case (label like `agenthub/src`).
 - AC-26 Real shell screenshot of `(no project)` case.
 
 ## 5. Edge Cases
@@ -116,8 +116,8 @@ QA evidence (real-Tauri-shell, per project memory):
 |---|---|
 | cwd null / empty / `/` | `(no project)`, source `missing` |
 | `src` under `/` | Label `src` (can't disambig); rare, accept ambiguity |
-| `src` under `agent-viz` | `agent-viz/src` |
-| Two `agent-viz` clones | Both labels `agent-viz`; tooltip distinguishes |
+| `src` under `agenthub` | `agenthub/src` |
+| Two `agenthub` clones | Both labels `agenthub`; tooltip distinguishes |
 | Basename > 30 chars | Mid-ellipsize at 30 |
 | Unicode / emoji | Render as-is; tooltip shows full path |
 | Deep nesting | Label = leaf (no disambig) |
@@ -146,7 +146,7 @@ QA evidence (real-Tauri-shell, per project memory):
 | Q-DESIGN-3 | Selected-row state: any color shift on the project line? PM recommends NO. | Designer |
 | Q-DEV-1 | Selector path: PM proposes `src/replay/selectors/deriveProjectLabel.ts`. | Dev |
 | Q-DEV-2 | Does `gitBranch` move from line 3? PM keeps it on line 3. | Dev |
-| Q-PM-2 | Monorepo subdirs: configurable disambig (e.g. `.agent-viz/project-name`)? Defer P2. | PM (backlog) |
+| Q-PM-2 | Monorepo subdirs: configurable disambig (e.g. `.agenthub/project-name`)? Defer P2. | PM (backlog) |
 
 ## 8. Priority
 
@@ -154,4 +154,4 @@ QA evidence (real-Tauri-shell, per project memory):
 
 ## 9. Differentiation
 
-agent-viz's row uniquely represents "a live agent thread, scoped to a project, with both a semantic title and a project context". VS Code surfaces project but no per-thread title. Cursor / Claude Desktop surface title but no project primitive. Linear / Things 3 surface task-in-project but no agent state. Warp ships neither (open request #8843). After this feature: **agent-viz is the only sidebar that lets you scan, in three lines per row, what the agent is doing, where it is doing it, and how it is going — without reading any path strings.** Full matrix + references in `01-competitors.md`.
+agenthub's row uniquely represents "a live agent thread, scoped to a project, with both a semantic title and a project context". VS Code surfaces project but no per-thread title. Cursor / Claude Desktop surface title but no project primitive. Linear / Things 3 surface task-in-project but no agent state. Warp ships neither (open request #8843). After this feature: **agenthub is the only sidebar that lets you scan, in three lines per row, what the agent is doing, where it is doing it, and how it is going — without reading any path strings.** Full matrix + references in `01-competitors.md`.

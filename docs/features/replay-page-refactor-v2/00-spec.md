@@ -426,7 +426,7 @@ supplementary only. Capture screenshots in scenarios A and B above.
   reads all `*.md` files in the dir, so both `dev` and `dev2` get cards.
   Sort order is filename-alphabetical for any non-canonical entries.
 - **`.claude/agents/` directory is missing entirely** (e.g. a brand-new
-  agent-viz install before the harness is set up): hardcoded fallback
+  agenthub install before the harness is set up): hardcoded fallback
   per AC15.
 - **Very long action summary** (e.g. multi-line bash heredoc, 800+ chars):
   `CurrentActionBlock` clamps at 3 lines per AC3; full text in tooltip.

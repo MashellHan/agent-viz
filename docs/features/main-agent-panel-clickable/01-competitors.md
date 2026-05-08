@@ -33,7 +33,7 @@ peer set where applicable.
 
 ## Feature comparison — B1 (parent panel clickable)
 
-| Capability | Linear | GitHub PRs | Vercel | Cursor | Datadog APM | **agent-viz today** | **agent-viz after this fix** |
+| Capability | Linear | GitHub PRs | Vercel | Cursor | Datadog APM | **agenthub today** | **agenthub after this fix** |
 |---|---|---|---|---|---|---|---|
 | Parent row in hierarchical view is fully clickable | ✅ entire row | ✅ entire row | ✅ entire row | ⚠️ partial (header only in 2.6.x; regressed in 3.x) | ✅ entire panel | ❌ only inner strip header | ✅ entire `<MainAgentTier>` panel |
 | Hover affordance on parent row | ✅ subtle bg tint | ✅ row bg shift | ✅ row bg shift | ✅ tint | ✅ ring + tint | ⚠️ on strip only | ✅ panel-wide hover ring |
@@ -77,7 +77,7 @@ peer set where applicable.
 
 ## Feature comparison — B2 (status tabs for child queue)
 
-| Capability | Linear | GitHub PRs | Vercel | Cursor | **agent-viz today** | **agent-viz after this fix** |
+| Capability | Linear | GitHub PRs | Vercel | Cursor | **agenthub today** | **agenthub after this fix** |
 |---|---|---|---|---|---|---|
 | Status filter as **tabs** (not chips/dropdown) | ✅ tabs (Backlog/Active/Done) | ✅ tabs (Open/Closed) | ❌ dropdown | n/a | ⚠️ chip-row (single-select) | ✅ tabs (Active/All/Done/Failed) |
 | Default tab is the "needs attention" bucket | ✅ Active | ✅ Open | ❌ All | n/a | ❌ All | ✅ Active |

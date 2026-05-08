@@ -39,7 +39,7 @@ Numbering follows the order in `00-spec.md § Acceptance Criteria`.
 | 7 | SessionState derivation matches rules on a fixture set | **PASS_WITH_NOTE** | TS: `tests/deriveState.test.ts` covers 30 s + 60 min boundaries. E2e: `derived state badges — LIVE / IDLE / ENDED` proves UI badge rendering. **`waiting_for_approval` state and `SessionEnd`-marker state are not exercised** (out of scope until v0.5 hook bridge per spec § Q3). |
 | 8 | IPC: `list_sessions` < 50 ms cached, `get_session_spans` < 100 ms on 5k spans | **NOT MEASURED** | Backend uses `RwLock<HashMap>` so cached path is O(n) over a small map. No microbenchmark in this iteration. **Sev2 follow-up: add criterion bench.** Real-corpus full scan is 1.95 s; per-session lookup is trivial relative. |
 | 9 | `subscribe_session` delivers new spans within 500 ms | **PASS (by construction)** | `notify-debouncer-full` debounce is 250 ms (03-tech.md § 6). End-to-end fs-watch latency not measured live. |
-| 10 | No state stored on disk by agent-viz itself | **PASS** | Inspected `src-tauri/src/`: only fs reads (`std::fs::read_to_string`, `BufReader`); no writes. No SQLite, no cache files. Confirmed via Grep. |
+| 10 | No state stored on disk by agenthub itself | **PASS** | Inspected `src-tauri/src/`: only fs reads (`std::fs::read_to_string`, `BufReader`); no writes. No SQLite, no cache files. Confirmed via Grep. |
 | 11 | Schema is source-agnostic (fake codex adapter test) | **NOT IMPLEMENTED** | Dev did not ship the fake-adapter test mentioned in the AC. Schema *shape* is multi-source-ready (`source: 'claude-code'` literal type, but the field is on every Session). **Sev2 follow-up — file as a test debt.** |
 
 **Pass rate: 9 / 11 PASS · 2 NOT MEASURED/IMPLEMENTED · 0 FAIL.**

@@ -1,25 +1,25 @@
-# Claude Code (official) vs agent-viz — Competitive Analysis
+# Claude Code (official) vs agenthub — Competitive Analysis
 
 **Date:** 2026-05-07
 **Author:** PM (subagent), dispatched by Lead
-**Audience:** agent-viz project owner — single-person decision support
+**Audience:** agenthub project owner — single-person decision support
 **Tone:** honest. No soft-pedal.
 
 ---
 
 ## TL;DR
 
-The official Claude Code desktop app (Mac/Windows, redesigned April 2026) shipped a **multi-session parallel sidebar with status filters, a subagent pane, a tasks pane, verbose transcript view, diff viewer with line comments, usage ring, CI auto-fix, and Routines (scheduled cloud agents)**. It is no longer "just a CLI." Several agent-viz features are now **direct overlap** with a built-in offering shipped by the platform vendor.
+The official Claude Code desktop app (Mac/Windows, redesigned April 2026) shipped a **multi-session parallel sidebar with status filters, a subagent pane, a tasks pane, verbose transcript view, diff viewer with line comments, usage ring, CI auto-fix, and Routines (scheduled cloud agents)**. It is no longer "just a CLI." Several agenthub features are now **direct overlap** with a built-in offering shipped by the platform vendor.
 
-agent-viz still wins on: **historical/post-hoc replay (time-travel through completed sessions), cross-session aggregation (Catalog of Skills/MCP/Tools/Sub-agent usage frequency + success rate), anomaly/loop detection with desktop notifications, fixed-roster monitoring, and the read-only observer stance** (Claude Code is a creator-tool — it doesn't visualize *how the agent ran*; it lets you *run* the agent).
+agenthub still wins on: **historical/post-hoc replay (time-travel through completed sessions), cross-session aggregation (Catalog of Skills/MCP/Tools/Sub-agent usage frequency + success rate), anomaly/loop detection with desktop notifications, fixed-roster monitoring, and the read-only observer stance** (Claude Code is a creator-tool — it doesn't visualize *how the agent ran*; it lets you *run* the agent).
 
-agent-viz **risks subsumption** on: live multi-session sidebar (already lost), live single-session inspector ("Verbose" + subagent pane partially covers this), per-session cost (`/cost` + usage ring), and parallel agent monitoring (Tasks pane + subagent pane).
+agenthub **risks subsumption** on: live multi-session sidebar (already lost), live single-session inspector ("Verbose" + subagent pane partially covers this), per-session cost (`/cost` + usage ring), and parallel agent monitoring (Tasks pane + subagent pane).
 
 **Verdict: pivot the positioning, not the codebase.** Drop "live activity monitor" framing as the primary value prop — the platform vendor now ships that. Double down on **post-hoc forensics + cross-session aggregation + anomaly alerts** — three places where Anthropic structurally won't compete (because their product is an in-session creator tool, not a multi-session retrospective tool).
 
 ---
 
-## 1. agent-viz inventory (today)
+## 1. agenthub inventory (today)
 
 ### Shipped (`PIPELINE-STATE.json` status = `shipped`)
 - `session-foundation` — Rust file watcher, 19-variant typed `AgentAction` parser, in-memory `SessionIndex`, Tauri IPC (`list_sessions` / `get_session_spans` / `subscribe_*`), TS schema mirror. 0% unknown rate on 777-session/394 MB corpus.
@@ -97,36 +97,36 @@ Sources confirmed via `code.claude.com/docs/en/desktop`, `whats-new`, MacRumors,
 - `claude-code-log` (daaain) — 971 stars, static HTML reports
 - `Agent Flow` (Reddit-popular) — VSCode-integrated visualizer
 
-The Catalog/anomaly/menu-bar gap is **also unfilled by third parties** — every existing tool sits in either "session viewer" or "cost CLI" buckets. Confirms agent-viz's PRD differentiation thesis.
+The Catalog/anomaly/menu-bar gap is **also unfilled by third parties** — every existing tool sits in either "session viewer" or "cost CLI" buckets. Confirms agenthub's PRD differentiation thesis.
 
 ---
 
 ## 3. Capability matrix
 
-| # | Capability | Claude Code (official) | agent-viz today | Notes / Delta |
+| # | Capability | Claude Code (official) | agenthub today | Notes / Delta |
 |---|---|---|---|---|
 | **Session list + parallel monitoring** ||||
-| 1 | List active sessions | ✅ Sidebar, filterable | ✅ Sidebar Active/Idle/Ended tabs | Tied. Official has filter-by-environment which agent-viz lacks. |
-| 2 | List historical sessions | 🟡 Recent only, conversation-centric | ✅ Full corpus from `~/.claude/projects/` | **agent-viz wins**. Official treats sessions as live conversations; agent-viz scans 777+ historical. |
+| 1 | List active sessions | ✅ Sidebar, filterable | ✅ Sidebar Active/Idle/Ended tabs | Tied. Official has filter-by-environment which agenthub lacks. |
+| 2 | List historical sessions | 🟡 Recent only, conversation-centric | ✅ Full corpus from `~/.claude/projects/` | **agenthub wins**. Official treats sessions as live conversations; agenthub scans 777+ historical. |
 | 3 | Cross-machine session view | ❌ | ❌ | Both miss. Open GitHub issue #49775 (unified history) closed unanswered. |
-| 4 | Run two sessions side-by-side | ✅ Cmd+click | 🟡 Single-session detail only | Official wins. agent-viz never specced two-detail split. |
+| 4 | Run two sessions side-by-side | ✅ Cmd+click | 🟡 Single-session detail only | Official wins. agenthub never specced two-detail split. |
 | 5 | Filter by status/project/env | ✅ All three | 🟡 Status only | Official wins. |
 | 6 | Group by project | ✅ | 🟡 Sidebar shows project but no grouping | Official wins (small). |
 | **Single-session inspection** ||||
-| 7 | Verbose transcript (every tool call) | ✅ View mode toggle | ✅ Inspector + AgentConversationBody | Tied. agent-viz has more visual chrome (kind colors, badges); official is denser/textual. |
-| 8 | Subagent pane | ✅ Tasks + subagent panes | ✅ SubAgentRosterStrip + SubAgentCardList + drilldown | **Tied — direct overlap**. Official shipped this Apr 2026; agent-viz shipped May 6 (yesterday). |
-| 9 | File diff with line comments | ✅ Built-in, with `Review code` | ❌ | Official wins big. agent-viz has files-touched list, no diff renderer. PRD F2.1 deferred. |
-| 10 | Bash terminal cards (exitCode highlight) | 🟡 In transcript text | ❌ | Both weak. Official surfaces in chat; agent-viz has typed `bash` action but no styled card. |
+| 7 | Verbose transcript (every tool call) | ✅ View mode toggle | ✅ Inspector + AgentConversationBody | Tied. agenthub has more visual chrome (kind colors, badges); official is denser/textual. |
+| 8 | Subagent pane | ✅ Tasks + subagent panes | ✅ SubAgentRosterStrip + SubAgentCardList + drilldown | **Tied — direct overlap**. Official shipped this Apr 2026; agenthub shipped May 6 (yesterday). |
+| 9 | File diff with line comments | ✅ Built-in, with `Review code` | ❌ | Official wins big. agenthub has files-touched list, no diff renderer. PRD F2.1 deferred. |
+| 10 | Bash terminal cards (exitCode highlight) | 🟡 In transcript text | ❌ | Both weak. Official surfaces in chat; agenthub has typed `bash` action but no styled card. |
 | 11 | Hook-fired event timeline | ❌ Hooks run silently | ❌ | Both miss. Hooks visible only in `tool_use` if they print. Open opportunity. |
 | **Replay / time-travel** ||||
-| 12 | Step / pause / speed scrub through past run | ❌ | ✅ replay-node-graph (Bloom node graph + scrub strip) | **agent-viz wins**. Official has zero replay. |
-| 13 | Camera auto-pan / animated transitions | ❌ | ✅ | **agent-viz wins.** |
-| 14 | Frame-by-frame agent flow viz | ❌ | ✅ | **agent-viz wins.** |
-| 15 | Per-frame Step Inspector with prev/next context | ❌ | ✅ | **agent-viz wins.** |
+| 12 | Step / pause / speed scrub through past run | ❌ | ✅ replay-node-graph (Bloom node graph + scrub strip) | **agenthub wins**. Official has zero replay. |
+| 13 | Camera auto-pan / animated transitions | ❌ | ✅ | **agenthub wins.** |
+| 14 | Frame-by-frame agent flow viz | ❌ | ✅ | **agenthub wins.** |
+| 15 | Per-frame Step Inspector with prev/next context | ❌ | ✅ | **agenthub wins.** |
 | **Live activity / "what's happening NOW"** ||||
 | 16 | Per-session live status indicator | ✅ Sidebar status | ✅ Active/Idle/Ended + live badges | Tied. |
-| 17 | Live current-action display | ✅ In chat | ✅ CurrentActionBlock with kind tint | Tied. agent-viz reads better at-a-glance; official requires reading scrolling text. |
-| 18 | Fixed-roster status board (5 named roles) | ❌ | ✅ SubAgentRosterStrip (pm/designer/dev/qa/reviewer from `.claude/agents/`) | **agent-viz wins** — but only if the user has a defined harness with named roles. Niche. |
+| 17 | Live current-action display | ✅ In chat | ✅ CurrentActionBlock with kind tint | Tied. agenthub reads better at-a-glance; official requires reading scrolling text. |
+| 18 | Fixed-roster status board (5 named roles) | ❌ | ✅ SubAgentRosterStrip (pm/designer/dev/qa/reviewer from `.claude/agents/`) | **agenthub wins** — but only if the user has a defined harness with named roles. Niche. |
 | 19 | Session recap (what happened while away) | ✅ Week 17 ship | ❌ | **Official wins.** |
 | **Cost / token observability** ||||
 | 20 | In-session cost/token total | ✅ `/cost`, usage ring | ❌ | Official wins. PRD F3 still Later. |
@@ -143,19 +143,19 @@ The Catalog/anomaly/menu-bar gap is **also unfilled by third parties** — every
 | **Anomaly / intelligence** ||||
 | 30 | Loop detection (modify→fail→retry N times) | ❌ | ❌ (PRD F5.1, Later) | Open opportunity. |
 | 31 | Token spike alert | ❌ | ❌ (PRD F5.2) | Open opportunity. |
-| 32 | Stale session detection | ❌ | 🟡 STUCK heuristic exists | agent-viz has the building block (60s STUCK), no notification yet. |
+| 32 | Stale session detection | ❌ | 🟡 STUCK heuristic exists | agenthub has the building block (60s STUCK), no notification yet. |
 | 33 | Approval-pending desktop notification | 🟡 CI/PR notifications only | ❌ (PRD F5.4 Later) | Open opportunity. |
 | **Native / OS integration** ||||
 | 34 | Menu-bar persistent indicator | ❌ | ❌ (in-flight: `menu-bar-entry`) | Open opportunity. |
 | 35 | Desktop notifications | 🟡 CI-only | ❌ | Mostly open. |
-| 36 | macOS-native shell (Tauri) | ❌ Electron | ✅ Tauri 2 | **agent-viz wins** structurally — smaller footprint. (User-invisible.) |
-| 37 | Linux support | ❌ "use the CLI" | 🟡 macOS-first; Tauri can ship Linux | **agent-viz could win** if it ships Linux (currently it doesn't either). |
+| 36 | macOS-native shell (Tauri) | ❌ Electron | ✅ Tauri 2 | **agenthub wins** structurally — smaller footprint. (User-invisible.) |
+| 37 | Linux support | ❌ "use the CLI" | 🟡 macOS-first; Tauri can ship Linux | **agenthub could win** if it ships Linux (currently it doesn't either). |
 | **Distribution / install** ||||
 | 38 | One-click install | ✅ DMG / installer | ❌ Not yet packaged for distribution | Official wins. |
 | 39 | Zero-config (works against existing `~/.claude/`) | ✅ | ✅ | Tied. |
-| 40 | Privacy / local-only | 🟡 Local sessions yes; cloud sessions no | ✅ Always local | agent-viz wins for the privacy-first segment. |
+| 40 | Privacy / local-only | 🟡 Local sessions yes; cloud sessions no | ✅ Always local | agenthub wins for the privacy-first segment. |
 
-**Score**: rough count — Official has clear advantage on **9** rows; agent-viz has clear advantage on **6** rows; **8** rows are open opportunities that match agent-viz's PRD F4/F5/F7 killer-feature roadmap.
+**Score**: rough count — Official has clear advantage on **9** rows; agenthub has clear advantage on **6** rows; **8** rows are open opportunities that match agenthub's PRD F4/F5/F7 killer-feature roadmap.
 
 ---
 
@@ -163,12 +163,12 @@ The Catalog/anomaly/menu-bar gap is **also unfilled by third parties** — every
 
 ### A. Overlap — direct, painful
 - **Live multi-session sidebar with status filters** (rows 1, 5, 6) — official shipped a better one.
-- **Subagent pane / parallel-agent monitoring** (row 8) — official shipped this Apr 2026; agent-viz shipped a roster strip May 6 covering the same job. **The user might reasonably ask "why am I building this when Claude Code already has it?"**
+- **Subagent pane / parallel-agent monitoring** (row 8) — official shipped this Apr 2026; agenthub shipped a roster strip May 6 covering the same job. **The user might reasonably ask "why am I building this when Claude Code already has it?"**
 - **Verbose transcript view** (row 7) — official's "Verbose" mode is the default expectation now.
-- **Per-session live status** (rows 16, 17) — official has this in chat; agent-viz has it in tinted blocks. agent-viz's chrome is prettier; the *information* is the same.
-- **Per-session token/cost** (rows 20, 21) — official has `/cost` + usage ring; agent-viz has nothing here.
+- **Per-session live status** (rows 16, 17) — official has this in chat; agenthub has it in tinted blocks. agenthub's chrome is prettier; the *information* is the same.
+- **Per-session token/cost** (rows 20, 21) — official has `/cost` + usage ring; agenthub has nothing here.
 
-### B. agent-viz wins (with confidence)
+### B. agenthub wins (with confidence)
 - **High confidence**: Historical replay / scrub / animated agent flow over completed sessions (rows 12–15). **Official has zero of this** and is structurally unlikely to add it (their product framing is "you are running an agent right now," not "let's re-watch what an agent did last week"). This is the strongest moat.
 - **High confidence**: Reading historical corpus directly from `~/.claude/projects/` JSONL — full retroactive view of every session ever recorded (row 2). Official is conversation-centric.
 - **Medium confidence**: Tauri-native (smaller, faster, macOS-native HIG). Real but invisible to most users; not a marketing line.
@@ -176,25 +176,25 @@ The Catalog/anomaly/menu-bar gap is **also unfilled by third parties** — every
 - **Latent (not shipped yet)**: PRD F4 Catalog and PRD F5 Anomaly — **the killer features that are still Later/P2.** If shipped, these are durable wins because they require cross-session aggregation that conflicts with the official product's session-as-conversation model.
 
 ### C. Claude Code wins
-- **One-click install + auto-update** (row 38). agent-viz isn't packaged for distribution.
-- **File diff with line comments + Review code button** (row 9). agent-viz has nothing here.
-- **CI/PR auto-fix + auto-merge** (no row — outside agent-viz scope, but a major value capture for the official product).
-- **Routines (scheduled cloud agents)** + **Dispatch (phone-initiated sessions)** — entire categories agent-viz doesn't even target.
-- **Computer use, preview pane, integrated terminal, side chats** — official's IDE-like workspace ambitions are far beyond agent-viz's "viewer" framing.
-- **Embedded in the user's actual workflow** — every Claude Code user opens the app to *do work*. agent-viz requires a separate intentional app launch. Stickiness asymmetry is huge.
-- **Brand and distribution.** Anthropic ships to every Claude Code user; agent-viz has 0 stars.
+- **One-click install + auto-update** (row 38). agenthub isn't packaged for distribution.
+- **File diff with line comments + Review code button** (row 9). agenthub has nothing here.
+- **CI/PR auto-fix + auto-merge** (no row — outside agenthub scope, but a major value capture for the official product).
+- **Routines (scheduled cloud agents)** + **Dispatch (phone-initiated sessions)** — entire categories agenthub doesn't even target.
+- **Computer use, preview pane, integrated terminal, side chats** — official's IDE-like workspace ambitions are far beyond agenthub's "viewer" framing.
+- **Embedded in the user's actual workflow** — every Claude Code user opens the app to *do work*. agenthub requires a separate intentional app launch. Stickiness asymmetry is huge.
+- **Brand and distribution.** Anthropic ships to every Claude Code user; agenthub has 0 stars.
 
 ### D. Likely subsumed soon (signals)
-- **Session recap** (Week 17) — they're moving toward "what happened while you weren't looking," which is one half of the agent-viz value prop.
-- **Cross-surface unified history** — open issue #49775 closed as duplicate of 3 prior issues; means it's tracked internally even if not shipped. Once they ship this, agent-viz's "I see all your historical sessions" advantage erodes.
+- **Session recap** (Week 17) — they're moving toward "what happened while you weren't looking," which is one half of the agenthub value prop.
+- **Cross-surface unified history** — open issue #49775 closed as duplicate of 3 prior issues; means it's tracked internally even if not shipped. Once they ship this, agenthub's "I see all your historical sessions" advantage erodes.
 - **Transcript search** (Week 13) — incremental moves into the inspection space.
-- **Skills/MCP usage telemetry** — Anthropic has the telemetry pipe (`/usage`); a "skills heatmap" tab is one ship away. **This is the biggest threat to PRD F4 (Catalog), agent-viz's stated killer.** Estimated probability they ship this within 6 months: 40%. Within 18 months: 75%.
+- **Skills/MCP usage telemetry** — Anthropic has the telemetry pipe (`/usage`); a "skills heatmap" tab is one ship away. **This is the biggest threat to PRD F4 (Catalog), agenthub's stated killer.** Estimated probability they ship this within 6 months: 40%. Within 18 months: 75%.
 - **Loop detection / anomaly alerts** — `Auto mode` (Week 13) already includes "background safety checks." Anthropic could add "this looks like a loop, want me to stop?" inline. Estimated probability: 30% within 12 months.
 - **Menu bar / desktop notifications** — they already do CI notifications; expanding to session-state notifications is a small ship.
 
 ### E. Will NOT be subsumed (structural)
 - **Post-hoc time-travel replay over historical JSONL.** This requires treating past sessions as first-class artifacts, not just chat logs. Anthropic's product DNA is "do work now," not "review work later." This is the most defensible niche.
-- **Cross-machine retrospective** (if agent-viz ever adds it). Anthropic's per-account model fights this; agent-viz's local-files model embraces it.
+- **Cross-machine retrospective** (if agenthub ever adds it). Anthropic's per-account model fights this; agenthub's local-files model embraces it.
 - **Forensic / audit-log framing for teams.** A separate observability-tier product is unlikely from Anthropic in <2 years; they'd partner before building.
 
 ---
@@ -202,7 +202,7 @@ The Catalog/anomaly/menu-bar gap is **also unfilled by third parties** — every
 ## 5. Strategic recommendation
 
 ### The honest one-liner
-> The official Claude Code app subsumed agent-viz's "live monitor" framing within 30 days of agent-viz's first ship. agent-viz's *codebase* is fine; agent-viz's *positioning* is now wrong. Pivot to "DVR + audit log + analytics for Claude Code, the things the official app structurally won't build."
+> The official Claude Code app subsumed agenthub's "live monitor" framing within 30 days of agenthub's first ship. agenthub's *codebase* is fine; agenthub's *positioning* is now wrong. Pivot to "DVR + audit log + analytics for Claude Code, the things the official app structurally won't build."
 
 ### Pivot, don't wind down
 The codebase has real assets — the Rust JSONL parser at 0% unknown rate on 777-session corpus, the typed AgentAction model, the replay-node-graph animated viz, the perf budget guard. None of this is wasted. What's wasted is the time spent polishing the live-activity surface (5 hotfixes in May 6 alone) which the official product did better in one ship.
@@ -221,7 +221,7 @@ This drops "activity monitor" (lost battle) and emphasizes three things Anthropi
 
 3. **`menu-bar-live-counters` — finish the in-flight `menu-bar-entry`.** Persistent macOS menu-bar item showing: live session count, total token spend today, count of stale/loop-flagged sessions, count of approval-pending. This is the only always-visible surface; differentiates against the official Desktop's window-only model. Owner: existing in-flight feature; finish iteration. Complexity: S–M.
 
-4. **`replay-export-shareable-html` — adopt claude-replay's pattern.** Single HTML file export of a replay, embeddable in PRs / Slack / docs. Combines agent-viz's animated replay (the official has zero replay) with the proven distribution model of claude-replay (es617). Cheap to build; immediately shareable; creates inbound traffic from "what's that animation in your PR comment?" Owner: PM next, then Dev. Complexity: S.
+4. **`replay-export-shareable-html` — adopt claude-replay's pattern.** Single HTML file export of a replay, embeddable in PRs / Slack / docs. Combines agenthub's animated replay (the official has zero replay) with the proven distribution model of claude-replay (es617). Cheap to build; immediately shareable; creates inbound traffic from "what's that animation in your PR comment?" Owner: PM next, then Dev. Complexity: S.
 
 5. **`session-compare-with-ai-retro` — bring forward PRD F6.** Side-by-side replay of two sessions + AI-generated retrospective (calls local `claude` CLI with the structured-compressed log). Anthropic will not ship this — it's adversarial to their "let me run a new session for you" framing. claude-trace-replay already validated the AI-retro prompt structure. Owner: PM, then Dev. Complexity: M–L. **Defer until 1–4 ship**, but call out as the v0.6 north-star to avoid drift back into chrome polish.
 
@@ -236,7 +236,7 @@ If by the time `catalog-skills-mcp` ships (call it 4 weeks), Anthropic has shipp
 - A historical replay / scrub view
 - Cross-session aggregation in `/usage`
 
-…then re-evaluate. Two of those would be a strong signal to wind agent-viz down to a personal-use tool and stop investing harness time. None of those would mean the moat is intact and aggressive investment is justified.
+…then re-evaluate. Two of those would be a strong signal to wind agenthub down to a personal-use tool and stop investing harness time. None of those would mean the moat is intact and aggressive investment is justified.
 
 ---
 
@@ -251,4 +251,4 @@ If by the time `catalog-skills-mcp` ships (call it 4 weeks), Anthropic has shipp
 - [Reddit r/ClaudeCode — Desktop redesign + multi-session announcement](https://www.reddit.com/r/ClaudeCode/comments/1sljk0t/claude_code_just_got_a_full_desktop_redesign/)
 - [Simon Willison: "Claude Code for web — a new asynchronous coding agent" (Oct 2025)](https://simonwillison.net/2025/Oct/20/claude-code-for-web/)
 - Third-party landscape: [`claude-replay` (es617)](https://github.com/es617/claude-replay), [`agents-observe` (simple10)](https://github.com/simple10/agents-observe), [`claude-trace-replay` (harrylettering)](https://github.com/harrylettering/claude-trace-replay), [`ccusage` (ryoppippi)](https://github.com/ryoppippi/ccusage) — all corroborate that Catalog/Anomaly is unfilled.
-- agent-viz internal: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `~/workspace/Private/docs/Projects/Agent-Viz/102 - Agent-Viz-PRD.md`, `~/workspace/Private/docs/Projects/Agent-Viz/101- Claude-Code-Session-Replay-Landscape.md`, `docs/features/*/PIPELINE-STATE.json`, three May-2026 ship digests.
+- agenthub internal: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `~/workspace/Private/docs/Projects/Agent-Viz/102 - Agent-Viz-PRD.md`, `~/workspace/Private/docs/Projects/Agent-Viz/101- Claude-Code-Session-Replay-Landscape.md`, `docs/features/*/PIPELINE-STATE.json`, three May-2026 ship digests.

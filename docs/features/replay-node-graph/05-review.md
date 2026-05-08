@@ -222,7 +222,7 @@ Per `feedback_real_app_launch_qa.md`, real Tauri shell with traffic-lights is bi
 | File | Verdict |
 |---|---|
 | `iter2-1-real-shell-flow-default.png` | PASS — verified by QA description; canvas non-blank, all 4 lane labels visible. |
-| `iter2-1-real-shell-flow-active.png` | PASS — eye-balled by Reviewer: traffic-lights + agent-viz title + 271-session sidebar + Replay tab + Flow segmented active + USER INPUT · MAIN AGENT · REASONING · TOOLING (full TOOLING label, not clipped) + active node white-bordered centered at canvas-y ≈ 200 + bezier with traveling particle dot + faint past/future nodes + CurrentStepPanel `THINKING · step 9/5855 · t=+25s · 33,674 tok`. |
+| `iter2-1-real-shell-flow-active.png` | PASS — eye-balled by Reviewer: traffic-lights + agenthub title + 271-session sidebar + Replay tab + Flow segmented active + USER INPUT · MAIN AGENT · REASONING · TOOLING (full TOOLING label, not clipped) + active node white-bordered centered at canvas-y ≈ 200 + bezier with traveling particle dot + faint past/future nodes + CurrentStepPanel `THINKING · step 9/5855 · t=+25s · 33,674 tok`. |
 | `iter2-1-real-shell-flow-scrubbed.png` | PASS — eye-balled: scrubbed to step 1109/5855 (well past iter-2 overflow threshold), TOOLING-lane node white-bordered centered, bezier from MAIN AGENT, particle visible, COMMAND/EXIT chip with `tail -80 /tmp/tauri-dev.log`, mini-strip playhead deep into heatmap. |
 | `iter2-1-qa-real-shell-rebuild-live.png` | PASS — chain-of-custody (QA's independent live-PID-against-rebuilt-bundle proof). |
 

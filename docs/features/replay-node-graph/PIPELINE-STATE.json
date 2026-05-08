@@ -135,7 +135,7 @@
           "status": "done",
           "started_at": "2026-04-28T08:05:30Z",
           "completed_at": "2026-04-28T08:30:00Z",
-          "summary": "PASS_WITH_NOTES. 340/340 vitest, 5/5 iter-3 Playwright, cargo+typecheck+build clean. 23/25 iter-3 ACs VERIFIED via QA-captured real-Tauri-shell PNGs against live agent-viz session (1,649 spans). Iter-2 Sev1 conclusively dead — DOM nodes show kind icon+stripe+summary; chained Bezier + traveling particle confirmed; STEP INSPECTOR shows kind-aware actions (OPEN CHILD SESSION/COPY PROMPT for subagent_dispatch). 4 Sev3 (NodeDetailDrawer overlay, legacy iter-2 e2e broken, no .mov, AC88 autofollow not visually probed). 0 Sev1/Sev2.",
+          "summary": "PASS_WITH_NOTES. 340/340 vitest, 5/5 iter-3 Playwright, cargo+typecheck+build clean. 23/25 iter-3 ACs VERIFIED via QA-captured real-Tauri-shell PNGs against live agenthub session (1,649 spans). Iter-2 Sev1 conclusively dead — DOM nodes show kind icon+stripe+summary; chained Bezier + traveling particle confirmed; STEP INSPECTOR shows kind-aware actions (OPEN CHILD SESSION/COPY PROMPT for subagent_dispatch). 4 Sev3 (NodeDetailDrawer overlay, legacy iter-2 e2e broken, no .mov, AC88 autofollow not visually probed). 0 Sev1/Sev2.",
           "tests_passing": 340,
           "tests_failing": 0,
           "screenshots": 5,

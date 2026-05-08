@@ -45,9 +45,9 @@ Scope corresponds to the 33 ACs of `00-spec.md` and the layout in
   `toggleInspector` (writes localStorage + `lastUserCollapsedState`),
   `autoCollapseInspector` (does NOT mutate `lastUserCollapsedState` or
   localStorage) actions. Width persists to
-  `localStorage:agent-viz.inspector.width`. Collapse persists to
-  `localStorage:agent-viz.inspector.collapsed`. Selection persists to
-  `sessionStorage:agent-viz.selection`.
+  `localStorage:agenthub.inspector.width`. Collapse persists to
+  `localStorage:agenthub.inspector.collapsed`. Selection persists to
+  `sessionStorage:agenthub.selection`.
 - `src/App.tsx` — removed `RightPane`/`ReplayDrawerHost` imports;
   mounts `<Inspector mode={centerMode} ... />` in `.right-pane-host`.
   Adds `⌘B` global keymap toggle, `<1100px` auto-collapse handler that

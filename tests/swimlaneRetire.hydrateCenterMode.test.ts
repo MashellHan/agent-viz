@@ -37,21 +37,21 @@ describe('hydrateCenterMode — swimlane-retire migration', () => {
   });
 
   it('localStorage "swimlane" hydrates as "overview" AND rewrites the value (AC6)', () => {
-    const storage = memStorage({ 'agent-viz.mode': 'swimlane' });
+    const storage = memStorage({ 'agenthub.mode': 'swimlane' });
     const mode = hydrateCenterMode({ urlMode: null, storage });
     expect(mode).toBe('overview');
     // Migration is persisted so subsequent boots are clean.
-    expect(storage.map.get('agent-viz.mode')).toBe('overview');
+    expect(storage.map.get('agenthub.mode')).toBe('overview');
   });
 
   it('localStorage "replay" stays "replay" and is not rewritten', () => {
-    const storage = memStorage({ 'agent-viz.mode': 'replay' });
+    const storage = memStorage({ 'agenthub.mode': 'replay' });
     expect(hydrateCenterMode({ urlMode: null, storage })).toBe('replay');
-    expect(storage.map.get('agent-viz.mode')).toBe('replay');
+    expect(storage.map.get('agenthub.mode')).toBe('replay');
   });
 
   it('localStorage "overview" stays "overview"', () => {
-    const storage = memStorage({ 'agent-viz.mode': 'overview' });
+    const storage = memStorage({ 'agenthub.mode': 'overview' });
     expect(hydrateCenterMode({ urlMode: null, storage })).toBe('overview');
   });
 

@@ -118,7 +118,7 @@ None block shipping; tracked as Sev2/Sev3 follow-ups for iter-2.
 
 ### Bug-1 (Sev3) — Cmd+3 global shortcut intermittently swallowed
 
-In multiple real-shell runs, ⌘3 with `agent-viz` frontmost did not switch
+In multiple real-shell runs, ⌘3 with `agenthub` frontmost did not switch
 to Overview; clicking the tab worked every time. Handler is registered
 in `App.tsx` via `window.addEventListener('keydown', …)` with
 `e.preventDefault()` but in some focus configurations the event lands
@@ -210,7 +210,7 @@ round; instead we confirmed each link in the chain.
 | `onSessionUpdated` → `getSessionSpans` → selector → React | <30 ms |
 | **End-to-end p95** | **~270–340 ms** |
 
-**Observation**: while the 9120-span agent-viz session was being written
+**Observation**: while the 9120-span agenthub session was being written
 live (this QA pass producing spans into the same project's JSONL), the
 right-sidebar span list and the Overview freshness pip both updated
 visibly within sub-second cadence. Freshness pip text decremented
@@ -262,7 +262,7 @@ perf-pass ticket.
 - **Vitest**: 67 files / **430 tests pass** (90 in overviewIsland.*)
 - **Playwright e2e**: **6/6 pass** (`tests/e2e/agent-overview-island.spec.ts`)
 - **Typecheck**: PASS
-- **Tauri build**: PASS (cargo finished, `target/debug/agent-viz` launched)
+- **Tauri build**: PASS (cargo finished, `target/debug/agenthub` launched)
 
 ---
 

@@ -78,7 +78,7 @@ role is currently working, and cannot click into a known-good role's card.
 
 ## User & Use Case
 
-**Persona**: agent-viz primary user (Lead-of-the-harness). Runs `/feature` and
+**Persona**: agenthub primary user (Lead-of-the-harness). Runs `/feature` and
 watches the Replay tab to see PM → Designer → Dev → QA → Reviewer execute.
 
 **Scenario in scope**:
@@ -117,7 +117,7 @@ heuristic stays in the file but is **demoted to last-resort tiebreaker**
 ### Layer 2 — Hook-driven dispatch join table (Bug 2 primary)
 
 A new hook `.claude/hooks/persist-dispatch.sh` fires on `SubagentStop` and
-appends a JSONL record we own to `.claude/agent-viz-state/dispatches.jsonl`:
+appends a JSONL record we own to `.claude/agenthub-state/dispatches.jsonl`:
 
 ```json
 {"tool_use_id":"toolu_…","child_agent_id":"agent-01HX…","agentType":"dev","parentSessionId":"…","status":"ok","at":"2026-05-07T12:34:56Z"}
@@ -193,7 +193,7 @@ on a healthy session it should be empty (AC15).
 - [ ] **AC6** — A new hook `.claude/hooks/persist-dispatch.sh` is wired
       into `.claude/settings.json` on the `SubagentStop` event. On every
       sub-agent completion, the hook appends one JSONL record to
-      `.claude/agent-viz-state/dispatches.jsonl` with the schema shown in
+      `.claude/agenthub-state/dispatches.jsonl` with the schema shown in
       Layer 2. Hook failure logs but never blocks the harness.
 - [ ] **AC7** — The parser reads `dispatches.jsonl` (or a thin Tauri
       command surfaces it) and uses it as the primary lookup for
@@ -256,7 +256,7 @@ on a healthy session it should be empty (AC15).
       proving the roster bucketing works end-to-end.
 - [ ] **AC21** — Hook installation is verified by running a fresh
       `/feature` after install, observing a new line in
-      `.claude/agent-viz-state/dispatches.jsonl` per sub-agent, and
+      `.claude/agenthub-state/dispatches.jsonl` per sub-agent, and
       confirming the new dispatch appears in the canonical bucket on
       next Replay view.
 

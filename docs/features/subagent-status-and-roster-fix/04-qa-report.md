@@ -140,4 +140,4 @@ Layer 4 + Layer 5 are doing what the spec claimed. The hotfix is shipped-quality
 
 ## Iter-2 method note
 
-Real-shell capture: launched the freshly-rebuilt release `agent-viz.app` bundle, used `screencapture` (full-screen) to capture the front window since direct `screencapture -l <winid>` was blocked by macOS Accessibility consent on the new binary. Tab navigation via `CGEventPost` mouse clicks (`/opt/homebrew/bin/python3` + `Quartz.CGEventCreateMouseEvent`) — clean, no AppleScript Accessibility prompt needed.
+Real-shell capture: launched the freshly-rebuilt release `agenthub.app` bundle, used `screencapture` (full-screen) to capture the front window since direct `screencapture -l <winid>` was blocked by macOS Accessibility consent on the new binary. Tab navigation via `CGEventPost` mouse clicks (`/opt/homebrew/bin/python3` + `Quartz.CGEventCreateMouseEvent`) — clean, no AppleScript Accessibility prompt needed.

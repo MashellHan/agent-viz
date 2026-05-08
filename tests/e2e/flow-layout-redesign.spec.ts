@@ -130,7 +130,7 @@ test.describe('flow-layout-redesign — Inspector identity (AC11–AC18)', () =>
     await page.waitForTimeout(500);
     await page.evaluate(() => {
       sessionStorage.setItem(
-        'agent-viz.selection',
+        'agenthub.selection',
         JSON.stringify({ kind: 'span', sessionId: 'fake', spanId: 'fake' }),
       );
     });
@@ -139,7 +139,7 @@ test.describe('flow-layout-redesign — Inspector identity (AC11–AC18)', () =>
     await page.keyboard.press('Meta+3');
     await page.waitForTimeout(150);
     await page.keyboard.press('Meta+1');
-    const stored = await page.evaluate(() => sessionStorage.getItem('agent-viz.selection'));
+    const stored = await page.evaluate(() => sessionStorage.getItem('agenthub.selection'));
     expect(stored).not.toBeNull();
   });
 

@@ -4,8 +4,8 @@
  * Six sessions covering every project-label `data-project-source` value
  * the spec asks QA to capture (plus AC-24 multi-project breakdown):
  *
- *   - 3 in `agent-viz`            (basename group)
- *   - 1 in `agent-viz/src`        (parent-disambig — common-leaf 'src')
+ *   - 3 in `agenthub`            (basename group)
+ *   - 1 in `agenthub/src`        (parent-disambig — common-leaf 'src')
  *   - 1 in `Private`              (basename, second project for AC-24)
  *   - 1 with NO cwd               (missing — italic + tertiary)
  *
@@ -26,34 +26,34 @@
   var sessions = [
     {
       id: ids[0], source: 'claude-code',
-      cwd: '/Users/mengxionghan/workspace/agent-viz', gitBranch: 'main',
+      cwd: '/Users/mengxionghan/workspace/agenthub', gitBranch: 'main',
       startedAt: now - 5 * 60000, lastActivityAt: now - 3000,
       spanCount: 47, unparsedCount: 0,
-      filePath: '/Users/mengxionghan/.claude/projects/agent-viz/' + ids[0] + '.jsonl',
+      filePath: '/Users/mengxionghan/.claude/projects/agenthub/' + ids[0] + '.jsonl',
       jsonlVersion: '2.1.89',
     },
     {
       id: ids[1], source: 'claude-code',
-      cwd: '/Users/mengxionghan/workspace/agent-viz', gitBranch: 'feat/sidebar-title',
+      cwd: '/Users/mengxionghan/workspace/agenthub', gitBranch: 'feat/sidebar-title',
       startedAt: now - 12 * 60000, lastActivityAt: now - 5000,
       spanCount: 12, unparsedCount: 0,
-      filePath: '/Users/mengxionghan/.claude/projects/agent-viz/' + ids[1] + '.jsonl',
+      filePath: '/Users/mengxionghan/.claude/projects/agenthub/' + ids[1] + '.jsonl',
       jsonlVersion: '2.1.89',
     },
     {
       id: ids[2], source: 'claude-code',
-      cwd: '/Users/mengxionghan/workspace/agent-viz', gitBranch: 'main',
+      cwd: '/Users/mengxionghan/workspace/agenthub', gitBranch: 'main',
       startedAt: now - 25 * 60000, lastActivityAt: now - 8000,
       spanCount: 88, unparsedCount: 0,
-      filePath: '/Users/mengxionghan/.claude/projects/agent-viz/' + ids[2] + '.jsonl',
+      filePath: '/Users/mengxionghan/.claude/projects/agenthub/' + ids[2] + '.jsonl',
       jsonlVersion: '2.1.89',
     },
     {
       id: ids[3], source: 'claude-code',
-      cwd: '/Users/mengxionghan/workspace/agent-viz/src', gitBranch: 'feat/selectors',
+      cwd: '/Users/mengxionghan/workspace/agenthub/src', gitBranch: 'feat/selectors',
       startedAt: now - 8 * 60000, lastActivityAt: now - 12000,
       spanCount: 18, unparsedCount: 0,
-      filePath: '/Users/mengxionghan/.claude/projects/agent-viz-src/' + ids[3] + '.jsonl',
+      filePath: '/Users/mengxionghan/.claude/projects/agenthub-src/' + ids[3] + '.jsonl',
       jsonlVersion: '2.1.89',
     },
     {

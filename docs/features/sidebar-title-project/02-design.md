@@ -18,7 +18,7 @@ Net row = 8 + 20 + 2 + 18 + 2 + 16 + 8 = **72 px**. CSS-only diff. Leaves room f
 Stepped, not co-equal. Why:
 - Two co-equal 14-weight-600 lines compete for the headline; eye can't resolve which is the work-unit name.
 - Things 3 uses exactly the stepped pattern (title 600 / project 700 / meta 400). 20-year-validated.
-- 13 px on line 2 frees ~7 px of horizontal width for `parent/leaf` disambig (`agent-viz/src` ≈ 95 px @ 13 px vs ≈ 102 px @ 14 px) inside a 240 px sidebar.
+- 13 px on line 2 frees ~7 px of horizontal width for `parent/leaf` disambig (`agenthub/src` ≈ 95 px @ 13 px vs ≈ 102 px @ 14 px) inside a 240 px sidebar.
 
 | Line | Token         | Size/LH | Weight | Color              |
 |------|---------------|---------|--------|--------------------|
@@ -72,8 +72,8 @@ Vertical flex stack of three children. Line 1 keeps today's horizontal flex (bad
 ```
 ┌──────────────────────────────────────────────────┐
 │ ●live  First user message becomes title…  [src]⚠│  line1: 14/20-600 primary
-│ agent-viz                                        │  line2: 13/18-700 primary
-│ /Users/m…/agent-viz · main · 47 spans · 2m ago   │  line3: 12/16-400 secondary
+│ agenthub                                        │  line2: 13/18-700 primary
+│ /Users/m…/agenthub · main · 47 spans · 2m ago   │  line3: 12/16-400 secondary
 └──────────────────────────────────────────────────┘
   ↑ 8 px pad-y, 12 px gutter
 ```
@@ -83,8 +83,8 @@ Vertical flex stack of three children. Line 1 keeps today's horizontal flex (bad
 ```
 ┃┌─────────────────────────────────────────────────┐
 ┃│ ●live  First user message becomes title… [src]  │  bg: --bg-row-selected
-┃│ agent-viz                                       │  rail: 2 px --accent
-┃│ /Users/m…/agent-viz · main · 47 spans · 2m ago  │  text colors unchanged
+┃│ agenthub                                       │  rail: 2 px --accent
+┃│ /Users/m…/agenthub · main · 47 spans · 2m ago  │  text colors unchanged
 ┃└─────────────────────────────────────────────────┘
 ```
 
@@ -92,8 +92,8 @@ Vertical flex stack of three children. Line 1 keeps today's horizontal flex (bad
 
 ```
 │ ●live  Refactor selectors module                 │
-│ agent-viz/src                                    │  one atomic label
-│ /Users/m…/agent-viz/src · main · 12 spans · now  │
+│ agenthub/src                                    │  one atomic label
+│ /Users/m…/agenthub/src · main · 12 spans · now  │
 ```
 
 The `/` is part of the label string; no special styling. `data-project-source="parent-disambig"`.
@@ -191,7 +191,7 @@ Keep PM's spec order `cwd · branch · spans · relTime` (do NOT reverse). Brows
 | `(no project)` | Italic + `--text-tertiary`. No warn icon. |
 | Partial-parse `⚠` | Stays line 1, right of source badge. |
 | Selected + warn | Both apply; warn is text-color only, doesn't compete with row chrome. |
-| Two clones, same basename | Both read `agent-viz`; tooltip disambiguates. |
+| Two clones, same basename | Both read `agenthub`; tooltip disambiguates. |
 | Unicode / emoji in cwd | Render as-is. Mid-ellipsize is character-count not grapheme — accept v1 risk. |
 | Narrow sidebar (<200 px) | All three lines clip; tooltips recover content. Row stays 72. |
 | Dark theme | All chosen tokens already have dark variants. |

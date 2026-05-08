@@ -48,7 +48,7 @@ I considered four alternatives:
 ## 2. UX flow (the 6-second story)
 
 ```
-T+0.0  Mei opens agent-viz (⌘ Tab from a Claude terminal).
+T+0.0  Mei opens agenthub (⌘ Tab from a Claude terminal).
 T+0.4  Cold-start render: 5 live lanes paint (cold-start AC: < 1.5 s).
        Her eye lands on the WAITING lane — amber pulse on the right edge.
 T+1.2  She presses ↓ ↓ to focus that lane.  RightPane updates to its spans.
@@ -74,7 +74,7 @@ End / L / click ●LIVE → snap forward to live; resume sliding window.
 
 ```
 ┌──── LaneHeader 200 px ────┬───── Plot area (flex) ──────────────┐
-│ ●  agent-viz       2s ago │  ·  ·  ▲  ●  ◆     ●        ⌬  ●   │  ← y=24 dot midline
+│ ●  agenthub       2s ago │  ·  ·  ▲  ●  ◆     ●        ⌬  ●   │  ← y=24 dot midline
 │ CC  main · 168 spans LIVE │              ─────────────╮         │
 └────────────────────────────┴──────────────────────────│─────────┘
                                                        live edge (1 px --state-live)
@@ -237,7 +237,7 @@ URL hash example: `#z=10m&s=live,idle,waiting&src=cc&q=agent-`
 | State | Treatment |
 |---|---|
 | **Cold start** | 3 grey skeleton lanes (default density) fade in over 250 ms while `list_sessions` returns. Skeleton lane: 200 px `--bg-panel` header + flex `--bg-app` plot area + a 4 px high `--border-hairline` "shimmer" sliding L→R in the plot area at 1.2 s loop. |
-| **No sessions discovered** | Centered `EmptyState`: `terminal` icon (24 px), headline "No sessions yet", body "Start `claude` in any terminal — agent-viz watches `~/.claude/projects/`." CTA: `⌘R` `KbdHint` to rescan. |
+| **No sessions discovered** | Centered `EmptyState`: `terminal` icon (24 px), headline "No sessions yet", body "Start `claude` in any terminal — agenthub watches `~/.claude/projects/`." CTA: `⌘R` `KbdHint` to rescan. |
 | **No *live* sessions** | All sessions render with the IDLE/ENDED treatment. Above the ruler, a thin `--type-meta` row reads "All sessions idle. Last activity: 8m ago." in `--text-secondary`. |
 | **Filtered to zero** | Centered: "No sessions match the current filter." + a text-button "Clear filter" that resets the URL hash to defaults. |
 | **Partial-parse** (≥ 1 visible lane has unparsed) | The existing `PartialParseBanner` (32 px) renders **above the swimlane toolbar**. Sums the visible-lane unparsed counts. |

@@ -26,8 +26,13 @@ import { summarizeSpan } from './replay/flow/FlowNodeDom';
 import type { Session, Span } from './types/agent';
 import { recordPhase, recordPhaseSync, recordPhaseDirect } from './perf/recordPhase';
 import { PerfHud } from './perf/PerfHud';
+import { migrateLegacyStorageKeys } from './storageMigration';
 import './App.css';
 import './replay/replay.css';
+
+// One-shot rename of legacy `agent-viz.*` localStorage keys to `agenthub.*`.
+// Runs once at module evaluation so all later getItem() calls see the new keys.
+migrateLegacyStorageKeys();
 
 // Iter-3: the merged Live/Ended sidebar (Live = active+idle) is iter-1
 // in-scope wiring. The underlying selector still classifies as
@@ -72,7 +77,7 @@ function formatEndedBucket(ts: number, now: number): string {
 const PERF_HUD_ENABLED =
   typeof window !== 'undefined' &&
   new URLSearchParams(window.location.search).get('perf') === 'hud';
-const PERF_HUD_HIDDEN_KEY = 'agent-viz.perf-hud.hidden';
+const PERF_HUD_HIDDEN_KEY = 'agenthub.perf-hud.hidden';
 
 // Cold-start marker: time from module-evaluation to the first React commit
 // of <App>. Captured at module-load so the closure remembers it across
@@ -113,10 +118,10 @@ export default function App() {
   }, [perfHudHidden]);
   // session-agent-detail iter-1 (B1 hotpatch): sidebar lifecycle filter.
   // Live tab merges active+idle (idle visually grouped below); Ended is its
-  // own tab. Default = 'live'. Persists to localStorage as `agent-viz.sidebarTab`.
+  // own tab. Default = 'live'. Persists to localStorage as `agenthub.sidebarTab`.
   const [sidebarTab, setSidebarTab] = useState<SidebarTabId>(() => {
     if (typeof localStorage !== 'undefined') {
-      const saved = localStorage.getItem('agent-viz.sidebarTab');
+      const saved = localStorage.getItem('agenthub.sidebarTab');
       if (saved === 'live' || saved === 'ended') return saved;
       // Backwards compat: old 'active'/'idle' both map to merged 'live' tab.
       if (saved === 'active' || saved === 'idle') return 'live';
@@ -126,7 +131,7 @@ export default function App() {
   useEffect(() => {
     if (typeof localStorage === 'undefined') return;
     try {
-      localStorage.setItem('agent-viz.sidebarTab', sidebarTab);
+      localStorage.setItem('agenthub.sidebarTab', sidebarTab);
     } catch {
       /* quota / disabled — ignore */
     }
@@ -136,7 +141,7 @@ export default function App() {
   // opens the Graph variant straight away (used by the iter1 follow-up
   // real-shell screenshot pipeline).
   // Iter-2: Replay is now the default mode (re-promoted as primary surface);
-  // user choice persists to localStorage under `agent-viz.mode`. The
+  // user choice persists to localStorage under `agenthub.mode`. The
   // `swimlane-retire` feature (v0.4.4) silently migrates legacy `'swimlane'`
   // values (URL or storage) to `'overview'` via `hydrateCenterMode`.
   const [centerMode, setCenterMode] = useState<CenterMode>(() => {
@@ -149,7 +154,7 @@ export default function App() {
   useEffect(() => {
     if (typeof localStorage === 'undefined') return;
     try {
-      localStorage.setItem('agent-viz.mode', centerMode);
+      localStorage.setItem('agenthub.mode', centerMode);
     } catch {
       /* quota / disabled — ignore */
     }

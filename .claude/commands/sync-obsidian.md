@@ -23,7 +23,7 @@ You are the Lead. The user wants to refresh the Obsidian knowledge vault so it r
 1. **Harness.md** — diff against current `.claude/agents/` + `.claude/commands/` + `.claude/skills/`. If team roles, pipeline, or skill counts changed, rewrite the relevant sections. Keep it scannable (TL;DR + table + ASCII pipeline).
 
 2. **Product-Positioning.md** — scan all `docs/features/*/00-spec.md` for the "Problem" and "User & Use Case" sections. Synthesize:
-   - What is agent-viz (1 paragraph)
+   - What is AgentHub (1 paragraph)
    - Who it's for (concrete personas)
    - Why now (what changed in the agent landscape)
    - What we're NOT (explicit non-goals)
@@ -41,7 +41,7 @@ You are the Lead. The user wants to refresh the Obsidian knowledge vault so it r
 
 - **Only write inside the Obsidian vault.** Never edit code-repo docs from this command.
 - **Never invent facts.** If a section has no source material in the code repo, leave the placeholder.
-- **Preserve `agent-viz-PRD.md` and `101-...landscape.md`** — those are user-authored.
+- **Preserve `102 - Agent-Viz-PRD.md` and `101-...landscape.md`** — those are user-authored.
 - **Don't touch `shipped/`** — those are append-only feature digests.
 
 ## Output

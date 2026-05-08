@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Playwright config for agent-viz QA.
+ * Playwright config for AgentHub QA.
  *
  * Drives the Vite dev server (port 1420) with mocked Tauri IPC. Tauri-shell
  * validation is performed manually via `screencapture` against the actual

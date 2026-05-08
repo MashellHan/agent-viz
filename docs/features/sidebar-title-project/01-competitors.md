@@ -10,7 +10,7 @@
 
 ## 1. Why this competitive cut matters
 
-agent-viz's sidebar shows **active agent sessions**. The unit is closer to
+agenthub's sidebar shows **active agent sessions**. The unit is closer to
 "a work-in-progress thread inside a project" than to "a project" or "a
 chat". So we look at three classes of competitor:
 
@@ -115,7 +115,7 @@ chat". So we look at three classes of competitor:
 
 ## 3. Comparison matrix
 
-| Capability | Cursor history | Claude Desktop | VS Code recents | Linear inbox | Things 3 | Warp | **agent-viz today** | **agent-viz after this feature** |
+| Capability | Cursor history | Claude Desktop | VS Code recents | Linear inbox | Things 3 | Warp | **agenthub today** | **agenthub after this feature** |
 |---|---|---|---|---|---|---|---|---|
 | Row has a title primitive | ✅ chat title | ✅ chat title | ❌ (workspace-only) | ✅ issue title | ✅ task title | ❌ (no list) | ✅ derived title | ✅ derived title (unchanged) |
 | Project / workspace shown on its own line | ❌ | ❌ (no concept) | ✅ workspace name | ⚠️ chip (not own line) | ✅ "in Project X" | ❌ | ❌ buried in path | ✅ **bold dedicated line** |
@@ -128,9 +128,9 @@ chat". So we look at three classes of competitor:
 
 ---
 
-## 4. Differentiation — what makes agent-viz's sidebar unique
+## 4. Differentiation — what makes agenthub's sidebar unique
 
-agent-viz's row represents something none of the surveyed tools represent:
+agenthub's row represents something none of the surveyed tools represent:
 **"a live agent thread, scoped to a project, with both a semantic title
 (what the user asked for) and a project context (where it's running)"**.
 
@@ -144,7 +144,7 @@ agent-viz's row represents something none of the surveyed tools represent:
 
 After this feature:
 
-> **agent-viz is the only sidebar that lets you scan, in three lines per
+> **agenthub is the only sidebar that lets you scan, in three lines per
 > row, "what is the agent doing", "where is it doing it", and "how is it
 > going" — without reading any path strings.**
 

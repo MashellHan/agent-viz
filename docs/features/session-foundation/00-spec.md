@@ -6,7 +6,7 @@
 
 ## Problem
 
-Every later feature in agent-viz — Live Swimlane (v0.2), Replay node graph (v0.3),
+Every later feature in agenthub — Live Swimlane (v0.2), Replay node graph (v0.3),
 Catalog of Skills/MCP/Tools (v0.4 killer), Loop Detector + notifications (v0.5),
 Insights (v0.6), Compare (v1.0) — consumes the **same two abstractions**:
 
@@ -32,7 +32,7 @@ spend, alt-tabs across iTerm tabs for liveness, opens claude-code-log HTML for
 post-mortems. Wants one app.
 
 **Scenario in scope for this feature**:
-> "Open agent-viz. See a list with my 5 active sessions at the top (with cwd,
+> "Open agenthub. See a list with my 5 active sessions at the top (with cwd,
 > last action timestamp, and a live/idle/waiting badge), and my recent ended
 > sessions below. Click any one — get back a normalized list of what that session
 > did, in order, with the same shape regardless of whether it's still running."
@@ -238,7 +238,7 @@ never touch raw Tauri APIs.
       `get_session_spans` on a 5,000-span session.
 - [ ] `subscribe_session` delivers new spans within 500ms of the jsonl write
       (measured on macOS APFS).
-- [ ] No state is stored on disk by agent-viz itself in this feature — we are a
+- [ ] No state is stored on disk by agenthub itself in this feature — we are a
       pure derivation over Claude Code's files. (SQLite cache is v0.6 / F8.6.)
 - [ ] Adding a hypothetical `source: 'codex-cli'` adapter requires zero changes
       to consumers of `Session` / `Span` / `AgentAction` (verified by writing a

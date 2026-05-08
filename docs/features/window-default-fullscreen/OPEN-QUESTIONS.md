@@ -50,7 +50,7 @@ where `availWidth` could refer to the wrong screen.
 
 ---
 
-## Q-DEV-2: What if user already has `localStorage['agent-viz.inspector.width']`?
+## Q-DEV-2: What if user already has `localStorage['agenthub.inspector.width']`?
 
 iter-1 says pre-existing values win. But what if their value (560,
 default) is the *old* default and we shipped this assuming they'd get
@@ -93,7 +93,7 @@ the next daily review whether iter-2 (sidebar resize handle) is wanted.
 ## Q-FUTURE-1: Workspace layout presets (10× version)
 
 Slack ships "simplified layout" toggle; Linear ships per-view "Set as
-default". Both are workspace-preset patterns. For agent-viz, the
+default". Both are workspace-preset patterns. For agenthub, the
 analog is "Triage layout" (wide sidebar, narrow inspector) vs "Replay
 layout" (current 225 / flex / 850) vs "Inspect layout" (narrow
 sidebar, hidden middle, max inspector). Logged for roadmap Later as

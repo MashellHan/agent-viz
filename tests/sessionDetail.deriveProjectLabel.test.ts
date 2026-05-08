@@ -24,11 +24,11 @@ describe('deriveProjectLabel', () => {
 
   describe('plain basename (AC-8, AC-11, AC-15)', () => {
     it('plain basename in deep path', () => {
-      const r = deriveProjectLabel('/a/b/agent-viz');
+      const r = deriveProjectLabel('/a/b/agenthub');
       expect(r).toEqual({
-        label: 'agent-viz',
+        label: 'agenthub',
         source: 'basename',
-        tooltip: '/a/b/agent-viz',
+        tooltip: '/a/b/agenthub',
       });
     });
     it('plain basename single-segment path /foo', () => {
@@ -44,12 +44,12 @@ describe('deriveProjectLabel', () => {
   });
 
   describe('parent-disambig (AC-9, AC-10, AC-14)', () => {
-    it('src under agent-viz disambiguates', () => {
-      const r = deriveProjectLabel('/a/b/agent-viz/src');
+    it('src under agenthub disambiguates', () => {
+      const r = deriveProjectLabel('/a/b/agenthub/src');
       expect(r).toEqual({
-        label: 'agent-viz/src',
+        label: 'agenthub/src',
         source: 'parent-disambig',
-        tooltip: '/a/b/agent-viz/src',
+        tooltip: '/a/b/agenthub/src',
       });
     });
     it('packages under monorepo disambiguates', () => {

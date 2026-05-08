@@ -53,7 +53,7 @@ User question "what is this page" answered without clicking anything.
 1. User in Flow selects span S (click) → inspector shows S.
 2. User hits ⌘2 → Swimlane paints, **selection persists**: parent session
    of S highlighted; inspector header subtitle changes to
-   `Session · agent-viz` (one-line change). Inspector body shows session
+   `Session · agenthub` (one-line change). Inspector body shows session
    metadata. The header *still surfaces* `↩ Span S in Flow` chip so the
    user can pop back.
 3. ⌘3 → Overview lights up the agent-island card that contains S; same chip
@@ -67,7 +67,7 @@ User question "what is this page" answered without clicking anything.
 3. Rail shows the current selection's KindIcon + a vertical 1-character
    ordinal hint (`▮ 5`). Hovering the rail shows a tooltip with the full
    header subtitle. Clicking the rail re-expands.
-4. State persists per-device under `agent-viz.inspector.collapsed`.
+4. State persists per-device under `agenthub.inspector.collapsed`.
 
 ---
 
@@ -135,7 +135,7 @@ Key changes vs. today's shipped:
 ```
 ┌─────────────────────────────────── 380 px ─────────────────────────┐
 │ ┌─ header bar (44 px) ─────────────────────────────────────────────┐│
-│ │ Inspector            [breadcrumb: agent-viz › main › Task]   [⌘B]││ ← title row
+│ │ Inspector            [breadcrumb: agenthub › main › Task]   [⌘B]││ ← title row
 │ │ Step 5 of 1,609 · SKILL · auto-follow                            ││ ← subtitle
 │ └──────────────────────────────────────────────────────────────────┘│
 │ ┌─ identity card (kind-tinted, 1px left bar in kind color) ────────┐│
@@ -182,12 +182,12 @@ Format rule:
 
 | Depth     | Visible             | Example                                              |
 |-----------|---------------------|------------------------------------------------------|
-| 0 (root)  | session only        | `agent-viz`                                          |
-| 1         | session › agent     | `agent-viz › main`                                   |
-| 2         | session › a › a     | `agent-viz › main › designer`                        |
-| 3         | session › a › a › a | `agent-viz › main › designer › research`             |
-| ≥ 4       | first › … › last₂   | `agent-viz › … › designer › research`                |
-|           | full chain on hover | tooltip: `agent-viz › main › pm › designer › research` |
+| 0 (root)  | session only        | `agenthub`                                          |
+| 1         | session › agent     | `agenthub › main`                                   |
+| 2         | session › a › a     | `agenthub › main › designer`                        |
+| 3         | session › a › a › a | `agenthub › main › designer › research`             |
+| ≥ 4       | first › … › last₂   | `agenthub › … › designer › research`                |
+|           | full chain on hover | tooltip: `agenthub › main › pm › designer › research` |
 
 Each crumb is clickable (jumps the playhead to that agent's
 `subagent_dispatch` span). Truncation per crumb at 14 chars with `…`
@@ -547,7 +547,7 @@ the agent dispatch chain *within* the current session.
 > can pop back. Same chip in Overview.
 
 This is the load-bearing behavior in the competitor table (row "Mode-
-stable selection across ⌘1/⌘2/⌘3" — only agent-viz checks the box).
+stable selection across ⌘1/⌘2/⌘3" — only agenthub checks the box).
 
 ### 7.3 Footer "Selection:" segment (AC8)
 
@@ -592,7 +592,7 @@ with inspector's identity card summary.
 ```
 ┌─ left ───┬─ center column ──────────────────────────────────┬─ inspector ────────┐
 │          │ Flow ⌘1•│ Swimlane ⌘2 │ Overview ⌘3              │ Inspector       › │
-│ Sessions │──────────────────────────────────────────────────│ agent-viz › main › │
+│ Sessions │──────────────────────────────────────────────────│ agenthub › main › │
 │ ── ─     │ ▰▰▰▰▰▰▰▰▰▰●▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱  5/1609 · ↓+1604  │ designer  ⌘B    › │
 │ ▶ A.. ●  │──────────────────────────────────────────────────│ Step 5 of 1609 ·   │
 │ ── ─     │ USER INPUT │ MAIN AGENT │ REASONING │ TOOLING    │ SKILL · auto-foll. │
@@ -678,7 +678,7 @@ with inspector's identity card summary.
 | Session has 0 spans                      | Inspector subtitle "Session has no spans yet". Body shows `Waiting for first action…` reusing today's `right-empty` class. |
 | Span selected, then auto-follow toggled ON | Selection atom keeps spanId; subtitle changes to "Auto-following · step N"; ←→ buttons still navigate manually (selection becomes the target frame). |
 | Inspector resize during play             | ResizeObserver-debounced (100 ms). FlowCanvas re-measures only at debounce boundary.  |
-| Window narrower than 1100 px             | Inspector auto-collapses to rail (per §2.1). `agent-viz.inspector.collapsed` is **NOT** mutated by this auto-collapse — restore it on widen. |
+| Window narrower than 1100 px             | Inspector auto-collapses to rail (per §2.1). `agenthub.inspector.collapsed` is **NOT** mutated by this auto-collapse — restore it on widen. |
 | Sub-agent depth ≥ 4                      | Breadcrumb truncates per §3.2; full chain on hover.                                    |
 | `unknown` kind                           | `Copy raw JSON` action. Body shows rawType + reason as today.                          |
 | Cross-session breadcrumb stack > 1       | Top ModeTabs strip becomes Breadcrumb (existing). Inspector breadcrumb in header is **independent** — shows the chain *within* the current navigated session. |
@@ -718,7 +718,7 @@ with inspector's identity card summary.
 - **macOS Finder column view + Things 3 inspector** — *32 px collapsed
   rail precedent.* Justifies Q-DESIGN-1.
 
-- **Existing agent-viz iter-3 design** — `step-identity-card`,
+- **Existing agenthub iter-3 design** — `step-identity-card`,
   `step-actions-row`, `step-context-row` reused 1:1. The
   flow-layout-redesign is mostly a *re-composition* problem, not a
   re-styling problem.

@@ -23,7 +23,7 @@ beforeEach(() => {
   useReplayStore.setState({
     searchOpen: false,
     drawerOpen: false,
-    breadcrumb: [{ sessionId: 's', label: 'agent-viz' }],
+    breadcrumb: [{ sessionId: 's', label: 'agenthub' }],
   });
 });
 afterEach(() => {

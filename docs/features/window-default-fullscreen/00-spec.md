@@ -4,7 +4,7 @@
 > **Created**: 2026-05-06
 > **Priority**: P0 (UX foundation — every launch is impacted)
 > **Complexity**: S
-> **Owner-ish hint**: Tauri config + ~30 lines of CSS + one read of `window.screen` at first paint. No new IPC. No new persistence beyond what already exists for `agent-viz.inspector.width`.
+> **Owner-ish hint**: Tauri config + ~30 lines of CSS + one read of `window.screen` at first paint. No new IPC. No new persistence beyond what already exists for `agenthub.inspector.width`.
 
 ---
 
@@ -12,7 +12,7 @@
 
 **Who hurts**: every user, every launch.
 
-agent-viz currently opens at a fixed `1600 × 1000` viewport (hardcoded in
+agenthub currently opens at a fixed `1600 × 1000` viewport (hardcoded in
 `src-tauri/tauri.conf.json` lines 16–17). On a 27" 2560×1440 display that
 leaves ~470 px of empty desktop on the right and ~440 px below — the user has
 to manually green-button it on every cold start.
@@ -48,7 +48,7 @@ User verbatim brief (中文):
 **Persona**: harness operator on a 14"–32" Mac display, MacBook Pro 14" (1512×982 logical) up to Studio Display (5120×2880).
 
 **Scenario** — Cold launch:
-1. User double-clicks agent-viz in Finder / Dock.
+1. User double-clicks agenthub in Finder / Dock.
 2. Window appears **maximized** within 200 ms (traffic-light controls
    visible — *not* immersive fullscreen).
 3. Three columns paint at the proportions in the user's screenshot:
@@ -68,7 +68,7 @@ User verbatim brief (中文):
 
 **Scenario** — User drags the inspector handle:
 1. Existing `<ResizeHandle>` behavior unchanged. Inspector width persists in
-   `localStorage['agent-viz.inspector.width']` per the in-flight
+   `localStorage['agenthub.inspector.width']` per the in-flight
    `inspector-agent-conversation` feature.
 2. Middle column absorbs the delta.
 
@@ -133,7 +133,7 @@ so users can't drag the OS window into a state where any column is at floor
 ### B5. No new persistence, no new settings UI
 
 - Sidebar width is hardcoded (no resize handle yet).
-- Inspector width persistence already exists (`agent-viz.inspector.width`)
+- Inspector width persistence already exists (`agenthub.inspector.width`)
   — unchanged.
 - No "reset window" menu item iter-1.
 - `localStorage` precedence: if a user has resized the inspector before this
@@ -172,7 +172,7 @@ so users can't drag the OS window into a state where any column is at floor
   ceiling, middle is generous.)
 - **AC8** At 5120 × 2880 (Studio Display): sidebar = 225, inspector =
   **1100** (ceiling kicks in), middle = ~3795 px.
-- **AC9** Pre-existing `localStorage['agent-viz.inspector.width']` value
+- **AC9** Pre-existing `localStorage['agenthub.inspector.width']` value
   takes precedence over the proportional default (no regression for
   users who already resized).
 
@@ -201,7 +201,7 @@ so users can't drag the OS window into a state where any column is at floor
   the 600-px delta. Side columns do not jump or resnap.
 - **AC16** Drag inspector handle (existing behavior, regression check):
   inspector width changes; middle absorbs delta; sidebar untouched.
-  `localStorage['agent-viz.inspector.width']` persists.
+  `localStorage['agenthub.inspector.width']` persists.
 - **AC17** No "jumpy resnap" — measured by visual-regression Playwright
   test that snapshots the layout at 3 widths (1100, 1600, 2400) and
   asserts sidebar pixel width is identical across all three.
@@ -226,7 +226,7 @@ so users can't drag the OS window into a state where any column is at floor
 - **AC21** No new IPC. `grep -r "tauri::command" src-tauri/src/` count
   must be unchanged.
 - **AC22** No new `localStorage` keys. `grep -r "localStorage" src/`
-  must show only the pre-existing `agent-viz.*` keys plus whatever was
+  must show only the pre-existing `agenthub.*` keys plus whatever was
   there before this feature.
 
 ---

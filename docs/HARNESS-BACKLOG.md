@@ -1,6 +1,6 @@
 # Harness Backlog
 
-> Issues with the agent-viz harness itself (not features). Diagnosed 2026-04-28 after `replay-node-graph` iter-2 designer stalled twice in the same place. Root cause: harness drifted from "Lead actively drives" toward "cron rescues passive Lead" — without fixing why Lead stops being driven.
+> Issues with the agenthub harness itself (not features). Diagnosed 2026-04-28 after `replay-node-graph` iter-2 designer stalled twice in the same place. Root cause: harness drifted from "Lead actively drives" toward "cron rescues passive Lead" — without fixing why Lead stops being driven.
 >
 > Working principle: **Lead is the persistent driver. cron is last-resort revival, never a substitute for Lead.** Fix the wakeup pipe; do not bolt on a parallel dispatcher.
 

@@ -1,7 +1,7 @@
 # swimlane-retire — QA Report (iter-1, RETRY pass)
 
 **QA verdict: PASS_WITH_NOTES.** All 12 source-side ACs (AC1–AC10, AC12, AC14)
-verified PASS on the freshly-rebuilt `agent-viz.app` (mtime `Apr 28 18:24`).
+verified PASS on the freshly-rebuilt `agenthub.app` (mtime `Apr 28 18:24`).
 The two FAILs are bookkeeping omissions, not code regressions:
 
 - **AC11 FAIL (Sev2)** — `Q-PERF-1` not marked OBVIATED in
@@ -25,7 +25,7 @@ shipped binary.
 | Zero real swimlane imports | `grep -r "from .*swimlane" src/` | only `hydrateCenterMode.ts:24` doc-comment matches |
 | Typecheck | `bun run typecheck` (`tsc --noEmit`) | exit 0, no diagnostics |
 | Unit tests | `bun run test --run` | **457 / 457 passed (70 files)** in 9.06s |
-| Tauri release build | `agent-viz.app` mtime | Apr 28 18:24 — fresh, reproducible from current source |
+| Tauri release build | `agenthub.app` mtime | Apr 28 18:24 — fresh, reproducible from current source |
 | Playwright e2e | `bunx playwright test` | 50 passed / 54 failed — all swimlane-retire-tagged tests passed; failures are stale fixtures (sidebar Active-tab default) unrelated to this feature |
 
 ### `bun run test --run` tail
@@ -76,9 +76,9 @@ session-agent-detail Active-default sidebar.**
 | **AC3** ModeTabs renders 2 tabs | **PASS** | Real-shell screenshot `02-real-shell-flow-default.png` shows tab strip = `Flow` + `Overview`, no Swimlane |
 | **AC4** ⌘2 → Overview | **PASS** | `03-real-shell-overview-via-cmd2.png` — Overview tab highlighted after pressing ⌘2 |
 | **AC5** ⌘1 → Flow + ⌘3 → Overview unregressed | **PASS** | `02-real-shell-flow-default.png` (cold boot lands in Flow); `04-real-shell-overview-via-cmd3.png` (⌘3 lands in Overview) |
-| **AC6** localStorage `'swimlane'` migrates silently | **PASS** | Pre-seeded localStorage value `agent-viz.mode` = UTF-16LE `swimlane` (hex `7300770069006D006C0061006E006500`) at `~/Library/WebKit/com.agentviz.app/.../LocalStorage/localstorage.sqlite3`. App relaunched, booted into Overview tab (`05-real-shell-localstorage-migration.png`). After clean quit, sqlite value rewritten to `overview` (hex `6F007600650072007600690065007700`). Spec→impl divergence (target `'overview'` not `'replay'`) is documented in `03-tech.md` and matches AC6 intent ("don't crash; replace the illegal value"). |
+| **AC6** localStorage `'swimlane'` migrates silently | **PASS** | Pre-seeded localStorage value `agenthub.mode` = UTF-16LE `swimlane` (hex `7300770069006D006C0061006E006500`) at `~/Library/WebKit/com.agentviz.app/.../LocalStorage/localstorage.sqlite3`. App relaunched, booted into Overview tab (`05-real-shell-localstorage-migration.png`). After clean quit, sqlite value rewritten to `overview` (hex `6F007600650072007600690065007700`). Spec→impl divergence (target `'overview'` not `'replay'`) is documented in `03-tech.md` and matches AC6 intent ("don't crash; replace the illegal value"). |
 | **AC7** `?mode=swimlane` boots without crash, mode coerced | **PASS** | Same `coerce()` path as AC6 in `hydrateCenterMode.ts:24-26` (`if (raw === 'swimlane') return 'overview'`). Unit-tested by `tests/swimlaneRetire.hydrateCenterMode.test.ts` (9 cases incl. URL-wins, garbage URL, swimlane URL → overview, swimlane storage → overview with persisted rewrite). All pass. **Spec divergence**: spec said boot Flow (`'replay'`); Dev shipped boots Overview. Documented in `03-tech.md`; rationale (⌘2 alias parity) is sound; intent of AC7 (no white-screen, no console error, mode store does not equal `'swimlane'`) satisfied. |
-| **AC8** No console error / warning mentioning "swimlane" on cold launch | **PASS** | Captured stderr+stdout from binary launched as CLI process during a Flow→Overview→Flow cycle: `06-console-log.txt`. Only output line is a benign `IMKCFRunLoopWakeUpReliable` macOS Input Method Kit warning emitted by WKWebView on every Tauri app first activation; unrelated to agent-viz. Zero `swimlane` / `Swimlane` mentions anywhere. |
+| **AC8** No console error / warning mentioning "swimlane" on cold launch | **PASS** | Captured stderr+stdout from binary launched as CLI process during a Flow→Overview→Flow cycle: `06-console-log.txt`. Only output line is a benign `IMKCFRunLoopWakeUpReliable` macOS Input Method Kit warning emitted by WKWebView on every Tauri app first activation; unrelated to agenthub. Zero `swimlane` / `Swimlane` mentions anywhere. |
 | **AC9** Tooltip on Overview tab = `Overview (⌘2 / ⌘3)` | **PASS** (source-verified) | `src/replay/ModeTabs.tsx:55` literal `title="Overview (⌘2 / ⌘3)"`. Could not synthesize cursor-hover in real shell without `cliclick` / pyobjc / Quartz (none installed); native browser tooltips require real OS cursor. Tab-strip rendering of Overview is visible in `02–05` and `07-overview-tooltip.png`. |
 | **AC10** Inspector renders correctly in Flow + Overview | **PASS** | `02` (Flow) and `03` (Overview) both show right-pane Inspector content rendering normally — empty-state placeholder ("Click any frame to inspect its node") in Flow, scrollable kind-list in Overview. No crashes, no white-screen. The `mode === 'swimlane'` branch removal had no functional impact (Inspector body is driven by `selection.kind`, not `centerMode`). |
 | **AC11** Q-PERF-1 marked OBVIATED in `agent-overview-island/PIPELINE-STATE.json` | **FAIL (Sev2)** | `grep "Q-PERF-1\|OBVIATED" docs/features/agent-overview-island/PIPELINE-STATE.json` → line 54 still reads `"Q-PERF-1 [Sev2 — separate ticket] swimlane laggy+unclear → swimlane-perf-pass"` with no OBVIATED mark. Dev's `03-tech.md` listed this as a "PM pre-pass"; the file disagrees. Lead/PM to land. |
@@ -100,7 +100,7 @@ All under `docs/features/swimlane-retire/screenshots/`:
 | `02-real-shell-flow-default.png` | Cold boot lands in Flow tab (active highlighted); 2-tab strip; Inspector empty-state in right pane (AC3, AC5, AC10) |
 | `03-real-shell-overview-via-cmd2.png` | After ⌘2 → Overview tab active (highlighted); kind-aware Inspector content in right pane (AC4, AC10) |
 | `04-real-shell-overview-via-cmd3.png` | After ⌘1 → ⌘3 → Overview tab active (proves ⌘3 still works as canonical binding; AC5) |
-| `05-real-shell-localstorage-migration.png` | Pre-seeded `agent-viz.mode = 'swimlane'`, app relaunched, boots into Overview (AC6 first half) |
+| `05-real-shell-localstorage-migration.png` | Pre-seeded `agenthub.mode = 'swimlane'`, app relaunched, boots into Overview (AC6 first half) |
 | `06-console-log.txt` | Captured stderr+stdout of release binary across Flow↔Overview↔Flow cycle; zero swimlane mentions, only benign macOS IMK warning (AC8) |
 | `07-overview-tooltip.png` | Bonus — both tabs visible in real shell, Flow active. Tooltip not synthesizable (cliclick / pyobjc absent), so AC9 verified by source (`ModeTabs.tsx:55`) |
 
@@ -118,16 +118,16 @@ The release-build webview state lives at:
 ~/Library/WebKit/com.agentviz.app/WebsiteData/Default/<saltID>/<saltID>/LocalStorage/localstorage.sqlite3
 ```
 
-(Note: there's a *second* legacy LocalStorage path at `~/Library/WebKit/agent-viz/...`
+(Note: there's a *second* legacy LocalStorage path at `~/Library/WebKit/agenthub/...`
 from earlier dev/debug builds — not the one the release binary uses. Initial
 attempts seeded the wrong path; corrected and re-ran.)
 
 Sequence:
 
-1. Pre-seed: `UPDATE ItemTable SET value = X'7300770069006D006C0061006E006500' WHERE key='agent-viz.mode';`
+1. Pre-seed: `UPDATE ItemTable SET value = X'7300770069006D006C0061006E006500' WHERE key='agenthub.mode';`
    → confirmed via `SELECT key, hex(value)` shows `7300...006E006500` (UTF-16LE for `swimlane`).
 2. Launch `.app` → screenshot `05` shows Overview tab active on first paint.
-3. Quit cleanly via `osascript -e 'tell application "agent-viz" to quit'`.
+3. Quit cleanly via `osascript -e 'tell application "agenthub" to quit'`.
 4. Re-query sqlite → `6F00760065007200760069006500770000` (UTF-16LE for `overview`).
 
 Both halves of AC6 pass:

@@ -24,13 +24,13 @@
     return {
       id: parentId,
       source: 'claude-code',
-      cwd: '/Users/dev/workspace/agent-viz',
+      cwd: '/Users/dev/workspace/agenthub',
       gitBranch: 'main',
       startedAt: now - 10 * 60000,
       lastActivityAt: now - 1500,
       spanCount: spanCount,
       unparsedCount: 0,
-      filePath: '/Users/dev/.claude/projects/agent-viz/' + parentId + '.jsonl',
+      filePath: '/Users/dev/.claude/projects/agenthub/' + parentId + '.jsonl',
       jsonlVersion: '2.1.89',
     };
   }

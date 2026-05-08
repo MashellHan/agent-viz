@@ -79,7 +79,7 @@ Default 1440 × 900 window; min 1024 wide.
 
 - Three pill tabs: `Active 5` · `Idle 3` · `Ended 27`. Active tab fills with `--accent-soft`, text `--accent`. Inactive tabs `--bg-panel`, text `--text-secondary`. 1 px hairline underneath the strip.
 - Counts are `--type-micro`, in a small chip after the label. Counts pulse once (`--motion-micro`) on increment / decrement (AC6).
-- Default tab on cold launch: `Active` (AC2). Tab choice persists in `localStorage['agent-viz.sidebar.tab']`.
+- Default tab on cold launch: `Active` (AC2). Tab choice persists in `localStorage['agenthub.sidebar.tab']`.
 - Empty tab: 1-line `--text-tertiary` `--type-meta` centered, e.g. `"No active sessions — run claude in a terminal."` (AC5).
 - Switch animation: 1 frame fade-out / fade-in of the row list (≤ 16 ms per AC4). No slide.
 
@@ -396,9 +396,9 @@ All animations clamp to 0 under `prefers-reduced-motion`. STUCK pulse becomes a 
 
 ## 15 · References
 
-- **Linear** — issue list and sub-issue grouping (`https://linear.app/`). Inspiration for: sidebar row two-line layout, card-based detail with quiet action links, sacred title slot. Why fits agent-viz: same triage primitive — "show me what needs me, don't make me parse a tree."
+- **Linear** — issue list and sub-issue grouping (`https://linear.app/`). Inspiration for: sidebar row two-line layout, card-based detail with quiet action links, sacred title slot. Why fits agenthub: same triage primitive — "show me what needs me, don't make me parse a tree."
 - **Cursor Background Agents sidebar** (`https://cursor.com/`). Inspiration for: real titles from first prompt, lifecycle implicit in ordering. We extend by making lifecycle explicit (Active/Idle/Ended tabs) and adding sub-agent grouping that Cursor still doesn't have (forum threads 131301, 157526 — see 01-competitors.md).
 - **GitHub Actions job summary** (`https://github.com/<repo>/actions/runs/<id>`). Inspiration for: `[Active N · Done N · Stuck N · Failed N]` rollup chip pattern. Status buckets at the top, expandable detail below — the canonical CI pattern devs already read in seconds.
 - **Raycast root view** (`https://raycast.com/`). Inspiration for: 240 px sidebar with pill-style tabs at top, native macOS feel, keyboard `1/2/3` for tabs.
 - **Finder column view**. Inspiration for: `revealItemInDir` from FilesTouchedPanel, native click-target affordance.
-- **Datadog APM service map / LangSmith trace tree** — explicitly *not* copied. Both render hierarchical traces; agent-viz iter-1 deliberately renders a flat status-bucketed cards view because triage > exploration in the 10-second window.
+- **Datadog APM service map / LangSmith trace tree** — explicitly *not* copied. Both render hierarchical traces; agenthub iter-1 deliberately renders a flat status-bucketed cards view because triage > exploration in the 10-second window.

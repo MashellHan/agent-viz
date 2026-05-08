@@ -104,10 +104,10 @@ DevTools' "preserve log" mental model.
 
 **Persona.** Mengxiong, dogfooding Claude Code on a long-running
 refactor session. Has the agent currently running in another window;
-checks agent-viz to see if anything is stuck, what tools are firing,
+checks agenthub to see if anything is stuck, what tools are firing,
 how close the main loop is to a context-window auto-compact.
 
-**Scenario.** Opens agent-viz → ⌘1 Flow. Sees the main agent is mid
+**Scenario.** Opens agenthub → ⌘1 Flow. Sees the main agent is mid
 `Bash(cargo test --workspace)` (highlighted, pulsing). Sees three
 subagents alive: one finished 4 s ago (Glob), one running an Edit on
 `src/parser.rs` (token meter at 38k / 200k = 19 %), one just spawned

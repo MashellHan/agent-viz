@@ -200,7 +200,7 @@ These should become PM intake items at the next `/roadmap-add` pass:
    children, only the most-recent one drilles. The eventual `replay-detail-topology-card`
    should resolve this.
 5. **Lead-gated AC20 verification** — interactive Tauri-shell screenshot loop
-   on the user's live `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/`
+   on the user's live `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/`
    corpus. Required before commit per `feedback_real_app_launch_qa` memory.
    Capture one hero `screenshots/iter2-tauri-shell-current-action.png`.
 6. **Delete dead code in AgentConversationBody** — N5, N6, two-line cleanup.

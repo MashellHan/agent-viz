@@ -46,8 +46,8 @@ export type Selection =
   | { kind: 'agent'; sessionId: string; agentId: string }
   | null;
 
-const INSPECTOR_WIDTH_KEY = 'agent-viz.inspector.width';
-const INSPECTOR_COLLAPSED_KEY = 'agent-viz.inspector.collapsed';
+const INSPECTOR_WIDTH_KEY = 'agenthub.inspector.width';
+const INSPECTOR_COLLAPSED_KEY = 'agenthub.inspector.collapsed';
 
 /**
  * Default value for `subAgentStatusFilter` — used both as the initial
@@ -204,7 +204,7 @@ interface ReplayState {
   /**
    * Inspector slice (flow-layout-redesign). Single right-column atom shared
    * across Flow / Overview. Selection survives mode switches; width and
-   * collapsed flag persist per-device under `agent-viz.inspector.*`.
+   * collapsed flag persist per-device under `agenthub.inspector.*`.
    */
   selection: Selection;
   inspectorCollapsed: boolean;
@@ -234,7 +234,7 @@ interface ReplayState {
 function loadBookmarks(sessionId: string): Bookmark[] {
   if (typeof localStorage === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(`agent-viz.bookmarks.${sessionId}`);
+    const raw = localStorage.getItem(`agenthub.bookmarks.${sessionId}`);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Bookmark[];
     if (!Array.isArray(parsed)) return [];
@@ -248,7 +248,7 @@ function saveBookmarks(sessionId: string, bookmarks: Bookmark[]): void {
   if (typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(
-      `agent-viz.bookmarks.${sessionId}`,
+      `agenthub.bookmarks.${sessionId}`,
       JSON.stringify(bookmarks),
     );
   } catch {

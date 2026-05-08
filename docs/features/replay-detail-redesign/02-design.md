@@ -2,7 +2,7 @@
 
 > Owner: Designer. 2026-05-06.
 > Source spec: `00-spec.md`. Competitive synthesis: `01-competitors.md`.
-> Design system reference: `/Users/mengxionghan/workspace/agent-viz/docs/DESIGN-SYSTEM.md`
+> Design system reference: `/Users/mengxionghan/workspace/agenthub/docs/DESIGN-SYSTEM.md`
 > (sections: `AgentDetail`, `SessionHeader`, `MainAgentStrip`, `SubAgentRollup`,
 > `SubAgentCard`, `KindFilterChip`, `Badge`, motion + spacing tokens).
 >
@@ -568,7 +568,7 @@ Inspirations actually used (not just scanned):
   the absence.
 
 Reference screenshots are stored in
-`/Users/mengxionghan/workspace/agent-viz/docs/features/replay-detail-redesign/screenshots/`
+`/Users/mengxionghan/workspace/agenthub/docs/features/replay-detail-redesign/screenshots/`
 (user-supplied "before" screenshots) and will be augmented with QA's
 "after" screenshots once Dev ships.
 

@@ -90,7 +90,7 @@
 
 ## Feature comparison table
 
-| Capability                                        | LangSmith | LangGraph Studio | Temporal UI | Inngest | **agent-viz Overview** |
+| Capability                                        | LangSmith | LangGraph Studio | Temporal UI | Inngest | **agenthub Overview** |
 |---------------------------------------------------|:---------:|:----------------:|:-----------:|:-------:|:----------------------:|
 | Per-session live topology *picture* (not list)    | ❌        | ◐ (DAG, not live morph) | ◐ (tree of workflows) | ❌      | ✅                     |
 | Parent → sub-agent edges with state colors        | ❌        | ◐                | ◐           | ❌      | ✅                     |

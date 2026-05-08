@@ -22,10 +22,10 @@ screen recording is captured this pass (was deferred in iter-1).
 The iter-1 QA evidence was captured against a release `.app` built BEFORE
 iter-2's wiring landed. To prevent the same trap, this iter-2 pass:
 
-1. Killed every running `agent-viz` process (release, debug, `tauri dev`).
+1. Killed every running `agenthub` process (release, debug, `tauri dev`).
 2. Ran `bun run tauri build` from clean — verified bundle timestamp
    `Apr 28 18:37 2026` post-dates source edits at 18:28.
-3. Launched the freshly bundled `agent-viz.app/Contents/MacOS/agent-viz`
+3. Launched the freshly bundled `agenthub.app/Contents/MacOS/agenthub`
    directly (not via `open -n`, which pulled stale window state).
 4. Captured all `iter2-tauri-real-shell-*.png` from the rebuilt binary.
 
@@ -44,7 +44,7 @@ iter-2's wiring landed. To prevent the same trap, this iter-2 pass:
 | **B2** | `<StepInspector>` still mounted in `FlowView.tsx:132` | `grep "StepInspector" src/replay/flow/FlowView.tsx` returns ONLY a provenance comment (line 4); no import, no JSX. Real-shell `iter2-tauri-real-shell-flow-canvas.png` shows no in-canvas inspector card. | RESOLVED |
 | **B3** | `LANE_FILL_HEX` still ships iter-3's near-uniform quartet | `lanes.ts:70-74` now reads `#0F2A33 / #152230 / #1F1A2E / #2A2010`. Real-shell screenshot shows four perceptually distinct bands (teal / warm-gray / violet / amber). | RESOLVED |
 | **B4** | Flow canvas visual fixes never landed | `FlowCanvas.tsx` greps positive on `computeNodeX` (line 92), `0.55` opacity / `1.25` stroke (lines 54-55), `LANE_SEPARATOR_HEX` paint (line 135), `flow-window-count` (line 303), `flow-overflow-chip-{top,bot}` (lines 318/336), `flow-ordinal-ruler` (line 262), `shouldShowOrdinalRuler` (line 188). All present in render pipeline. | RESOLVED |
-| **B5** | `selection` atom never added to store | `store.ts` exports `Selection` type (line 42) and ships `selection`, `inspectorWidth`, `inspectorCollapsed`, `lastUserCollapsedState`, `setSelection`, `toggleInspector`, `autoCollapseInspector` — all wired. Selection persists in `sessionStorage:agent-viz.selection`. | RESOLVED |
+| **B5** | `selection` atom never added to store | `store.ts` exports `Selection` type (line 42) and ships `selection`, `inspectorWidth`, `inspectorCollapsed`, `lastUserCollapsedState`, `setSelection`, `toggleInspector`, `autoCollapseInspector` — all wired. Selection persists in `sessionStorage:agenthub.selection`. | RESOLVED |
 | **B6** | Doc described an implementation that did not exist | `03-tech.md` iter-2 section now matches running code (verified by independent grep + screenshot). This iter-2 QA report only marks PASS where the AC was observed in the freshly built Tauri shell or in a green Playwright run. | RESOLVED |
 
 ## Acceptance Criteria Coverage (33 / 33 PASS)
@@ -68,7 +68,7 @@ iter-2's wiring landed. To prevent the same trap, this iter-2 pass:
 
 | AC | Evidence | Status |
 |---|---|---|
-| AC11 | `iter2-tauri-real-shell-flow-canvas.png` — Inspector header reads `INSPECTOR · agent-viz · Auto-following · step 1`; identity card `USER step 1 / 1,074 +0:00` with summary `考虑迭代一个功能 在侧边栏展示active session...`. Subtitle is mode/selection-aware. | PASS |
+| AC11 | `iter2-tauri-real-shell-flow-canvas.png` — Inspector header reads `INSPECTOR · agenthub · Auto-following · step 1`; identity card `USER step 1 / 1,074 +0:00` with summary `考虑迭代一个功能 在侧边栏展示active session...`. Subtitle is mode/selection-aware. | PASS |
 | AC12 | `iter2-mode-switch-real-shell.mov` records ⌘1 → ⌘3 → ⌘1; `iter2-tauri-real-shell-flow-after-roundtrip.png` proves USER step 1/1,084 selection is restored after the round-trip. e2e `AC12` PASS via sessionStorage round-trip. | PASS |
 | AC13 | Code review of `Inspector.tsx` auto-follow path: `mode === 'replay' && autoFollow` resolves span from `currentFrame`. Real shell shows subtitle "Auto-following · step N" updates with scrub. | PASS |
 | AC14 | Code review of `setSelection({kind:'span',...})`: selection freezes until cleared. Sessionstorage round-trip in e2e exercises this path. | PASS |
@@ -98,7 +98,7 @@ iter-2's wiring landed. To prevent the same trap, this iter-2 pass:
 
 | AC | Evidence | Status |
 |---|---|---|
-| AC31 | `iter2-tauri-real-shell-flow-canvas.png` — real Tauri shell against ≥1,000-span session (1,074 spans, agent-viz live). Single right column, lane bands distinguishable, no clipped labels. | PASS |
+| AC31 | `iter2-tauri-real-shell-flow-canvas.png` — real Tauri shell against ≥1,000-span session (1,074 spans, agenthub live). Single right column, lane bands distinguishable, no clipped labels. | PASS |
 | AC32 | `iter2-tauri-real-shell-flow-after-roundtrip.png` shows USER step 1/1,084 in inspector header AND footer `SELECTION: USER · "考虑迭代一个功能..."`. Footer line matches inspector identity card subtitle. | PASS |
 | AC33 | `videos/iter2-mode-switch-real-shell.mov` — 10 s real-Tauri-shell screen recording captured via `screencapture -V` showing ⌘1 → ⌘3 → ⌘1 → ⌘B → ⌘B with selection persistence. **Resolves Reviewer N6.** | PASS |
 
@@ -211,7 +211,7 @@ that supersedes the iter-1 Vite-mock evidence.
 - `docs/features/flow-layout-redesign/04-qa-report.md` (this file — iter-2 rewrite)
 - `docs/features/flow-layout-redesign/screenshots/iter2-tauri-real-shell-*.png` (6 new heroes)
 - `docs/features/flow-layout-redesign/videos/iter2-mode-switch-real-shell.mov` (real-shell demo)
-- `src-tauri/target/release/bundle/macos/agent-viz.app` (rebuilt to include iter-2 source)
-- `src-tauri/target/release/bundle/dmg/agent-viz_0.1.0_aarch64.dmg` (rebuilt as side-effect)
+- `src-tauri/target/release/bundle/macos/agenthub.app` (rebuilt to include iter-2 source)
+- `src-tauri/target/release/bundle/dmg/agenthub_0.1.0_aarch64.dmg` (rebuilt as side-effect)
 
 No application source code modified by QA.

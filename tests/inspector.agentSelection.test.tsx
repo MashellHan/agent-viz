@@ -36,7 +36,7 @@ beforeEach(() => {
     inspectorWidth: 560,
     inspectorCollapsed: false,
     lastUserCollapsedState: false,
-    breadcrumb: [{ sessionId: 's', label: 'agent-viz' }],
+    breadcrumb: [{ sessionId: 's', label: 'agenthub' }],
     autoFollow: true,
   });
 });

@@ -32,13 +32,13 @@
     {
       id: parentId,
       source: 'claude-code',
-      cwd: '/Users/dev/workspace/agent-viz',
+      cwd: '/Users/dev/workspace/agenthub',
       gitBranch: 'main',
       startedAt: now - 10 * 60000,
       lastActivityAt: now - 1500,
       spanCount: 60,
       unparsedCount: 0,
-      filePath: '/Users/dev/.claude/projects/agent-viz/' + parentId + '.jsonl',
+      filePath: '/Users/dev/.claude/projects/agenthub/' + parentId + '.jsonl',
       jsonlVersion: '2.1.89',
     },
   ];
@@ -151,7 +151,7 @@
   });
   spans.push({
     id: sid('cdev'), sessionId: devChildId, timestamp: now - 3 * 1000, isSidechain: true, durationMs: 22,
-    action: { kind: 'file_read', filePath: '/Users/dev/workspace/agent-viz/src/styles/tokens.css',
+    action: { kind: 'file_read', filePath: '/Users/dev/workspace/agenthub/src/styles/tokens.css',
       offset: 1, limit: 200, bytesReturned: 4096 }, raw: {},
   });
 

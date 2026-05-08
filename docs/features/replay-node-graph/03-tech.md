@@ -19,7 +19,7 @@ tests pass against the same data shapes — see Risks.
 |---|---|
 | `src/App.tsx` | Wire `<ModeTabs>` + `<ReplayShell>` + `<ReplayDrawerHost>` into the center/right grid; URL `?mode=replay` opt-in for QA tooling; hydrate replay store via `getSessionSpans(selectedId)` on mode entry; `exitReplay()` on swimlane re-entry; cross-session child handler. |
 | (unchanged) `src/replay/*` | All replay components, store, layout, search, bracket math — built in earlier iterations of this feature. |
-| `docs/features/replay-node-graph/screenshots/iter1-real-shell-replay-timeline.png` | Real Tauri-window capture, Replay/Timeline view, real session "agent-viz" with USER/ASSISTANT/HOOK/THINKING rows + KindIcons + relative timestamps + scrubber. |
+| `docs/features/replay-node-graph/screenshots/iter1-real-shell-replay-timeline.png` | Real Tauri-window capture, Replay/Timeline view, real session "agenthub" with USER/ASSISTANT/HOOK/THINKING rows + KindIcons + relative timestamps + scrubber. |
 | `docs/features/replay-node-graph/screenshots/iter1-real-shell-after-wire.png` | Real Tauri-window capture confirming ModeTabs render in the center pane. |
 | `docs/features/replay-node-graph/screenshots/iter1-real-shell-replay-graph.png` | Real Tauri-window capture of GraphView — currently shows ReplayToolbar + an empty/white React Flow canvas (BLOCKING bug — see Risks). |
 
@@ -112,11 +112,11 @@ Cargo: clean. Typecheck: clean.
 Display was locked at QA time — the binding policy in
 `feedback_real_app_launch_qa.md` mandates real-shell screenshots, which on
 macOS with a locked display required `screencapture -l <windowID>` against
-the live Tauri window (window id 62079, agent-viz PID 61756). Three shots
+the live Tauri window (window id 62079, agenthub PID 61756). Three shots
 attempted, two usable, one BLOCKING:
 
 1. **`iter1-real-shell-replay-timeline.png`** — PASS. Real session
-   "agent-viz" (3040 spans), Replay tab active, Replay toolbar with play
+   "agenthub" (3040 spans), Replay tab active, Replay toolbar with play
    button + scrubber, Timeline rows show real USER/ASSISTANT/HOOK/THINKING
    spans with KindIcons and relative timestamps. NodeDetailDrawer empty
    state visible on right. Footer shows Replay shortcuts.
@@ -133,7 +133,7 @@ attempted, two usable, one BLOCKING:
 
 ## Known Limitations / Deviations from Design
 
-- **GraphView is broken in the real shell against the live `agent-viz`
+- **GraphView is broken in the real shell against the live `agenthub`
   session (≈3000 spans).** It works in unit tests with smaller fixtures.
   Likely causes to investigate: (1) layout time blowing past the 200ms
   budget silently (singlePass attribute would confirm); (2) React Flow
@@ -200,7 +200,7 @@ exceeded ~1500.
 
 1. **Dagre stack overflow on large sessions.**
    `dagre/lib/acyclic.js` walks the dependency graph with un-trampolined
-   recursive DFS. The agent-viz session itself has 3466 spans linked as a
+   recursive DFS. The agenthub session itself has 3466 spans linked as a
    single spine — chaining `setEdge(prev, cur)` 3465 times builds a chain
    that overflows V8's stack at ~800-1200 nodes (verified by
    `tests/replay.layout.large.test.ts`). `layoutGraph` threw silently and
@@ -328,7 +328,7 @@ Pivot Replay from "pure text waterfall" to a claude-trace-style animated topolog
 - `src/replay/ReplayToolbar.tsx` — 3-way segmented control (Flow / Timeline / Graph); speed pills auto-pick up the new presets
 - `src/replay/NodeDetailDrawer.tsx` — collapsed; delegates body to `import NodeBody from './NodeBody'`
 - `src/replay/NodeBody.tsx` — extracted from drawer (verbatim behavior preserved); shared by drawer + CurrentStepPanel; lazy `react-diff-viewer-continued` lives here so both consumers share the gate
-- `src/App.tsx` — default `centerMode: 'replay'`; persists to `localStorage['agent-viz.mode']`; ⌘1 = Replay, ⌘2 = Swimlane
+- `src/App.tsx` — default `centerMode: 'replay'`; persists to `localStorage['agenthub.mode']`; ⌘1 = Replay, ⌘2 = Swimlane
 - `src/replay/ModeTabs.tsx` — Replay first, Swimlane second
 - `src/replay/replay.css` — appended `.flow-view`, `.lane-label-strip`, `.mini-timeline-strip`, `.current-step-panel` (header/body/footer), and `.flow-canvas-2d` styles
 
@@ -381,7 +381,7 @@ Pivot Replay from "pure text waterfall" to a claude-trace-style animated topolog
 - `flow/FlowNode.tsx`: `drawFlowNode`, `classifyState`, `NODE_HEIGHT`, `NODE_WIDTH`, `NODE_RADIUS`.
 - `flow/EdgeWithParticles.tsx`: `bezierPath`, `particleDurSeconds`, `<EdgeWithParticles/>`.
 - `flow/CurrentStepPanel.tsx`, `flow/LaneLabelStrip.tsx`, `flow/FlowCanvas.tsx`, `flow/FlowView.tsx`.
-- `App.tsx`: `localStorage['agent-viz.mode']` persistence; ⌘1/⌘2 keymap.
+- `App.tsx`: `localStorage['agenthub.mode']` persistence; ⌘1/⌘2 keymap.
 
 ### Known limitations
 
@@ -467,7 +467,7 @@ Per-frame paint cost is now O(window-size) ≈ 36 spans, **independent
 of N**. Before the fix, the paint loop was O(N) (≤ 11475 iterations)
 plus the silent-cap allocation; after the fix, the paint loop is ≤ 36
 iterations + four lane-band rects + one bezier path. Eyeballed paint
-time on the live `agent-viz` session (5855 spans, scrubbed to step
+time on the live `agenthub` session (5855 spans, scrubbed to step
 1109) is sub-frame; the canvas now repaints fluidly under
 Shift+Right ×110 (≥ 5 keystrokes/sec) without stutter. No formal
 `performance.now()` instrumentation added this pass — that is itself
@@ -493,7 +493,7 @@ deferred to AC8 / AC67 in iter-3 (see Sev3 below).
 
 ### Real-shell triple-shot (BINDING evidence)
 
-Captured against PID 28972 (`target/debug/agent-viz`), Tauri window id
+Captured against PID 28972 (`target/debug/agenthub`), Tauri window id
 62470, macOS Quartz `screencapture -l <wid>`. All three include the
 window chrome with traffic-lights visible. Each PNG was read back
 into the multimodal channel after capture to confirm canvas content.
@@ -505,7 +505,7 @@ into the multimodal channel after capture to confirm canvas content.
 | `screenshots/iter2-1-real-shell-flow-scrubbed.png` | step 1109 / 5855 | Scrubbed via Shift+Right ×110. Active TOOLING (BASH) node centered, blue bezier from previous MAIN AGENT span; future TOOLING / REASONING nodes faint above and below. CurrentStepPanel shows `tail -80 /tmp/tauri-dev.log` with EXIT chip, t=+4665s. Mini-strip playhead well into the colored heatmap region. |
 
 The canvas is **no longer blank** in any of the three frames. The
-session under test is `agent-viz` LIVE (5855 spans) — the same
+session under test is `agenthub` LIVE (5855 spans) — the same
 project folder as the spec'd `agent-jobs` and ample to reproduce
 the original 9 GB-allocation bug (5855 * 64 = 374,720 logical px,
 vs. iter-2.1 capped at 1200 px).
@@ -646,9 +646,9 @@ backing-store overrun would silently fail on WebKit.
 - `bun run build` — clean (largest chunk 613 KB which is preexisting,
   unchanged from iter-2).
 
-### Real-shell verification (Tauri 2 + WebKit + live agent-viz session, 7,536 spans)
+### Real-shell verification (Tauri 2 + WebKit + live agenthub session, 7,536 spans)
 
-Captured against the live `agent-viz` `LIVE` session in the dev shell:
+Captured against the live `agenthub` `LIVE` session in the dev shell:
 
 - `screenshots/iter3-dev-real-shell-default.png` — ScrubMap on top, four lane bands rendered (no empty rectangles!), Bezier edges visible, USER #1 active with kind-tinted glow, STEP INSPECTOR titled & populated.
 - `screenshots/iter3-dev-real-shell-active.png` — currentFrame=13 (BASH), inspector shows COMMAND section + EXIT badge + Copy command verb chip; CONTEXT peeks ◀ READ / ▶ BASH.

@@ -46,7 +46,7 @@ function mkSession(o: Partial<Session> = {}): Session {
   return {
     id: 'parent',
     source: 'claude-code',
-    cwd: '/Users/me/code/agent-viz',
+    cwd: '/Users/me/code/agenthub',
     startedAt: 1,
     lastActivityAt: Date.now() - 1_000,
     spanCount: 0,
@@ -77,7 +77,7 @@ describe('B2 — MainAgentStrip whitespace fallback (superseded by replay-detail
   it('does not render a main-agent-intent body row (whitespace prompt)', () => {
     render(
       <MainAgentStrip
-        session={mkSession({ cwd: '/Users/me/code/agent-viz' })}
+        session={mkSession({ cwd: '/Users/me/code/agenthub' })}
         spans={[userMsg('   \n\t  ')]}
       />,
     );

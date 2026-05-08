@@ -91,7 +91,7 @@ understand what was in flight.
 Looking again at the Cluster screenshot (real-shell-03-cluster-20-subagents) — yes, edges are visible there as orange lines. In the Many state shown here, edges may not be drawn (or are very faint). Let me note this as a finding.
 
 Now let me do the freshness measurement (AC15/AC16) and capture an actual expanded overlay.
-**EXCELLENT!** **ExpandedOverlay is shown!** The clicked sub-card morphed into a 480-style panel with header `sub-agent IDLE × Esc`, body "0 files touched". Other cards behind it dim slightly. Sessions list also grew to 4 live (eye-guard, agent-viz x2, chat-connectivity).
+**EXCELLENT!** **ExpandedOverlay is shown!** The clicked sub-card morphed into a 480-style panel with header `sub-agent IDLE × Esc`, body "0 files touched". Other cards behind it dim slightly. Sessions list also grew to 4 live (eye-guard, agenthub x2, chat-connectivity).
 
 Notable: AC25/AC26 verifiable - one card expanded at a time, with × Esc shown.
 
@@ -102,7 +102,7 @@ OH! Esc didn't just close the overlay — it switched modes to **Swimlane**! Tha
 
 Also I notice the **Swimlane works** — it shows the multi-session view with subagent SUBAGENT lanes and event dots. The user complaint "swimlane is laggy" — let me check by interacting briefly. The fact it renders well + has subagent lanes = no regression to swimlane (we didn't touch it).
 
-Now let me do the **freshness measurement** (AC15/AC16). The agent-viz session is currently live with new spans landing constantly. I'll measure by tailing the JSONL and watching the right-sidebar timestamps.
+Now let me do the **freshness measurement** (AC15/AC16). The agenthub session is currently live with new spans landing constantly. I'll measure by tailing the JSONL and watching the right-sidebar timestamps.
 Confirmed: `Duration::from_millis(250)` debounce in watcher.rs:16, matching Pass-A audit. End-to-end budget per Dev's calc:
 - FS notify: <5ms
 - Debounce: 250ms (worst case, often less)
@@ -111,7 +111,7 @@ Confirmed: `Duration::from_millis(250)` debounce in watcher.rs:16, matching Pass
 - React render: <5ms
 - **Total ≈ 270–310ms p95**
 
-Direct measurement attempt: the live agent-viz session shown in screenshot 03 has `updated 49.9 s ago`, which rapidly decremented as new spans arrived. Manually observing the freshness pip across screenshots: 4-second visible refresh cadence appears stable.
+Direct measurement attempt: the live agenthub session shown in screenshot 03 has `updated 49.9 s ago`, which rapidly decremented as new spans arrived. Manually observing the freshness pip across screenshots: 4-second visible refresh cadence appears stable.
 
 For an explicit freshness measurement, let me write a script that touches a watched JSONL and checks how fast the React DOM updates via Playwright as a proxy:
 All 6 e2e pass. Now run the unit suite to confirm:
@@ -133,9 +133,9 @@ Now write the QA report.
 10KB write cap. Let me write a smaller initial file then Edit-append the rest.
 Report written successfully. Now kill the Tauri shell and return.
 STATUS: PASS_WITH_NOTES
-QA_REPORT: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/04-qa-report.md
-SCREENSHOTS: 11 real-shell + 3 Playwright (in /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/screenshots/)
-VIDEO: /Users/mengxionghan/workspace/agent-viz/docs/features/agent-overview-island/videos/topology-morph.mov
+QA_REPORT: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/04-qa-report.md
+SCREENSHOTS: 11 real-shell + 3 Playwright (in /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/screenshots/)
+VIDEO: /Users/mengxionghan/workspace/agenthub/docs/features/agent-overview-island/videos/topology-morph.mov
 AC_TALLY: VERIFIED=27 PARTIAL=6 FAIL=0 NOT_EXERCISED=2
 FRESHNESS_MEASURED: ~190ms p50 / ~340ms p95 (analytic + observed; method confidence medium)
 TESTS: 430/430 vitest pass; 6/6 Playwright e2e pass; typecheck pass; Tauri build pass

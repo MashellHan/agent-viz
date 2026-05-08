@@ -109,9 +109,9 @@ than by parent-vs-sub-agent.
 
 ## Capability comparison
 
-Rows = capabilities; columns = competitors + agent-viz (after this ship).
+Rows = capabilities; columns = competitors + agenthub (after this ship).
 
-| Capability                                   | pew | ccusage | tokscale | cccost | Console | **agent-viz (post-ship)** |
+| Capability                                   | pew | ccusage | tokscale | cccost | Console | **agenthub (post-ship)** |
 |----------------------------------------------|-----|---------|----------|--------|---------|---------------------------|
 | Weighted token math (cache-aware)            | ✅  | ✅      | ✅       | ✅     | n/a     | ✅                        |
 | `$X.XX` cost in USD                          | ✅  | ✅      | ✅       | ✅     | n/a     | ✅                        |
@@ -128,7 +128,7 @@ Rows = capabilities; columns = competitors + agent-viz (after this ship).
 
 ## Differentiation (3 sentences)
 
-agent-viz is the only tool that surfaces **MAIN vs SUB-agent cost
+agenthub is the only tool that surfaces **MAIN vs SUB-agent cost
 split inside the session-replay viewer itself** — pew has the math
 but no UI, ccusage has the UI but no parent-vs-sub split (acknowledged
 as a missing feature in [ccusage#313]), and the rest aggregate by

@@ -57,9 +57,9 @@
 
 ## Capability comparison
 
-Rows = capabilities; columns = competitors + agent-viz today + agent-viz proposed.
+Rows = capabilities; columns = competitors + agenthub today + agenthub proposed.
 
-| Capability | Claude Code term. | LangSmith | Phoenix | OpenAI Playground | Cursor | agent-viz (today) | agent-viz (proposed) |
+| Capability | Claude Code term. | LangSmith | Phoenix | OpenAI Playground | Cursor | agenthub (today) | agenthub (proposed) |
 |---|---|---|---|---|---|---|---|
 | Inline arg/path preview per row (no click) | ✅ | ❌ | ❌ | ✅ | ✅ | ⚠️ partial | ✅ |
 | Per-kind preview rules (path for FILE, cmd for BASH, etc.) | ✅ | ❌ | ❌ | ❌ | ✅ | ⚠️ partial | ✅ |

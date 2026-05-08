@@ -619,7 +619,7 @@ Four QA blockers fixed without changing any spec; tests
 ### B1 — SidebarTabs mounted in App.tsx
 - `src/App.tsx`: imports `SidebarTabs` and `partitionSessionsByTab`. Adds
   `sidebarTab` React state (default `'active'`, persists to
-  `localStorage['agent-viz.sidebarTab']`), partitions `sessions` once via
+  `localStorage['agenthub.sidebarTab']`), partitions `sessions` once via
   `useMemo`, feeds counts to `<SidebarTabs/>`, and passes only the
   selected bucket into `<SessionList/>`.
 - Empty-bucket affordance: when the chosen tab has zero sessions but the

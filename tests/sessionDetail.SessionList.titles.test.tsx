@@ -8,10 +8,10 @@ function mk(o: Partial<Session> = {}): Session {
   return {
     id: 'agent-jobs/de8f05d9aaaa',
     source: 'claude-code',
-    // Disambig cwd → project label "agent-viz/src", cwd basename "src" — so
+    // Disambig cwd → project label "agenthub/src", cwd basename "src" — so
     // the cwd-source title and the project label do NOT collide. Tests below
     // can assert on the title element by id-anchored testid where needed.
-    cwd: '/Users/me/code/agent-viz/src',
+    cwd: '/Users/me/code/agenthub/src',
     gitBranch: 'main',
     startedAt: 1,
     lastActivityAt: Date.now() - 5_000,
@@ -26,13 +26,13 @@ describe('SessionList — deriveTitle wiring (session-agent-detail iter-1)', () 
   it('renders the cwd-basename derived title when no titleFor override', () => {
     render(
       <SessionList
-        sessions={[mk({ id: 's', cwd: '/a/b/agent-viz/src' })]}
+        sessions={[mk({ id: 's', cwd: '/a/b/agenthub/src' })]}
         selectedId={null}
         onSelect={() => {}}
       />,
     );
     // Title line should be the cwd basename "src"; project line is the
-    // disambig "agent-viz/src" — distinct, so no collision suppression.
+    // disambig "agenthub/src" — distinct, so no collision suppression.
     expect(screen.getByTestId('session-row-title').textContent).toBe('src');
   });
 

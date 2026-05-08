@@ -62,7 +62,7 @@ v0.4.7 hotfix coordinating three Replay-surface dogfood bugs (B1, B2, B3) into a
 | `tests/sessionDetail.SubAgentCard.test.tsx` | +2 | compact body click → onSelect; compact open button stopPropagation |
 | `tests/inspector.AgentConversationBody.test.tsx` | +2 | no-child variant + dispatch preview; zero-turns variant after empty child fetch |
 
-Full suite: **659 / 659 passing**, typecheck clean, `bun run build` green, Tauri release bundle built and installed to `/Applications/agent-viz.app`.
+Full suite: **659 / 659 passing**, typecheck clean, `bun run build` green, Tauri release bundle built and installed to `/Applications/agenthub.app`.
 
 ## Known Limitations
 
@@ -114,7 +114,7 @@ QA `04-qa-report.md` Bugs 1 + 2: `parent-drilled` state was unreachable in the `
 | `tests/replay.useChildSessionPreloader.test.tsx` | 6 | fires for live dispatches, dedupes by childId across re-renders, skips returned dispatches, skips stale (>5 min) dispatches, skips dispatches without childSessionId, writes spans into the store keyed by childSessionId |
 | `tests/agentDetail.iter2.childPreload.test.tsx` | 2 | CurrentActionBlock enters `parent-drilled` with READ summary once child loaded; active DEV role-card body shows child action (not "SUBAGENT") once child loaded |
 
-Full suite: **667 / 667 passing**, typecheck clean, `bun run build` green, Tauri release bundle built and reinstalled to `/Applications/agent-viz.app`.
+Full suite: **667 / 667 passing**, typecheck clean, `bun run build` green, Tauri release bundle built and reinstalled to `/Applications/agenthub.app`.
 
 ### Files Changed (iter-2)
 

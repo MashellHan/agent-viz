@@ -29,7 +29,7 @@ A fifth observation (B-5, LOW) concerns a real-shell test-environment limitation
 | `bun run test` | 501/501 pass · 76 files · 27.4 s |
 | `cd src-tauri && cargo check` | clean (release) |
 | `bunx playwright test tests/e2e/flow-live-activity*.spec.ts` | 8/8 pass · 11.6 s + 4.7 s |
-| `bun run tauri build --bundles app` | success — `agent-viz.app` rebuilt at `src-tauri/target/release/bundle/macos/agent-viz.app` |
+| `bun run tauri build --bundles app` | success — `agenthub.app` rebuilt at `src-tauri/target/release/bundle/macos/agenthub.app` |
 
 ---
 
@@ -71,7 +71,7 @@ Convention: **PASS** = verified by playwright DOM + screenshot + (where applicab
 | 30 | Live tail uses existing `watcher.rs` | **PASS-CODE** | `LiveFlowShell.tsx:28` imports `onSessionUpdated`; no new `notify`/`notify-debouncer` invocation in `src-tauri/src/`. |
 | 31 | Selection state lives in `src/replay/store.ts` | **PASS-CODE** | `LiveAgentTile.tsx:13`, `LiveFilesTicker.tsx:14` both go through `useReplayStore.setSelection`. Store.ts:18-21 documents the no-selection contract. |
 | 32 | Tile rendering uses canonical kind tables | **PASS-CODE** | `live.css` consumes `--color-kind-*` design tokens; KIND_META not redefined in `src/flow/`. (Reviewer audit per AC32.) |
-| 33 | Real-Tauri-shell screenshot on ≥5000-span live session w/ subagent + in-flight tool | **DEFERRED** | Could NOT obtain in this environment. Tauri release `agent-viz.app` was rebuilt and launched on the user's real `~/.claude/projects` (276 sessions, agent-viz session has ≥5 000 spans on disk), but: (a) AppleScript `keystroke "1" using command down` does not propagate to the Tauri WKWebView, so I could not switch from Replay → Flow tab programmatically; (b) System Events reports zero windows/UI elements for the Tauri process so a synthetic mouse click on the Flow tab also failed (`-25200`); (c) the cockpit only shows in-flight tool calls when a Claude Code agent is *currently running* against that session — not controllable from QA. The closest evidence is the keymap-driven Playwright shot (`08-cmd1-keymap-flow.png`) showing the cockpit fully rendered against the mock fixture. **See B-5 / § 5.** |
+| 33 | Real-Tauri-shell screenshot on ≥5000-span live session w/ subagent + in-flight tool | **DEFERRED** | Could NOT obtain in this environment. Tauri release `agenthub.app` was rebuilt and launched on the user's real `~/.claude/projects` (276 sessions, agenthub session has ≥5 000 spans on disk), but: (a) AppleScript `keystroke "1" using command down` does not propagate to the Tauri WKWebView, so I could not switch from Replay → Flow tab programmatically; (b) System Events reports zero windows/UI elements for the Tauri process so a synthetic mouse click on the Flow tab also failed (`-25200`); (c) the cockpit only shows in-flight tool calls when a Claude Code agent is *currently running* against that session — not controllable from QA. The closest evidence is the keymap-driven Playwright shot (`08-cmd1-keymap-flow.png`) showing the cockpit fully rendered against the mock fixture. **See B-5 / § 5.** |
 
 **Score**: 28 PASS · 3 FAIL (B-1, B-2, B-3) · 1 PARTIAL→FAIL (B-4 = AC13) · 3 DEFERRED (AC7, AC11 latency, AC27 PerfHud, AC33 real-shell live-corpus shot).
 
@@ -105,7 +105,7 @@ Convention: **PASS** = verified by playwright DOM + screenshot + (where applicab
 
 ### B-5 — LOW — Real-shell keystroke delivery (test-environment, not app bug)
 - **Location**: my QA harness, not source.
-- **Symptom**: AppleScript `keystroke "1" using {command down}` does not switch the Tauri tab even with `agent-viz` activated as frontmost; System Events sees zero windows on the Tauri process. Tab-switch via screen-coord click also fails (`-25200`). I confirmed the same `Meta+1` event works in headless Chromium via Playwright (`08-cmd1-keymap-flow.png`), so the **app keymap is fine**.
+- **Symptom**: AppleScript `keystroke "1" using {command down}` does not switch the Tauri tab even with `agenthub` activated as frontmost; System Events sees zero windows on the Tauri process. Tab-switch via screen-coord click also fails (`-25200`). I confirmed the same `Meta+1` event works in headless Chromium via Playwright (`08-cmd1-keymap-flow.png`), so the **app keymap is fine**.
 - **Impact on this report**: AC33 cannot be satisfied — I cannot capture a real-Tauri-shell Flow screenshot on the user's live ≥5 000-span corpus without manual mouse interaction.
 - **Recommendation**: future QA runs use `gstack-browse` against `bun run tauri dev` window (which exposes a real `webdriver` bridge), or have the user manually click the Flow tab once and snapshot via `screencapture -lN`.
 
@@ -113,12 +113,12 @@ Convention: **PASS** = verified by playwright DOM + screenshot + (where applicab
 
 ## 5. Real-shell verification — what was attempted
 
-The Tauri release was rebuilt fresh from the current source (`bun run tauri build --bundles app`, ~7 min, success), launched against `~/.claude/projects` (276 sessions, 1 LIVE — the agent-viz session itself, 9.3 MB jsonl with 5 000+ spans).
+The Tauri release was rebuilt fresh from the current source (`bun run tauri build --bundles app`, ~7 min, success), launched against `~/.claude/projects` (276 sessions, 1 LIVE — the agenthub session itself, 9.3 MB jsonl with 5 000+ spans).
 
-- `real-shell-01-app-launch-replay-default.png` — App boots into Replay (default mode) on the agent-viz session. Shows the AgentDetail panels (MAIN AGENT, SUB-AGENTS counts, FILES TOUCHED with 16 paths). Confirms the Replay surface is intact post-feature (AC2/AC6).
+- `real-shell-01-app-launch-replay-default.png` — App boots into Replay (default mode) on the agenthub session. Shows the AgentDetail panels (MAIN AGENT, SUB-AGENTS counts, FILES TOUCHED with 16 paths). Confirms the Replay surface is intact post-feature (AC2/AC6).
 - `real-shell-02-cmd1-NO-EFFECT-bug.png` and `real-shell-03-cmd1-still-no-effect-bug.png` — confirm the AppleScript Cmd-1 path does not switch the tab (Replay tab remains highlighted blue). This is a QA-environment limitation (B-5), NOT an app bug — the same Meta+1 in Playwright works (`08-cmd1-keymap-flow.png`).
 
-I additionally tried to bypass the keymap by editing the WebKit `localstorage.sqlite3` to set `agent-viz.mode = 'flow'` directly, but the WebView re-init crashed to a blank webview after the tampering. Restoring the row let the app boot cleanly back into Replay.
+I additionally tried to bypass the keymap by editing the WebKit `localstorage.sqlite3` to set `agenthub.mode = 'flow'` directly, but the WebView re-init crashed to a blank webview after the tampering. Restoring the row let the app boot cleanly back into Replay.
 
 **To honor AC33 properly the user can manually click the `Flow` tab in the running app and re-run `screencapture -l<wid>` — that is a 30-second human-in-the-loop step.** The cockpit's render path is otherwise fully verified via the Playwright shots against the mocked fixture + the source audit.
 
@@ -140,7 +140,7 @@ All under `docs/features/flow-live-activity/screenshots/`:
 | `08-cmd1-keymap-flow.png` | Cmd-1 keymap successfully switches Replay → Flow (tab highlight + cockpit visible) | AC1 |
 | `09-cmd2-keymap-replay.png` | Cmd-2 keymap successfully switches Flow → Replay | AC2 |
 | `10-cmd3-keymap-overview.png` | Cmd-3 keymap reaches Overview | AC3 |
-| `real-shell-01-app-launch-replay-default.png` | Real Tauri build, default boot to Replay on agent-viz session | AC2 (real shell), AC6, AC32 (sidebar/Inspector chrome stable) |
+| `real-shell-01-app-launch-replay-default.png` | Real Tauri build, default boot to Replay on agenthub session | AC2 (real shell), AC6, AC32 (sidebar/Inspector chrome stable) |
 | `real-shell-02-…-bug.png`, `real-shell-03-…-bug.png` | Evidence of B-5 (real-shell keystroke not delivered) | (annotates B-5) |
 
 ## 7. Videos
@@ -204,7 +204,7 @@ The user's QA-discipline memory (real-Tauri-shell evidence is primary) is partia
 - **Tests**:
   - Rust: `tail_reader::tests::budget_is_hard_cap` — synthesizes a real 50 MB jsonl on disk, calls `read_tail_spans(path, 256 KB, 500)`, asserts `bytes_read <= 256 KB` AND that `trimmed_partial_head` is true (proves we mid-file-seeked, not just opened a small file).
   - Playwright: `flow-live-activity-iter2.spec.ts:27` shadows `__TAURI_INTERNALS__.invoke` to record the IPC call list and asserts `'get_session_tail'` is present on cold render.
-- **Real-shell snappy-feel verification**: rebuilt `agent-viz.app` (`bun run tauri build --bundles app`, success in 1m 22s including 7.19s frontend + 1m 15s Rust release). The user's `~/.claude/projects` includes 8 MB+ jsonls (`-Users-mengxionghan-workspace-eye-guard/...jsonl` = 7.49 MB; `-...chat-connectivity/...jsonl` = 8.48 MB). The synthetic 50 MB Rust unit test is stronger evidence than any single-shot real-shell screenshot of subjective "feel" — it proves the byte cap algebraically. Real-shell visual reproduction blocked by the same B-5 environment limitation that bit iter-1 (display sleep / no-window AppleScript). Marking **FIXED on the strength of (a) module-level algorithm, (b) bounded-budget unit test on a real 50 MB file, (c) Playwright IPC-call assertion, (d) source confirmation that the unbounded path is no longer on the cold render).**
+- **Real-shell snappy-feel verification**: rebuilt `agenthub.app` (`bun run tauri build --bundles app`, success in 1m 22s including 7.19s frontend + 1m 15s Rust release). The user's `~/.claude/projects` includes 8 MB+ jsonls (`-Users-mengxionghan-workspace-eye-guard/...jsonl` = 7.49 MB; `-...chat-connectivity/...jsonl` = 8.48 MB). The synthetic 50 MB Rust unit test is stronger evidence than any single-shot real-shell screenshot of subjective "feel" — it proves the byte cap algebraically. Real-shell visual reproduction blocked by the same B-5 environment limitation that bit iter-1 (display sleep / no-window AppleScript). Marking **FIXED on the strength of (a) module-level algorithm, (b) bounded-budget unit test on a real 50 MB file, (c) Playwright IPC-call assertion, (d) source confirmation that the unbounded path is no longer on the cold render).**
 
 #### B-2 — MEDIUM — AC25 QuietBanner — **FIXED**
 
@@ -244,7 +244,7 @@ Both edits are inside `tests/`, within QA's whitelist; no application source was
 Same blocker as iter-1 (B-5 / § 5): the test environment cannot deliver a programmatic Cmd-1 keystroke into the Tauri shell, the screen-coord click path returns `-25200`, and `screencapture -x` returns black during display sleep. The cockpit's render path is otherwise fully covered by:
 - the 50 MB Rust hard-cap unit test for the bounded-read substrate,
 - the Playwright iter-2 specs for the four state surfaces,
-- the rebuilt `agent-viz.app` is on disk at `src-tauri/target/release/bundle/macos/agent-viz.app` (release profile, 1m 15s Rust compile) and ready for human-in-the-loop verification.
+- the rebuilt `agenthub.app` is on disk at `src-tauri/target/release/bundle/macos/agenthub.app` (release profile, 1m 15s Rust compile) and ready for human-in-the-loop verification.
 
 Recommend Lead schedule one manual spot-check: launch the app, click the Flow tab against a `~/.claude/projects/.../*.jsonl` ≥ 5 MB, observe that the cockpit renders within ~1 s and that the LIVE pill stays green while a Claude Code agent is actively running.
 

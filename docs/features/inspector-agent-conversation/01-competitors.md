@@ -35,7 +35,7 @@ Phoenix) use either VS Code itself (Cursor) or that lib.
 - The splitter is invisible until hover. Discoverability is the #1
   community complaint (
   https://www.reddit.com/r/vscode/comments/1m9wwok/how_can_i_persist_the_sidebar_and_panel_layout_in/
-  ). This is **the exact failure** the agent-viz user reported.
+  ). This is **the exact failure** the agenthub user reported.
 - No identity badge inside the panel — they assume the user knows what
   panel they're in.
 - Touch-device resize jumps to the edge (
@@ -79,7 +79,7 @@ standard hit-area splitter; width does not persist across navigation.
   history. This is the gap our spec attacks.
 - Width does not persist.
 
-**For us.** The agent-viz Inspector should differ on two fronts:
+**For us.** The agenthub Inspector should differ on two fronts:
 prominent MAIN/SUB badge in the chrome (LangSmith doesn't), and
 transcript-as-scrollback (LangSmith only does single-span JSON).
 
@@ -202,9 +202,9 @@ SUB.
 ## Comparison Table
 
 Capabilities × competitors. Y = ships it, P = partial, N = doesn't.
-Last column is the agent-viz target after this iter ships.
+Last column is the agenthub target after this iter ships.
 
-| Capability                                             | VS Code | LangSmith | Phoenix | Cursor | Braintrust | **agent-viz (target)** |
+| Capability                                             | VS Code | LangSmith | Phoenix | Cursor | Braintrust | **agenthub (target)** |
 |--------------------------------------------------------|:-------:|:---------:|:-------:|:------:|:----------:|:----------------------:|
 | Resizable side panel with drag handle                  |   Y     |    Y      |   N     |   Y    |    Y       | **Y (8 px hit area)**  |
 | Width persists across sessions                         |   Y     |    N      |   N     |   Y    |    N       | **Y (localStorage)**   |
@@ -223,7 +223,7 @@ Last column is the agent-viz target after this iter ships.
 
 ## Differentiation (3-sentence pitch)
 
-agent-viz is the only one of the five that combines a **resizable single
+agenthub is the only one of the five that combines a **resizable single
 panel** that flips identity-aware between **(a) span detail** when you
 click a Flow node and **(b) full-transcript scrollback** when you click
 an agent — and the only one whose chrome actually labels MAIN vs. SUB

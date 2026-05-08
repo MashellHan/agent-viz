@@ -250,7 +250,7 @@ The eye lands first on the two red ms cells (saturation contrast), then reads th
 | Trigger | Behavior | Timing |
 |---|---|---|
 | URL has `?perf=hud` on mount | `<PerfHud />` renders | one-time, on `App.tsx` mount |
-| `⌘⇧P` keystroke (anywhere in app) | Toggle HUD `display: none` ⇄ `block`. State persisted to `sessionStorage['agent-viz.perf-hud.hidden']` — survives reloads in the same tab session | 1 frame |
+| `⌘⇧P` keystroke (anywhere in app) | Toggle HUD `display: none` ⇄ `block`. State persisted to `sessionStorage['agenthub.perf-hud.hidden']` — survives reloads in the same tab session | 1 frame |
 | New event arrives in ring buffer | Polled every 1 s (matches Rust `get_perf_buffer` cadence). New rows render in place | 0 — paint follows the next React commit |
 | Row insert | 1.5 s background highlight fade-out | `--motion-standard` ease-out, x 7 (custom; longer than standard since data persistence is the point) |
 | Click `⎘` (Copy JSON) | Ring buffer (TS + Rust merged) → clipboard. Glyph swaps to `✓` | swap = instant; glyph reverts after 1.0 s |

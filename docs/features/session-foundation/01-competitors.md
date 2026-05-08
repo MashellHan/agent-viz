@@ -13,7 +13,7 @@
 Rows = capabilities the **session-foundation** feature must answer for.
 Columns = competitors. Cells: ✅ done well, 🟡 partial / awkward, ❌ missing, — N/A.
 
-| Capability                                                                                                  | agents-observe (P2) | claude-trace-replay (P1) | claude-code-log (P5) | ccusage (P8) | LangSmith       | Langfuse        | Phoenix         | AgentOps        | Helicone        | **agent-viz (target)** |
+| Capability                                                                                                  | agents-observe (P2) | claude-trace-replay (P1) | claude-code-log (P5) | ccusage (P8) | LangSmith       | Langfuse        | Phoenix         | AgentOps        | Helicone        | **agenthub (target)** |
 | ----------------------------------------------------------------------------------------------------------- | :-----------------: | :----------------------: | :------------------: | :----------: | :-------------: | :-------------: | :-------------: | :-------------: | :-------------: | :--------------------: |
 | C1. Unified list: live + ended sessions in one view, no tab switch                                          |          ✅         |             ❌           |          ❌          |       ❌     |        🟡       |        🟡       |        🟡       |        🟡       |        🟡       |          ✅            |
 | C2. Zero-config ingestion of Claude Code (no SDK wrap, no header injection)                                 |          🟡 (hooks) |             ✅ (jsonl)   |          ✅          |       ✅     |         ❌      |         ❌      |         ❌      |         ❌      |         ❌      |          ✅            |

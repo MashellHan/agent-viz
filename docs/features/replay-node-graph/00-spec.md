@@ -295,7 +295,7 @@ The app top-bar segmented control changes from `Swimlane · Replay` (current) to
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│  agent-viz                          [● Replay] [Swimlane] [···]  │
+│  agenthub                          [● Replay] [Swimlane] [···]  │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -303,7 +303,7 @@ The app top-bar segmented control changes from `Swimlane · Replay` (current) to
 - The **session list** stays as left rail in both modes (240 px). On launch with no selection, Replay auto-selects the most recent session with `spanCount ≥ 5` (a session with at least one tool call — empty-prompt sessions don't make a good first impression).
 - If the corpus is empty (first-run user with zero `~/.claude/projects/` jsonls), the canvas shows an **empty-state hero animation**: a 12-second looped synthetic "demo session" of three nodes flowing across the four lanes, with a "Run any Claude Code command in another terminal — your sessions show up here live" caption. (Designer to spec the empty-state composition.)
 - **Swimlane** stays accessible via tab click or `⌘ 2`. Replay is `⌘ 1`.
-- **Deep-link compat**: `agent-viz://replay/<sessionId>?frame=<n>` from iter-1 still works; we add `agent-viz://swimlane` for parity.
+- **Deep-link compat**: `agenthub://replay/<sessionId>?frame=<n>` from iter-1 still works; we add `agenthub://swimlane` for parity.
 
 #### Why this — defended in one sentence each
 
@@ -608,7 +608,7 @@ IPC. The replay view is the surface that turns that schema into a story. Without
 this feature, the typing is invisible to the user.
 
 This is the **v0.3 hero ship-bar.** "We added a node graph" is not enough; the
-ship demo is the user opening their longest agent-viz session, hitting play, and
+ship demo is the user opening their longest agenthub session, hitting play, and
 narrating the story to a viewer.
 
 ---
@@ -685,7 +685,7 @@ on this," and for showing a PM "look at what the agent actually did."
 
 - Replay mode is entered from: (a) a session-list double-click, (b) a swimlane
   lane double-click, (c) `Enter` on a focused list/lane, (d) a deep-link
-  `agent-viz://replay/<sessionId>?frame=<n>`.
+  `agenthub://replay/<sessionId>?frame=<n>`.
 - Replay mode replaces the swimlane center pane (via tab-bar above the canvas:
   `Swimlane · Replay`). The session list stays. The right-pane span list goes
   away in Replay mode — its job is taken over by the **NodeDetailDrawer**, which
@@ -948,7 +948,7 @@ frame with an auto-generated label `[Frame 412] mcp_tool_call: linear/get_issue`
 - Bookmarks list opens via `⇧ B` or the toolbar star icon.
 - Each bookmark is editable inline (label + optional 1-line note).
 - Bookmarks render as ★ glyphs in the time ruler at their wall-clock x.
-- Persistence: `localStorage` keyed `agent-viz.bookmarks.<sessionId>`. Per-session.
+- Persistence: `localStorage` keyed `agenthub.bookmarks.<sessionId>`. Per-session.
   No sync, no export in v0.3 (export is a v0.5 ask under F8.7).
 - Right-click bookmark → "Jump here" / "Remove" / "Edit label."
 
@@ -1093,7 +1093,7 @@ Numbered, testable. QA verifies each.
 36. `T` keystroke toggles view.
 
 ### Demo readiness (the v0.3 ship-bar)
-37. Open the user's longest agent-viz session (highest `spanCount`), hit
+37. Open the user's longest agenthub session (highest `spanCount`), hit
     `space` (1×), and the replay narrates a coherent story end to end:
     - playhead advances visibly through chronological spans
     - sub-agent dispatches expand and contract their bracket
@@ -1130,7 +1130,7 @@ Explicitly listed to prevent scope creep:
 - Export to HTML / markdown / video — F8.7, deferred.
 - Real-time wall-clock playback (a 40-min session takes 40 min to watch) —
   deferred indefinitely; speed×fps model is what users actually want.
-- Editing / annotating the source jsonl — agent-viz is observe-only forever.
+- Editing / annotating the source jsonl — agenthub is observe-only forever.
 - Branching playback ("what if we replay from frame 50 down a different
   branch") — Claude Code sessions are linear; no use case.
 

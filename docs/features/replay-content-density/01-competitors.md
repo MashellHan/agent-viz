@@ -43,7 +43,7 @@
 
 ## Capability comparison table
 
-| Capability | Claude Code terminal | Vibe Island | Temporal UI | LangSmith | Phoenix | Cursor | **agent-viz (this spec)** |
+| Capability | Claude Code terminal | Vibe Island | Temporal UI | LangSmith | Phoenix | Cursor | **agenthub (this spec)** |
 |---|---|---|---|---|---|---|---|
 | Parent-agent current action persistently shown above the fold | ✅ (stream-only) | ✅ | ⚠️ (color-only) | ❌ | ❌ | ✅ | ✅ |
 | Current-action drills into active sub-agent's tool calls (not just "subagent dispatched") | ❌ (terminal interleaves) | ⚠️ (separate panel) | ❌ | ❌ | ❌ | ❌ | ✅ (B1) |
@@ -64,9 +64,9 @@ Legend: ✅ delivers cleanly; ⚠️ partial / requires interpretation; ❌ abse
 
 Three sentences, real:
 
-1. **Only agent-viz combines a parent-agent live-action panel that drills into the dispatched sub-agent's actual tool calls (not just "I dispatched something"), a fixed-roster status board for the user's harness team, and a click-to-conversation inspector that gracefully handles every empty-transcript shape — in one column.** Vibe Island has the live action but no roster; Temporal has the active state but no transcript; LangSmith has the transcript but no roster and no fallback copy. Nobody has all three coordinated, and nobody else has the typed-action substrate to render `BASH → bun run typecheck` with a kind tint and exit code on a single line.
+1. **Only agenthub combines a parent-agent live-action panel that drills into the dispatched sub-agent's actual tool calls (not just "I dispatched something"), a fixed-roster status board for the user's harness team, and a click-to-conversation inspector that gracefully handles every empty-transcript shape — in one column.** Vibe Island has the live action but no roster; Temporal has the active state but no transcript; LangSmith has the transcript but no roster and no fallback copy. Nobody has all three coordinated, and nobody else has the typed-action substrate to render `BASH → bun run typecheck` with a kind tint and exit code on a single line.
 2. **We are the only tool that distinguishes "loading", "no child session was ever recorded", and "child session loaded with zero turns" in the empty-transcript area.** Phoenix and Cursor go silently blank; LangSmith's cancelled-run empty state is a known unaddressed gap (see [langsmith-sdk #2172](https://github.com/langchain-ai/langsmith-sdk/discussions/2172)); the existing `<AgentConversationBody>` copy `"No turns yet — waiting for first message."` is misleading for terminated sub-agents and gets fixed.
-3. **The fixed-roster fallback (synthetic `OTHER` card) is unique.** Every competitor either assumes a known set of workers (Temporal) and crashes when they don't match, or assumes arbitrary heterogeneous spans (Phoenix, LangSmith) and shows a flat list. agent-viz aggregates non-roster sub-agents into a single tracked card, so the strip is always informative even on `general-purpose` Task dispatches. This is a small thing that closes a large class of "the strip is empty" complaints.
+3. **The fixed-roster fallback (synthetic `OTHER` card) is unique.** Every competitor either assumes a known set of workers (Temporal) and crashes when they don't match, or assumes arbitrary heterogeneous spans (Phoenix, LangSmith) and shows a flat list. agenthub aggregates non-roster sub-agents into a single tracked card, so the strip is always informative even on `general-purpose` Task dispatches. This is a small thing that closes a large class of "the strip is empty" complaints.
 
 If we ship B1+B2+B3 as specced, we move from "we have the layout" (true today) to "we have the only tool a Claude-Code dogfooder can use as a glanceable monitor without alt-tabbing back to the terminal" — which is the same JTBD the open Anthropic feature request ([#48246](https://github.com/anthropics/claude-code/issues/48246)) is asking the official terminal to ship. We get there first because the JSONL data plane is already typed.
 

@@ -34,12 +34,12 @@ log viewers we're supposed to beat (claude-trace-replay, agents-observe).
 ## User & Use Case
 
 **Persona — "Triage Tina."** Power Claude Code user. Runs 5–10 parallel
-sessions across multiple cwd's: `agent-viz`, `gstack`, side-projects.
+sessions across multiple cwd's: `agenthub`, `gstack`, side-projects.
 Each session spawns 1–8 sub-agents (`Task` tool dispatches). She does
 something else (writes code, eats lunch, reviews PRs) and tabs back to
-agent-viz every 5–15 minutes to triage.
+agenthub every 5–15 minutes to triage.
 
-**Scenario.** She opens agent-viz. She wants, in this order, in under
+**Scenario.** She opens agenthub. She wants, in this order, in under
 10 seconds:
 1. "Which sessions are live right now?" → sidebar Active tab, default.
 2. "Of those, which one needs me?" → session row visibly STUCK.

@@ -19,7 +19,7 @@
     {
       id: parentId,
       source: 'claude-code',
-      cwd: '/Users/dev/work/agent-viz-qa',
+      cwd: '/Users/dev/work/agenthub-qa',
       gitBranch: 'main',
       startedAt: now - 8 * 60000,
       lastActivityAt: now - 4000,

@@ -85,7 +85,7 @@
     requiring a tab switch — these are universal and cheap.
 - **What we should avoid**:
   - Their lack of a canvas is the gap we exploit — flow visualization is
-    why users come to agent-viz. Our inspector must be a *peer* to the
+    why users come to agenthub. Our inspector must be a *peer* to the
     canvas, not a replacement.
   - Tab proliferation (Inputs / Outputs / Metadata / Feedback / Tags / etc.)
     — fights against quick scanning. Scroll-stack with collapsible sections
@@ -143,7 +143,7 @@
 
 ## 6. Comparison table
 
-| Capability                                    | Datadog APM | Braintrust | LangSmith | LangGraph Studio | Agent Flow | **agent-viz (target)** |
+| Capability                                    | Datadog APM | Braintrust | LangSmith | LangGraph Studio | Agent Flow | **agenthub (target)** |
 | --------------------------------------------- | ----------- | ---------- | --------- | ---------------- | ---------- | ---------------------- |
 | Single inspector identity (1 panel, not 2)    | ✅          | ✅         | ✅        | ✅               | ❌ (peek)  | ✅ (currently 2; fix) |
 | Inspector survives mode/view switch           | ✅          | ✅         | n/a (no modes) | n/a         | n/a        | ✅                    |
@@ -162,7 +162,7 @@
 
 ## 7. Our differentiation
 
-Three things only agent-viz does after this redesign:
+Three things only agenthub does after this redesign:
 
 1. **One inspector, mode-stable, kind-aware.** Datadog and Braintrust have a
    single inspector, but it's a generic key/value renderer. LangGraph and
@@ -215,5 +215,5 @@ will recur. #1 is the load-bearing differentiator for this feature.
 - LangSmith Observability — https://docs.smith.langchain.com/observability/concepts
 - LangGraph Studio — https://github.com/langchain-ai/langgraph-studio
 - Agent Flow (VS Code) — https://marketplace.visualstudio.com/items?itemName=patoles.agent-flow
-- Prior agent-viz competitive pass (depth-first on graph engines) —
+- Prior agenthub competitive pass (depth-first on graph engines) —
   `docs/features/replay-node-graph/01-competitors.md`

@@ -190,7 +190,7 @@ Overall test quality is genuinely high for this size of change.
 ---
 
 STATUS: APPROVE_WITH_NITS
-REVIEW: /Users/mengxionghan/workspace/agent-viz/docs/features/inspector-row-detail/05-review.md
+REVIEW: /Users/mengxionghan/workspace/agenthub/docs/features/inspector-row-detail/05-review.md
 BLOCKERS: none
 NITS: 6
 SUMMARY: Surgical, well-isolated formatter + scoped CSS + correctly threaded sessionCwd prop. All 17 ACs delivered with honest behavioral tests (38 vitest + e2e per-row guards) and real-Tauri-shell evidence. The only spec/code divergence is the 120↔200 char cap, which Designer explicitly recommended and Dev/QA flagged for me; I accept Designer's rationale and ask PM for a doc-only AC11 amendment. Dead `sessionMeta` line and a couple of readability nits noted but non-blocking. Safe to merge.

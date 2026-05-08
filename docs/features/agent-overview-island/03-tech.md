@@ -17,7 +17,7 @@
 - `src/replay/Overview.tsx` (NEW) — center-pane page shell (⌘3); subscribes to selector, renders empty-state or `data-state`-tagged placeholder for Pass B.
 - `src/replay/OverviewEmptyState.tsx` (NEW) — "Pick a session" copy when `selectedSessionId` is null/unknown.
 - `src/replay/ModeTabs.tsx` (EDIT) — `CenterMode` extended with `'overview'`; third tab with `data-testid="mode-tab-overview"` + ⌘3 hint (AC1).
-- `src/App.tsx` (EDIT) — ⌘3 keymap → `setCenterMode('overview')`; persists in `localStorage('agent-viz.mode')`; `?mode=overview` URL param accepted; route table branches Swimlane / Overview / AgentDetail / ReplayShell.
+- `src/App.tsx` (EDIT) — ⌘3 keymap → `setCenterMode('overview')`; persists in `localStorage('agenthub.mode')`; `?mode=overview` URL param accepted; route table branches Swimlane / Overview / AgentDetail / ReplayShell.
 - `tests/overviewIsland.deriveOverviewModel.test.ts` (NEW, 10 tests).
 - `tests/overviewIsland.Overview.test.tsx` (NEW, 4 tests).
 - `tests/overviewIsland.OverviewEmptyState.test.tsx` (NEW, 2 tests).

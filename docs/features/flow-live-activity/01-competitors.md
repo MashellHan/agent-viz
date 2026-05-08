@@ -148,7 +148,7 @@
 
 Rows = capabilities. Columns = LangSmith (LS), Langfuse (LF), Phoenix
 (PX), LangGraph Studio (LGS), Datadog Live Tail (DD), Activity
-Monitor (AM), Claude Code `/status` (CC), agent-viz Flow (US).
+Monitor (AM), Claude Code `/status` (CC), agenthub Flow (US).
 
 | Capability                                          | LS  | LF  | PX  | LGS | DD  | AM  | CC  | US  |
 | --------------------------------------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ Legend: ● full / ◐ partial / ✗ absent / n/a not applicable.
 1. **Cockpit-tile abstraction over an emergent agent graph.** Every
    competitor either treats spawned subagents as anonymous nested
    spans (LangSmith / Langfuse / Phoenix / Datadog) or assumes you
-   *declared* the graph upfront (LangGraph Studio). agent-viz is the
+   *declared* the graph upfront (LangGraph Studio). agenthub is the
    only surface that renders dynamically-spawned Claude Code subagents
    as live entities with their own context-window meter, model
    identity, and current-tool-call highlight.

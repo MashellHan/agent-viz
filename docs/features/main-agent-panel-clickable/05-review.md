@@ -92,7 +92,7 @@ Honest tests overall — no coverage-padding patterns spotted.
 1. **`replay-tabs-cleanup`** — delete the dead `useEffect` and the dead Enter/Space branch in `SubAgentTabs.tsx`; delete `RollupRecoveryNotice.tsx`; either drop the no-op CSS transition or transition the right property.
 2. **`replay-esc-cascade-active-default`** — flip Esc-clears-filter target from `null` to `'active'` (matches new default; QA flagged for dogfood signal).
 3. **`replay-virtualized-card-list-tabpanel`** — give the virtualized variant `role="tabpanel"` + matching id so the tablist's `aria-controls` resolves consistently across both branches.
-4. **`dev-tooling-stale-app-instances`** — QA's B-INV-1: stale `agent-viz.app` instances on disk masking dev-binary changes. Worth a `bun run dev:tauri` script that ejects DMGs and warns about installed `/Applications/agent-viz.app`.
+4. **`dev-tooling-stale-app-instances`** — QA's B-INV-1: stale `agenthub.app` instances on disk masking dev-binary changes. Worth a `bun run dev:tauri` script that ejects DMGs and warns about installed `/Applications/agenthub.app`.
 5. **`replay-subagent-status-classifier-fix`** — already in Later; the Failed-merge here is a UX cover. When this lands the Failed badge silently re-balances, no UI change required.
 6. **AC12 follow-up screenshot** — capture a real-shell screenshot of "main-agent selected after deep-body click, Inspector showing AgentConversationBody" to fully close AC12 per `feedback_real_app_launch_qa`. Optional polish.
 7. **AC10 follow-up VoiceOver smoke** — Lead spends 30 s on Cmd-F5, focuses the tier panel, confirms "Main agent — open conversation in Inspector, button" announcement. Owed before next ship-cluster.

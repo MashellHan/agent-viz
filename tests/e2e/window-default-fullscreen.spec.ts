@@ -12,7 +12,7 @@
  *   AC14/AC15         — Sidebar pixel width holds across viewport sizes
  *                        (sides fixed, middle absorbs delta).
  *   AC17              — No "jumpy resnap": sidebar pixel width identical at three viewports.
- *   AC22              — No new localStorage keys (only `agent-viz.*`).
+ *   AC22              — No new localStorage keys (only `agenthub.*`).
  *
  * Real-Tauri-shell evidence (AC1/AC2/AC3/AC18/AC19) is captured by the QA Lead's
  * manual launch + screencapture flow, not by Playwright. See 04-qa-report.md.
@@ -48,8 +48,8 @@ async function withScreen(page: Page, availWidth: number, availHeight = 1080) {
       /* some browsers freeze the screen object — best effort */
     }
     try {
-      localStorage.removeItem('agent-viz.inspector.width');
-      localStorage.removeItem('agent-viz.inspector.collapsed');
+      localStorage.removeItem('agenthub.inspector.width');
+      localStorage.removeItem('agenthub.inspector.collapsed');
     } catch {
       /* ignore */
     }
@@ -159,14 +159,14 @@ test.describe('window-default-fullscreen — inspector proportional default (AC5
 
 // ─── AC9: pre-existing localStorage value wins ────────────────────────────
 test.describe('window-default-fullscreen — localStorage precedence (AC9)', () => {
-  test('AC9: persisted agent-viz.inspector.width overrides proportional default', async ({ page }) => {
+  test('AC9: persisted agenthub.inspector.width overrides proportional default', async ({ page }) => {
     await page.addInitScript(({ w }) => {
       try {
         Object.defineProperty(window.screen, 'availWidth', { configurable: true, get: () => w });
       } catch { /* ignore */ }
       try {
         // Persist a value that is NOT what proportional math would yield (806 at 1920).
-        localStorage.setItem('agent-viz.inspector.width', '720');
+        localStorage.setItem('agenthub.inspector.width', '720');
       } catch { /* ignore */ }
     }, { w: 1920 });
     await page.addInitScript({ path: MOCK_PATH });
@@ -236,7 +236,7 @@ test.describe('window-default-fullscreen — sidebar fixed + middle flex (AC11, 
 
 // ─── AC22: no new localStorage keys ───────────────────────────────────────
 test.describe('window-default-fullscreen — localStorage hygiene (AC22)', () => {
-  test('AC22: only known agent-viz.* keys are written', async ({ page }) => {
+  test('AC22: only known agenthub.* keys are written', async ({ page }) => {
     await withScreen(page, 1920, 1080);
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/');
@@ -254,13 +254,13 @@ test.describe('window-default-fullscreen — localStorage hygiene (AC22)', () =>
     }
     const keys = await page.evaluate(() => Object.keys(localStorage));
     // AC22: this feature must not add any NEW localStorage key. All keys
-    // written by the app live under the `agent-viz.*` namespace; verify
+    // written by the app live under the `agenthub.*` namespace; verify
     // (a) the namespace is unchanged and (b) the inspector.width key (the
     // one this feature touches the read-side of) is still present.
     for (const k of keys) {
-      expect(k.startsWith('agent-viz.')).toBe(true);
+      expect(k.startsWith('agenthub.')).toBe(true);
     }
-    expect(keys).toContain('agent-viz.inspector.width');
+    expect(keys).toContain('agenthub.inspector.width');
   });
 });
 

@@ -103,7 +103,7 @@
       "shipped_at": "2026-04-29T02:45:00Z",
       "commit_sha": "1890067",
       "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/agent-overview-island.md",
-      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agenthub/docs/milestones/2026-04-28.md",
       "qa_verdict": "PASS_WITH_NOTES",
       "reviewer_verdict": "APPROVE_WITH_NITS",
       "ac_tally": "27 verified / 6 partial / 0 fail / 2 not-exercised of 37 (Reviewer recount: 31/4/0/2)",

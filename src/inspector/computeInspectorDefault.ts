@@ -11,7 +11,7 @@
  * Pure function. The caller (`src/replay/store.ts > loadInspectorWidth`)
  * passes `window.screen.availWidth` at module-init time so the first paint
  * is correct without a layout-shift flicker on Tauri's `maximized: true`
- * window. A pre-existing `localStorage['agent-viz.inspector.width']` value
+ * window. A pre-existing `localStorage['agenthub.inspector.width']` value
  * still wins over this default (per Q-DEV-2; no migration in iter-1).
  *
  * The 320-px absolute floor (`--inspector-w-min`) is a *post-drag* clamp

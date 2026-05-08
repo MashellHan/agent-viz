@@ -49,7 +49,7 @@
 | Risk | Verdict |
 |---|---|
 | Cool-down only re-evaluates on parent re-render; cards may not visually decay during sustained idle | **Acceptable for iter-1.** The selector emits `recently-finished` for the full 30 s window and the store re-renders on every span push (which is the dominant cadence in a live session). Static screenshot at t=10 s in the mixed scenario confirms the QA card sits in `recently-finished` correctly. Dev's `useNow()` follow-up tracked in `03-tech.md`. |
-| `list_agent_roles` reads process cwd; in dev it picks up agent-viz's own roster | Confirmed in real-app shot: 5 canonical role cards render. Behavior matches AC9 in the dogfood case. Cwd-based limitation already captured under "Known Limitations" in `03-tech.md`. |
+| `list_agent_roles` reads process cwd; in dev it picks up agenthub's own roster | Confirmed in real-app shot: 5 canonical role cards render. Behavior matches AC9 in the dogfood case. Cwd-based limitation already captured under "Known Limitations" in `03-tech.md`. |
 | Visual regression baselines not yet captured | Captured 7 hero PNGs + 1 demo video this run (see Visual Evidence). Full 16-baseline matrix from `02-design.md §VR baseline` is not committed as `toHaveScreenshot()` baselines this iteration; the captures live as static documentation under `screenshots/`. Recommend scheduling a follow-up to commit `__screenshots__` baselines once the design tokens stabilise. |
 | `MainAgentStrip` test rewritten to assert absence of LAST breadcrumb; verify no other consumer expects the old layout | Verified: grep for `main-agent-last-action` in `src/` and `tests/` returns zero hits in production code (only the e2e absence assertion). |
 
@@ -74,8 +74,8 @@
 - **Fixture**: `tests/e2e/fixtures/init-mock-replay-page-refactor-v2.js` — exposes three scenarios (`empty`, `single-active`, `mixed`) selected via `?scenario=` query string.
 
 ### Tauri-shell launch
-- Binary: `src-tauri/target/debug/agent-viz` (existing debug build).
-- Captured the actual macOS window via `screencapture` while the app pointed at the live agent-viz `.claude/projects/` history.
+- Binary: `src-tauri/target/debug/agenthub` (existing debug build).
+- Captured the actual macOS window via `screencapture` while the app pointed at the live agenthub `.claude/projects/` history.
 - Real-window evidence: [`screenshots/00-tauri-real-window-20260506-162802.png`](./screenshots/00-tauri-real-window-20260506-162802.png).
 
 ---
@@ -91,11 +91,11 @@
 ### Real Tauri-shell window (PRIMARY)
 ![Real Tauri window — full app with new layout](./screenshots/00-tauri-real-window-20260506-162802.png)
 
-The screenshot shows the live agent-viz app on `2026-05-06 16:28`:
+The screenshot shows the live agenthub app on `2026-05-06 16:28`:
 - **MAIN AGENT** row: `977 spans · 0 files · 40m tok · started 2h ago` — no LAST breadcrumb (AC7).
 - **HOOK** kind-tinted block: `(no summary available)` placeholder for hook events with no body — confirms tint + accent stripe render correctly (AC1, AC4, AC5).
 - **SUB-AGENTS** rollup row: `All 9 · 0 active · 0 done · 0 failed · 0 stuck · 9 idle`.
-- **5-card roster strip** below the rollup: `PM`, `DESIGNER`, `DEV`, `QA`, `REVIEWER`, all in `idle` (em-dash bodies) because the canonical 5 are read from the agent-viz cwd's `.claude/agents/` (AC9, AC10, AC11).
+- **5-card roster strip** below the rollup: `PM`, `DESIGNER`, `DEV`, `QA`, `REVIEWER`, all in `idle` (em-dash bodies) because the canonical 5 are read from the agenthub cwd's `.claude/agents/` (AC9, AC10, AC11).
 - Dynamic Task subagent cards (`subagent #1`–`#6`) render below — coexistence per AC16.
 
 ### Hero screenshots (Playwright)

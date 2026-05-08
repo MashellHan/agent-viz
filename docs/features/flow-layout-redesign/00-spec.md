@@ -20,7 +20,7 @@
 
 ## 1. Problem
 
-The Flow tab is the **default landing surface** of agent-viz (per
+The Flow tab is the **default landing surface** of agenthub (per
 `replay-node-graph` iter-2 decision: ⌘1 Replay > Flow). It is therefore the
 3-second trust test for the entire product. On the current iter-3 build that
 test fails for three independent reasons.
@@ -164,7 +164,7 @@ Rename "Step Inspector" → simply **"Inspector"** with a contextual subtitle:
 - Flow mode + a span selected → subtitle "Step 5 of 1,609 · SKILL"
 - Flow mode + nothing selected → subtitle "Auto-following · step 5"
   (always shows current frame, never empty)
-- Swimlane mode + a session selected → subtitle "Session · agent-viz"
+- Swimlane mode + a session selected → subtitle "Session · agenthub"
 - Overview mode + an agent card selected → subtitle "Agent · main"
 - Nothing selected anywhere → subtitle "Pick anything to inspect" with a
   short illustrated empty state, NOT a wall of text
@@ -245,7 +245,7 @@ Mode-specific selection sources:
 **Selection survives mode switches.** ⌘2 from a Flow span selection keeps
 the span's parent session highlighted in Swimlane; ⌘1 back restores the
 span selection (auto-follow resumes if user had it on). Persists in
-sessionStorage under `agent-viz.selection`.
+sessionStorage under `agenthub.selection`.
 
 Auto-follow toggle (existing `L` key): when on, Flow's selection is the
 current frame; turning it off freezes selection on whatever was clicked.
@@ -289,8 +289,8 @@ will show.
 
 - [ ] AC1. There is exactly one right column on every mode (Flow / Swimlane / Overview). No two-panel collision is observable on any frame.
 - [ ] AC2. The right column is rendered by ONE component file (`<Inspector>`); both `StepInspector` and the dual `ReplayDrawerHost` mount inside `App.tsx` are deleted.
-- [ ] AC3. Inspector default width is 380 px; user can drag-resize 320–520 and the value persists per device under `agent-viz.inspector.width`.
-- [ ] AC4. ⌘B toggles inspector collapse; collapsed state shows a 32-px rail with the kind icon of the current selection; persists under `agent-viz.inspector.collapsed`.
+- [ ] AC3. Inspector default width is 380 px; user can drag-resize 320–520 and the value persists per device under `agenthub.inspector.width`.
+- [ ] AC4. ⌘B toggles inspector collapse; collapsed state shows a 32-px rail with the kind icon of the current selection; persists under `agenthub.inspector.collapsed`.
 - [ ] AC5. ModeTabs shows three tabs in order: Flow, Swimlane, Overview. The shipped build's missing Overview tab is restored.
 - [ ] AC6. Keyboard ⌘1 / ⌘2 / ⌘3 switch tabs without disturbing inspector selection.
 - [ ] AC7. The Flow scrub strip spans only the center column (not under the inspector). Inspector collapse → expand does not change the scrub strip's pixel range.
@@ -301,7 +301,7 @@ will show.
 ### 4.2 Inspector identity (8)
 
 - [ ] AC11. Inspector header shows kind icon + kind label + contextual subtitle as specified in § 3.2 for each (mode, selection) pair.
-- [ ] AC12. Selection survives ⌘1 ↔ ⌘2 ↔ ⌘3. Specifically: select span S in Flow → ⌘2 → parent session of S is highlighted in Swimlane → ⌘1 → S is re-selected. Persists in sessionStorage under `agent-viz.selection`.
+- [ ] AC12. Selection survives ⌘1 ↔ ⌘2 ↔ ⌘3. Specifically: select span S in Flow → ⌘2 → parent session of S is highlighted in Swimlane → ⌘1 → S is re-selected. Persists in sessionStorage under `agenthub.selection`.
 - [ ] AC13. Auto-follow ON (Flow): inspector tracks the current frame on every scrub / play tick within 16 ms of the camera moving.
 - [ ] AC14. Auto-follow OFF (Flow): clicking a node freezes inspector selection until the user clicks elsewhere or toggles auto-follow back on.
 - [ ] AC15. Inspector body uses kind-aware renderer per § 3.2 step 3. Specifically: file_edit shows a unified diff via `react-diff-viewer-continued`; subagent_dispatch shows the cross-session-nav button; thinking is a collapsible block.
@@ -357,7 +357,7 @@ Deferred items, with rationale:
 - Q-DESIGN-3: Should the inspector header card show the kind color as a left bar, a top bar, or a tinted background? Iter-3 chose tinted background; revisit if the new lane band tints conflict.
 - Q-DEV-1: Where does the unified `<Inspector>` component live? Proposed: `src/inspector/Inspector.tsx` with `src/inspector/store.ts` for the selection atom. Dev confirms.
 - Q-DEV-2: How do we migrate the existing `NodeDetailDrawer` body renderers (which are kind-aware) into `<Inspector>`'s body slots without duplicating code? Proposed: extract the body renderers into `src/inspector/bodies/<kind>.tsx` and have both NodeDetailDrawer (legacy, deletable) and Inspector consume them. Dev confirms during 03-tech.md.
-- Q-DEV-3: Selection persistence: sessionStorage vs an in-memory store atom only? Spec says sessionStorage to survive Tauri webview reloads on dev hot-reload, but if that interferes with the existing `agent-viz.selectedId` localStorage key, prefer in-memory.
+- Q-DEV-3: Selection persistence: sessionStorage vs an in-memory store atom only? Spec says sessionStorage to survive Tauri webview reloads on dev hot-reload, but if that interferes with the existing `agenthub.selectedId` localStorage key, prefer in-memory.
 - Q-PERF-1: Resizing the inspector should not re-layout the FlowCanvas every frame. Use a ResizeObserver-debounced (100 ms) re-measure. Dev confirms in 03-tech.md.
 
 ---

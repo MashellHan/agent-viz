@@ -51,7 +51,7 @@ The two partial misses are real spec gaps, not flaky tests; both should be revie
 | AC17 — `childSessionId === undefined` → "finished without a separate conversation log" copy + dispatch row preview | unit: `tests/inspector.AgentConversationBody.test.tsx` +2 tests; e2e iteration touches 5 such cards; never blank. | PASS by code + iteration. |
 | AC18 — child loaded but zero non-meta spans → "no recorded turns yet" copy | unit covered. Not specifically isolated in e2e (fixture's child sessions all have ≥1 non-meta span). | PASS by unit. |
 | AC19 — mirror status badge in every empty state | e2e B3 AC16 — `withBadge + withTranscript === initialCount` invariant held. | **PASS**. |
-| AC20 — real Tauri shell on user's actual session corpus | **NOT RUN** in this report (memory `feedback_real_app_launch_qa` requires the Tauri shell on the user's live `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/` data). Lead should run this before merging. | **DEFERRED** to Lead's gate. |
+| AC20 — real Tauri shell on user's actual session corpus | **NOT RUN** in this report (memory `feedback_real_app_launch_qa` requires the Tauri shell on the user's live `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/` data). Lead should run this before merging. | **DEFERRED** to Lead's gate. |
 
 ### Cross-cutting
 
@@ -146,7 +146,7 @@ Videos in `docs/features/replay-content-density/videos/`:
 
 ## Edge Cases NOT Verified (and why)
 
-- **AC20 — real Tauri shell on the user's live corpus**: per memory `feedback_real_app_launch_qa`, this is the *primary* QA evidence and Playwright-with-mocks is supplementary. Skipped here because (a) the user's "10 stuck" session moves under our feet; (b) launching the prod Tauri bundle is a Lead-gated action. **Lead must run this before merging.** Recommended: open `/Applications/agent-viz.app`, click each of the 10 stuck cards, screenshot the inspector populating with mirrored STUCK badge for each.
+- **AC20 — real Tauri shell on the user's live corpus**: per memory `feedback_real_app_launch_qa`, this is the *primary* QA evidence and Playwright-with-mocks is supplementary. Skipped here because (a) the user's "10 stuck" session moves under our feet; (b) launching the prod Tauri bundle is a Lead-gated action. **Lead must run this before merging.** Recommended: open `/Applications/agenthub.app`, click each of the 10 stuck cards, screenshot the inspector populating with mirrored STUCK badge for each.
 - **`parent-drilled` state in the wild**: the architecture gap (Bug 1) means we cannot exercise drilled state through the AgentDetail mount path even with a maximally-favourable mock. Selector-level unit tests cover the logic; the view-layer wiring needs Bug 1 resolved before drilled state is observable.
 - **`zero-turns` empty-state in e2e**: covered at unit level (`tests/inspector.AgentConversationBody.test.tsx`). Not isolated as a separate e2e because crafting "child loaded but only meta spans" requires an extra fixture-shape, and AC18 is the lowest-risk of the three empty-state variants.
 - **AC24 performance budget**: Header-paint <16 ms is a perf-monitoring concern; this report only checks correctness.
@@ -166,7 +166,7 @@ NO source code (`src/`) edits. All bugs filed for Dev / Lead.
 
 - **MERGE-OK** for B3 (the regression hotfix) and the OTHER-card / active-ring portion of B2.
 - **HOLD** on declaring B1 fully shipped — Bug 1 (`parent-drilled` unreachable in current `<AgentDetail>` mount) and Bug 2 (active-card body reads SUBAGENT) need a follow-up before the user perceives the headline B1 value. Both are the same architectural gap (child spans not in `spansBySession`); a single fix unblocks both.
-- **REQUIRED before merge**: Lead runs AC20 manually on `/Applications/agent-viz.app` against the live corpus and screenshots the 10-stuck-card click loop.
+- **REQUIRED before merge**: Lead runs AC20 manually on `/Applications/agenthub.app` against the live corpus and screenshots the 10-stuck-card click loop.
 
 ---
 
@@ -190,11 +190,11 @@ NO source code (`src/`) edits. All bugs filed for Dev / Lead.
 
 ### Real Tauri shell verification (per `feedback_real_app_launch_qa`)
 
-`/Applications/agent-viz.app` was launched (process PID 50421 confirmed running). However, the user's display was asleep / locked at re-verification time, so `screencapture` returned a black frame (verified: 68 KB all-black PNG, no window-id capture available because `osascript`/AX queries returned empty). Real-window screenshot capture was therefore **NOT POSSIBLE in this unattended session**.
+`/Applications/agenthub.app` was launched (process PID 50421 confirmed running). However, the user's display was asleep / locked at re-verification time, so `screencapture` returned a black frame (verified: 68 KB all-black PNG, no window-id capture available because `osascript`/AX queries returned empty). Real-window screenshot capture was therefore **NOT POSSIBLE in this unattended session**.
 
 **Mitigation**: The two regressions previously identified (Bug 1 & Bug 2) are now encoded in `tests/agentDetail.iter2.childPreload.test.tsx` as direct integration tests against `<AgentDetail>` — exactly the mount path that failed in iter-1. The test fixture mirrors the live data shape (parent session + active sub-agent dispatch + child session referenced by `childSessionId`), and the assertions are negative (must NOT contain `SUBAGENT`, must NOT contain the dispatch prompt) — i.e., they directly forbid the iter-1 failure modes. This is the strongest non-visual evidence available short of a live capture.
 
-**Recommended Lead action before merge**: open `/Applications/agent-viz.app` interactively against the live `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/` corpus; navigate to a session with a live subagent_dispatch (the project itself produces one continuously); verify by eye that:
+**Recommended Lead action before merge**: open `/Applications/agenthub.app` interactively against the live `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/` corpus; navigate to a session with a live subagent_dispatch (the project itself produces one continuously); verify by eye that:
 
 - MAIN AGENT current-action band shows a terminal-style line like `READ Read(tokens.css)` with `via dev →` caption, NOT `SUBAGENT → ...` and NOT the dispatch prompt.
 - Active DEV role-card body in roster strip shows the same terminal-style child action, NOT the dispatch prompt.

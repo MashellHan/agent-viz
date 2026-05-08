@@ -78,7 +78,7 @@ Flagged for separate triage; **not counted against this feature**.
 Per project memory `feedback_real_app_launch_qa`, the Tauri-shell launch
 + real-window screenshot is the primary QA evidence.
 
-**Method**: `bun run tauri dev` → `target/debug/agent-viz` launched →
+**Method**: `bun run tauri dev` → `target/debug/agenthub` launched →
 window resized to 1440 × 900 (light theme, fresh "eye-guard" session
 selected → `IDLE` state, zero spans, zero sub-agents — the cold-start
 case). Captured with macOS `screencapture -R x,y,w,h` against the live

@@ -36,9 +36,9 @@ describe('resolveSubtitle', () => {
       resolveSubtitle({
         mode: 'overview',
         selection: { kind: 'session', sessionId: 's' },
-        sessionLabel: 'agent-viz',
+        sessionLabel: 'agenthub',
       }),
-    ).toBe('Session · agent-viz');
+    ).toBe('Session · agenthub');
   });
 
   it('Overview + agent → "Agent · …"', () => {

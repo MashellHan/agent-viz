@@ -160,7 +160,7 @@ passes, so the gap is filled at the integration layer. Sev3 nit only.
 
 ## Out of scope, follow-up (NEW ticket)
 
-**`agent-viz` 10233-span session: Overview shows 0 active / 0 done / 0
+**`agenthub` 10233-span session: Overview shows 0 active / 0 done / 0
 failed / 0 stuck.** User screenshot 2026-04-28 evening shows the right
 chrome but no sub-agents render in any status bucket — structurally wrong
 for a 10k-span corpus where there are many sub-agent sessions with sidechain
@@ -176,7 +176,7 @@ active and done should have many."
 
 Suggested ticket title: `overview-subagent-classification-bug` —
 `deriveOverviewModel` (or its sub-agent derivations) returns empty buckets
-on a real 10k-span agent-viz session.
+on a real 10k-span agenthub session.
 
 ## One-line recommendation to Lead
 

@@ -644,7 +644,7 @@ impl SessionIndex {
 }
 
 /// `subagent-status-and-roster-fix` Layer 2: hook-driven dispatch record.
-/// Schema we own (`<cwd>/.claude/agent-viz-state/dispatches.jsonl`).
+/// Schema we own (`<cwd>/.claude/agenthub-state/dispatches.jsonl`).
 #[derive(Debug, Default, Clone)]
 struct DispatchRecord {
     agent_type: String,
@@ -694,7 +694,7 @@ struct MetaRecord {
     first_user_msg: String,
 }
 
-/// Read `<cwd>/.claude/agent-viz-state/dispatches.jsonl` and build a map
+/// Read `<cwd>/.claude/agenthub-state/dispatches.jsonl` and build a map
 /// keyed by `tool_use_id`. Missing file / malformed lines silently degrade
 /// to an empty map (Layer 3 fallback then runs).
 fn load_dispatch_table(cwd: &str) -> HashMap<String, DispatchRecord> {
@@ -704,7 +704,7 @@ fn load_dispatch_table(cwd: &str) -> HashMap<String, DispatchRecord> {
     }
     let path = PathBuf::from(cwd)
         .join(".claude")
-        .join("agent-viz-state")
+        .join("agenthub-state")
         .join("dispatches.jsonl");
     let file = match File::open(&path) {
         Ok(f) => f,
@@ -1090,7 +1090,7 @@ mod tests {
         }
     }
 
-    /// Layer 2: when `<cwd>/.claude/agent-viz-state/dispatches.jsonl` carries
+    /// Layer 2: when `<cwd>/.claude/agenthub-state/dispatches.jsonl` carries
     /// a record matching a dispatch's `tool_use_id`, the dispatch's
     /// `agent_type` and `child_session_id` must be filled from the hook record.
     #[test]
@@ -1104,7 +1104,7 @@ mod tests {
         );
         let path = write_jsonl(td.path(), "sl2.jsonl", &[&dispatch]);
         // Pre-write the hook table.
-        let hook_dir = td.path().join(".claude").join("agent-viz-state");
+        let hook_dir = td.path().join(".claude").join("agenthub-state");
         std::fs::create_dir_all(&hook_dir).unwrap();
         let hook_record = r#"{"tool_use_id":"toolu_l2","agentType":"dev","child_agent_id":"agent-deadbeef"}"#;
         std::fs::write(hook_dir.join("dispatches.jsonl"), format!("{}\n", hook_record)).unwrap();

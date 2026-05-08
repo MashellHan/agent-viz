@@ -4,7 +4,7 @@ use agent_viz_lib::session_index::SessionIndex;
 use std::path::PathBuf;
 
 fn main() {
-    let root = PathBuf::from("/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agent-viz");
+    let root = PathBuf::from("/Users/mengxionghan/.claude/projects/-Users-mengxionghan-workspace-agenthub");
     let idx = SessionIndex::new();
     let _ = idx.scan_root(&root);
     let sid = "448b1f38-c099-44e8-a68f-e422fcc03de7";

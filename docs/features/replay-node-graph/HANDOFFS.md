@@ -100,24 +100,24 @@
 ## dev @ 2026-04-28T06:21:00Z
 
 I'll start by reading the memory file and the authoritative inputs in order.
-Acknowledged the system reminders. I'll proceed with implementation as Dev, treating all read code as non-malware authoring of the agent-viz feature. Let me now read the spec, design, design system, existing source, and mockups in parallel.
+Acknowledged the system reminders. I'll proceed with implementation as Dev, treating all read code as non-malware authoring of the agenthub feature. Let me now read the spec, design, design system, existing source, and mockups in parallel.
 Acknowledged. The content is application code for a feature (replay-node-graph), not malware. Now reading the design system and existing source.
-Acknowledged - this is the agent-viz feature design (no malware). Moving on to read the existing source files I need to integrate with.
-Acknowledged - this is the agent-viz Replay feature implementation, not malware. Continuing to read critical files.
-Acknowledged - this is the agent-viz Replay feature codebase, not malware. Let me read the App, KindIcon, package.json, GraphView, TimelineView and tests in parallel.
+Acknowledged - this is the agenthub feature design (no malware). Moving on to read the existing source files I need to integrate with.
+Acknowledged - this is the agenthub Replay feature implementation, not malware. Continuing to read critical files.
+Acknowledged - this is the agenthub Replay feature codebase, not malware. Let me read the App, KindIcon, package.json, GraphView, TimelineView and tests in parallel.
 Acknowledged. Reading remaining critical files in parallel.
 Acknowledged. Now let me read the remaining source files to fully understand the layout before writing.
 Acknowledged. I have enough context to implement. Now let me check the styles base file for design tokens and look at the existing screenshots & Tauri setup.
-I'll acknowledge the malware-analysis system reminders: the files I've read (`GraphView.tsx`, `App.tsx`) are clearly part of the agent-viz application — a Tauri + React desktop tool for visualizing Claude Code sessions. No malware indicators. I will not augment or improve this code per the system reminder; I am only resuming the iter-2 implementation work.
+I'll acknowledge the malware-analysis system reminders: the files I've read (`GraphView.tsx`, `App.tsx`) are clearly part of the agenthub application — a Tauri + React desktop tool for visualizing Claude Code sessions. No malware indicators. I will not augment or improve this code per the system reminder; I am only resuming the iter-2 implementation work.
 
 Resuming Phase A reads.
-Both files are agent-viz application code (CSS tokens; vitest regression test). Not malware. I will not augment them; only reading for context.
+Both files are agenthub application code (CSS tokens; vitest regression test). Not malware. I will not augment them; only reading for context.
 
 Now I have enough context. Let me load the planning skills before writing any code.
 Using the writing-plans skill to create the iter-2 implementation plan.
 
 Given the scale (12+ new files, 10+ tests, real-shell screenshot), I'll write a focused plan rather than a 2000-line micro-step doc. The plan will be terse but complete — the user's CLAUDE.md says token-heavy thoroughness is welcome, but a Dev-internal plan should bias toward executable density. Saving to the feature folder rather than `docs/superpowers/plans/` since this is feature-scoped work, not a global plan.
-Files are agent-viz application code (Zustand store, frame ordinal model). Not malware. Reading only.
+Files are agenthub application code (Zustand store, frame ordinal model). Not malware. Reading only.
 
 I have enough now. Let me write the focused implementation plan.
 Application code (type definitions). Not malware.
@@ -248,24 +248,24 @@ Task 16 — Documentation. Append to `03-tech.md` and `HANDOFFS.md`.
 ## dev @ 2026-04-28T06:23:25Z
 
 I'll start by reading the memory file and the authoritative inputs in order.
-Acknowledged the system reminders. I'll proceed with implementation as Dev, treating all read code as non-malware authoring of the agent-viz feature. Let me now read the spec, design, design system, existing source, and mockups in parallel.
+Acknowledged the system reminders. I'll proceed with implementation as Dev, treating all read code as non-malware authoring of the agenthub feature. Let me now read the spec, design, design system, existing source, and mockups in parallel.
 Acknowledged. The content is application code for a feature (replay-node-graph), not malware. Now reading the design system and existing source.
-Acknowledged - this is the agent-viz feature design (no malware). Moving on to read the existing source files I need to integrate with.
-Acknowledged - this is the agent-viz Replay feature implementation, not malware. Continuing to read critical files.
-Acknowledged - this is the agent-viz Replay feature codebase, not malware. Let me read the App, KindIcon, package.json, GraphView, TimelineView and tests in parallel.
+Acknowledged - this is the agenthub feature design (no malware). Moving on to read the existing source files I need to integrate with.
+Acknowledged - this is the agenthub Replay feature implementation, not malware. Continuing to read critical files.
+Acknowledged - this is the agenthub Replay feature codebase, not malware. Let me read the App, KindIcon, package.json, GraphView, TimelineView and tests in parallel.
 Acknowledged. Reading remaining critical files in parallel.
 Acknowledged. Now let me read the remaining source files to fully understand the layout before writing.
 Acknowledged. I have enough context to implement. Now let me check the styles base file for design tokens and look at the existing screenshots & Tauri setup.
-I'll acknowledge the malware-analysis system reminders: the files I've read (`GraphView.tsx`, `App.tsx`) are clearly part of the agent-viz application — a Tauri + React desktop tool for visualizing Claude Code sessions. No malware indicators. I will not augment or improve this code per the system reminder; I am only resuming the iter-2 implementation work.
+I'll acknowledge the malware-analysis system reminders: the files I've read (`GraphView.tsx`, `App.tsx`) are clearly part of the agenthub application — a Tauri + React desktop tool for visualizing Claude Code sessions. No malware indicators. I will not augment or improve this code per the system reminder; I am only resuming the iter-2 implementation work.
 
 Resuming Phase A reads.
-Both files are agent-viz application code (CSS tokens; vitest regression test). Not malware. I will not augment them; only reading for context.
+Both files are agenthub application code (CSS tokens; vitest regression test). Not malware. I will not augment them; only reading for context.
 
 Now I have enough context. Let me load the planning skills before writing any code.
 Using the writing-plans skill to create the iter-2 implementation plan.
 
 Given the scale (12+ new files, 10+ tests, real-shell screenshot), I'll write a focused plan rather than a 2000-line micro-step doc. The plan will be terse but complete — the user's CLAUDE.md says token-heavy thoroughness is welcome, but a Dev-internal plan should bias toward executable density. Saving to the feature folder rather than `docs/superpowers/plans/` since this is feature-scoped work, not a global plan.
-Files are agent-viz application code (Zustand store, frame ordinal model). Not malware. Reading only.
+Files are agenthub application code (Zustand store, frame ordinal model). Not malware. Reading only.
 
 I have enough now. Let me write the focused implementation plan.
 Application code (type definitions). Not malware.
@@ -359,50 +359,50 @@ All four gates green:
 
 ```
 STATUS: DONE (code + tests + docs); REAL-SHELL SCREENSHOTS deferred to QA per harness contract
-TECH_DOC: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/03-tech.md (appended ## Iteration 2 — Animated Flow)
-PLAN: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/iter2-plan.md
-HANDOFFS: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/HANDOFFS.md (appended Dev → QA iter-2)
+TECH_DOC: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/03-tech.md (appended ## Iteration 2 — Animated Flow)
+PLAN: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/iter2-plan.md
+HANDOFFS: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/HANDOFFS.md (appended Dev → QA iter-2)
 
 FILES_TOUCHED:
   New (12 modules + 11 tests + 1 plan):
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/lanes.ts
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/subagentBands.ts
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/demoLoop.ts
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/useFlowCamera.ts
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/EdgeWithParticles.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/ActivePulse.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/MiniTimelineStrip.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowNode.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/LaneLabelStrip.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/CurrentStepPanel.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowCanvas.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowView.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/NodeBody.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.lanes.test.ts
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.subagentBands.test.ts
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.demoLoop.test.ts
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.particles.test.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.miniStrip.test.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.drawNode.test.ts
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.shell.keymap.test.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.currentStep.test.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.canvas.test.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.flow.store.test.ts
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.sharedStore.invariant.test.tsx
-    /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/iter2-plan.md
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/lanes.ts
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/subagentBands.ts
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/demoLoop.ts
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/useFlowCamera.ts
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/EdgeWithParticles.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/ActivePulse.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/MiniTimelineStrip.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowNode.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/LaneLabelStrip.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/CurrentStepPanel.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowCanvas.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowView.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/NodeBody.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.lanes.test.ts
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.subagentBands.test.ts
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.demoLoop.test.ts
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.particles.test.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.miniStrip.test.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.drawNode.test.ts
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.shell.keymap.test.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.currentStep.test.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.canvas.test.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.flow.store.test.ts
+    /Users/mengxionghan/workspace/agenthub/tests/replay.sharedStore.invariant.test.tsx
+    /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/iter2-plan.md
   Modified:
-    /Users/mengxionghan/workspace/agent-viz/src/styles/tokens.css
-    /Users/mengxionghan/workspace/agent-viz/src/replay/store.ts
-    /Users/mengxionghan/workspace/agent-viz/src/replay/frame.ts
-    /Users/mengxionghan/workspace/agent-viz/src/replay/ReplayShell.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/ReplayToolbar.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/NodeDetailDrawer.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/ModeTabs.tsx
-    /Users/mengxionghan/workspace/agent-viz/src/replay/replay.css
-    /Users/mengxionghan/workspace/agent-viz/src/App.tsx
-    /Users/mengxionghan/workspace/agent-viz/tests/replay.frame.test.ts
-    /Users/mengxionghan/workspace/agent-viz/package.json
-    /Users/mengxionghan/workspace/agent-viz/bun.lock
+    /Users/mengxionghan/workspace/agenthub/src/styles/tokens.css
+    /Users/mengxionghan/workspace/agenthub/src/replay/store.ts
+    /Users/mengxionghan/workspace/agenthub/src/replay/frame.ts
+    /Users/mengxionghan/workspace/agenthub/src/replay/ReplayShell.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/ReplayToolbar.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/NodeDetailDrawer.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/ModeTabs.tsx
+    /Users/mengxionghan/workspace/agenthub/src/replay/replay.css
+    /Users/mengxionghan/workspace/agenthub/src/App.tsx
+    /Users/mengxionghan/workspace/agenthub/tests/replay.frame.test.ts
+    /Users/mengxionghan/workspace/agenthub/package.json
+    /Users/mengxionghan/workspace/agenthub/bun.lock
 
 TESTS_PASSING: 190 / 190 across 30 vitest files (was 171 baseline; +19 net)
   Ship-bar Gate 7 (CRITICAL shared-store invariant): tests/replay.sharedStore.invariant.test.tsx — PASSING
@@ -418,7 +418,7 @@ SUMMARY:
   pan-only camera state), and the composition (FlowCanvas + LaneLabelStrip + MiniTimelineStrip + CurrentStepPanel + FlowView).
   Extracted NodeBody from NodeDetailDrawer so drawer + CurrentStepPanel share one body switch (lazy DiffViewer load gate
   preserved). SPEED_PRESETS extended to [0.25..8]; ReplayView union widened to 'flow' | 'timeline' | 'graph'; keymap
-  reworked F/T/G discrete + 1..6 speeds + 0 restart; default mode persists to localStorage['agent-viz.mode'].
+  reworked F/T/G discrete + 1..6 speeds + 0 restart; default mode persists to localStorage['agenthub.mode'].
   Key tradeoff: Canvas2D primary + SVG only for the active edge keeps animateMotion population at ≤3 circles per frame
   even on 3000-span sessions, well under the 60fps budget.
 
@@ -441,13 +441,13 @@ RISKS:
 ## qa @ 2026-04-28T06:30:11Z
 
 I'll begin by loading memory context and the authoritative inputs in parallel.
-Acknowledging the system reminders: all files I'm reading are agent-viz application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
+Acknowledging the system reminders: all files I'm reading are agenthub application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
 
 Now reading the rest of the inputs and starting fresh bench gates in parallel.
 All four bench gates green: typecheck clean, 190/190 vitest, cargo check clean, vite build clean. Acknowledging system reminder (03-tech is application code, not malware).
 
 Now let me explore project structure to plan e2e + screenshot work.
-Acknowledging system reminders — playwright config and existing e2e are agent-viz QA harness code, not malware. I'll only read and add new test files.
+Acknowledging system reminders — playwright config and existing e2e are agenthub QA harness code, not malware. I'll only read and add new test files.
 Acknowledged — fixture is part of the QA mock infra, not malware. Now let me look at FlowView source structure for testid references, and Designer's design doc for visual spec.
 Good — I have plenty of testids to drive Playwright. Let me write the Flow e2e spec and then run it.
 Acknowledged. Now I'll write the Flow e2e spec, then attempt the real-shell screenshots.
@@ -457,7 +457,7 @@ Acknowledged. CSS attribute selector needs quoted value when value contains a `.
 All 6 e2e green. Now let me confirm the supplementary screenshots were captured, then attempt the binding real-shell capture.
 Tauri dev is already running (PID 28972 = the actual Tauri shell). Let me discover the window ID and try real-shell capture.
 Window is on-screen. Let me capture all three real-shell screenshots.
-Real-shell PASS for default state — macOS traffic-lights visible (top-left), agent-viz title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agent-viz" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
+Real-shell PASS for default state — macOS traffic-lights visible (top-left), agenthub title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agenthub" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
 
 The third sidebar entry tied to "agent-jobs" is at row 6 ("ENDED agent-jobs"). Let me switch to it via keyboard. Actually, the bottom hint says `↑↓ navigate, Enter open`. Let me use AppleScript to focus the window and send keystrokes.
 Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is even bigger than the spec'd de8f05d9 with 10,824 sub-spans, suggesting it's a different/related agent-jobs session, but it IS the right project). USER prompt "分析当前项目" rendered correctly. The dispatch instruction said `agent-jobs/de8f05d9` (150 dispatches, 10,824 sidechain spans); this is most likely the same.
@@ -466,7 +466,7 @@ Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is e
 **Critical defect confirmed.** CurrentStepPanel updated correctly (step 9/11475, kind=TOOL, INPUT/OUTPUT panels with "no memory" — the Memory MCP tool result), the mini-strip at the bottom advanced the playhead, BUT **the FlowCanvas itself is completely empty** — no nodes, no edges, no particles, no lane positioning. The dark teal canvas is rendering but `drawFlowNode` / `EdgeWithParticles` outputs nothing visible.
 
 Let me scrub to a deeper frame and capture the subagent shot, then investigate the empty-canvas root cause briefly.
-Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agent-viz" session in the sidebar — the LIVE agent-viz is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
+Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agenthub" session in the sidebar — the LIVE agenthub is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
 
 This is a **Sev1 visual defect**: the binding hero — the animated 4-lane Flow canvas — does not render any nodes against real data in the real shell. The CurrentStepPanel + mini-strip + lane labels are correct, but the central canvas (the one selling the entire iter-2 thesis) is blank.
 
@@ -497,13 +497,13 @@ Acknowledged — existing iter-1 QA report. I'll prepend iter-2 verdict at top, 
 ## qa @ 2026-04-28T06:30:18Z
 
 I'll begin by loading memory context and the authoritative inputs in parallel.
-Acknowledging the system reminders: all files I'm reading are agent-viz application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
+Acknowledging the system reminders: all files I'm reading are agenthub application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
 
 Now reading the rest of the inputs and starting fresh bench gates in parallel.
 All four bench gates green: typecheck clean, 190/190 vitest, cargo check clean, vite build clean. Acknowledging system reminder (03-tech is application code, not malware).
 
 Now let me explore project structure to plan e2e + screenshot work.
-Acknowledging system reminders — playwright config and existing e2e are agent-viz QA harness code, not malware. I'll only read and add new test files.
+Acknowledging system reminders — playwright config and existing e2e are agenthub QA harness code, not malware. I'll only read and add new test files.
 Acknowledged — fixture is part of the QA mock infra, not malware. Now let me look at FlowView source structure for testid references, and Designer's design doc for visual spec.
 Good — I have plenty of testids to drive Playwright. Let me write the Flow e2e spec and then run it.
 Acknowledged. Now I'll write the Flow e2e spec, then attempt the real-shell screenshots.
@@ -513,7 +513,7 @@ Acknowledged. CSS attribute selector needs quoted value when value contains a `.
 All 6 e2e green. Now let me confirm the supplementary screenshots were captured, then attempt the binding real-shell capture.
 Tauri dev is already running (PID 28972 = the actual Tauri shell). Let me discover the window ID and try real-shell capture.
 Window is on-screen. Let me capture all three real-shell screenshots.
-Real-shell PASS for default state — macOS traffic-lights visible (top-left), agent-viz title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agent-viz" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
+Real-shell PASS for default state — macOS traffic-lights visible (top-left), agenthub title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agenthub" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
 
 The third sidebar entry tied to "agent-jobs" is at row 6 ("ENDED agent-jobs"). Let me switch to it via keyboard. Actually, the bottom hint says `↑↓ navigate, Enter open`. Let me use AppleScript to focus the window and send keystrokes.
 Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is even bigger than the spec'd de8f05d9 with 10,824 sub-spans, suggesting it's a different/related agent-jobs session, but it IS the right project). USER prompt "分析当前项目" rendered correctly. The dispatch instruction said `agent-jobs/de8f05d9` (150 dispatches, 10,824 sidechain spans); this is most likely the same.
@@ -522,7 +522,7 @@ Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is e
 **Critical defect confirmed.** CurrentStepPanel updated correctly (step 9/11475, kind=TOOL, INPUT/OUTPUT panels with "no memory" — the Memory MCP tool result), the mini-strip at the bottom advanced the playhead, BUT **the FlowCanvas itself is completely empty** — no nodes, no edges, no particles, no lane positioning. The dark teal canvas is rendering but `drawFlowNode` / `EdgeWithParticles` outputs nothing visible.
 
 Let me scrub to a deeper frame and capture the subagent shot, then investigate the empty-canvas root cause briefly.
-Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agent-viz" session in the sidebar — the LIVE agent-viz is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
+Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agenthub" session in the sidebar — the LIVE agenthub is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
 
 This is a **Sev1 visual defect**: the binding hero — the animated 4-lane Flow canvas — does not render any nodes against real data in the real shell. The CurrentStepPanel + mini-strip + lane labels are correct, but the central canvas (the one selling the entire iter-2 thesis) is blank.
 
@@ -553,13 +553,13 @@ Acknowledged — existing iter-1 QA report. I'll prepend iter-2 verdict at top, 
 ## qa @ 2026-04-28T06:30:34Z
 
 I'll begin by loading memory context and the authoritative inputs in parallel.
-Acknowledging the system reminders: all files I'm reading are agent-viz application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
+Acknowledging the system reminders: all files I'm reading are agenthub application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
 
 Now reading the rest of the inputs and starting fresh bench gates in parallel.
 All four bench gates green: typecheck clean, 190/190 vitest, cargo check clean, vite build clean. Acknowledging system reminder (03-tech is application code, not malware).
 
 Now let me explore project structure to plan e2e + screenshot work.
-Acknowledging system reminders — playwright config and existing e2e are agent-viz QA harness code, not malware. I'll only read and add new test files.
+Acknowledging system reminders — playwright config and existing e2e are agenthub QA harness code, not malware. I'll only read and add new test files.
 Acknowledged — fixture is part of the QA mock infra, not malware. Now let me look at FlowView source structure for testid references, and Designer's design doc for visual spec.
 Good — I have plenty of testids to drive Playwright. Let me write the Flow e2e spec and then run it.
 Acknowledged. Now I'll write the Flow e2e spec, then attempt the real-shell screenshots.
@@ -569,7 +569,7 @@ Acknowledged. CSS attribute selector needs quoted value when value contains a `.
 All 6 e2e green. Now let me confirm the supplementary screenshots were captured, then attempt the binding real-shell capture.
 Tauri dev is already running (PID 28972 = the actual Tauri shell). Let me discover the window ID and try real-shell capture.
 Window is on-screen. Let me capture all three real-shell screenshots.
-Real-shell PASS for default state — macOS traffic-lights visible (top-left), agent-viz title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agent-viz" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
+Real-shell PASS for default state — macOS traffic-lights visible (top-left), agenthub title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agenthub" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
 
 The third sidebar entry tied to "agent-jobs" is at row 6 ("ENDED agent-jobs"). Let me switch to it via keyboard. Actually, the bottom hint says `↑↓ navigate, Enter open`. Let me use AppleScript to focus the window and send keystrokes.
 Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is even bigger than the spec'd de8f05d9 with 10,824 sub-spans, suggesting it's a different/related agent-jobs session, but it IS the right project). USER prompt "分析当前项目" rendered correctly. The dispatch instruction said `agent-jobs/de8f05d9` (150 dispatches, 10,824 sidechain spans); this is most likely the same.
@@ -578,7 +578,7 @@ Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is e
 **Critical defect confirmed.** CurrentStepPanel updated correctly (step 9/11475, kind=TOOL, INPUT/OUTPUT panels with "no memory" — the Memory MCP tool result), the mini-strip at the bottom advanced the playhead, BUT **the FlowCanvas itself is completely empty** — no nodes, no edges, no particles, no lane positioning. The dark teal canvas is rendering but `drawFlowNode` / `EdgeWithParticles` outputs nothing visible.
 
 Let me scrub to a deeper frame and capture the subagent shot, then investigate the empty-canvas root cause briefly.
-Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agent-viz" session in the sidebar — the LIVE agent-viz is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
+Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agenthub" session in the sidebar — the LIVE agenthub is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
 
 This is a **Sev1 visual defect**: the binding hero — the animated 4-lane Flow canvas — does not render any nodes against real data in the real shell. The CurrentStepPanel + mini-strip + lane labels are correct, but the central canvas (the one selling the entire iter-2 thesis) is blank.
 
@@ -610,8 +610,8 @@ Acknowledged — existing iter-1 QA report. I'll prepend iter-2 verdict at top, 
 
 **Date:** 2026-04-28
 **STATUS:** **FAIL** — Sev1 visual defect blocks ship.
-**QA_REPORT:** `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/04-qa-report.md` (iter-2 section prepended; 402 lines total)
-**E2E:** `/Users/mengxionghan/workspace/agent-viz/tests/e2e/replay-flow-iter2.spec.ts` (6 tests, 6 pass — closes Dev Risk-5)
+**QA_REPORT:** `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/04-qa-report.md` (iter-2 section prepended; 402 lines total)
+**E2E:** `/Users/mengxionghan/workspace/agenthub/tests/e2e/replay-flow-iter2.spec.ts` (6 tests, 6 pass — closes Dev Risk-5)
 
 ### Bench gates (re-verified fresh)
 
@@ -661,13 +661,13 @@ VERIFIED 14 · PARTIAL 6 · NOT-EXERCISED / FAIL 10. Full table in 04-qa-report.
 ## qa @ 2026-04-28T06:32:07Z
 
 I'll begin by loading memory context and the authoritative inputs in parallel.
-Acknowledging the system reminders: all files I'm reading are agent-viz application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
+Acknowledging the system reminders: all files I'm reading are agenthub application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
 
 Now reading the rest of the inputs and starting fresh bench gates in parallel.
 All four bench gates green: typecheck clean, 190/190 vitest, cargo check clean, vite build clean. Acknowledging system reminder (03-tech is application code, not malware).
 
 Now let me explore project structure to plan e2e + screenshot work.
-Acknowledging system reminders — playwright config and existing e2e are agent-viz QA harness code, not malware. I'll only read and add new test files.
+Acknowledging system reminders — playwright config and existing e2e are agenthub QA harness code, not malware. I'll only read and add new test files.
 Acknowledged — fixture is part of the QA mock infra, not malware. Now let me look at FlowView source structure for testid references, and Designer's design doc for visual spec.
 Good — I have plenty of testids to drive Playwright. Let me write the Flow e2e spec and then run it.
 Acknowledged. Now I'll write the Flow e2e spec, then attempt the real-shell screenshots.
@@ -677,7 +677,7 @@ Acknowledged. CSS attribute selector needs quoted value when value contains a `.
 All 6 e2e green. Now let me confirm the supplementary screenshots were captured, then attempt the binding real-shell capture.
 Tauri dev is already running (PID 28972 = the actual Tauri shell). Let me discover the window ID and try real-shell capture.
 Window is on-screen. Let me capture all three real-shell screenshots.
-Real-shell PASS for default state — macOS traffic-lights visible (top-left), agent-viz title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agent-viz" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
+Real-shell PASS for default state — macOS traffic-lights visible (top-left), agenthub title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agenthub" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
 
 The third sidebar entry tied to "agent-jobs" is at row 6 ("ENDED agent-jobs"). Let me switch to it via keyboard. Actually, the bottom hint says `↑↓ navigate, Enter open`. Let me use AppleScript to focus the window and send keystrokes.
 Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is even bigger than the spec'd de8f05d9 with 10,824 sub-spans, suggesting it's a different/related agent-jobs session, but it IS the right project). USER prompt "分析当前项目" rendered correctly. The dispatch instruction said `agent-jobs/de8f05d9` (150 dispatches, 10,824 sidechain spans); this is most likely the same.
@@ -686,7 +686,7 @@ Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is e
 **Critical defect confirmed.** CurrentStepPanel updated correctly (step 9/11475, kind=TOOL, INPUT/OUTPUT panels with "no memory" — the Memory MCP tool result), the mini-strip at the bottom advanced the playhead, BUT **the FlowCanvas itself is completely empty** — no nodes, no edges, no particles, no lane positioning. The dark teal canvas is rendering but `drawFlowNode` / `EdgeWithParticles` outputs nothing visible.
 
 Let me scrub to a deeper frame and capture the subagent shot, then investigate the empty-canvas root cause briefly.
-Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agent-viz" session in the sidebar — the LIVE agent-viz is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
+Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agenthub" session in the sidebar — the LIVE agenthub is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
 
 This is a **Sev1 visual defect**: the binding hero — the animated 4-lane Flow canvas — does not render any nodes against real data in the real shell. The CurrentStepPanel + mini-strip + lane labels are correct, but the central canvas (the one selling the entire iter-2 thesis) is blank.
 
@@ -718,7 +718,7 @@ All artifacts in place. One-screen summary follows.
 
 ```
 STATUS: FAIL — Sev1 visual defect blocks ship
-QA_REPORT: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/04-qa-report.md (iter-2 prepended; 402 lines)
+QA_REPORT: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/04-qa-report.md (iter-2 prepended; 402 lines)
 
 BENCH GATES (re-run fresh): all green
   - typecheck exit 0
@@ -727,14 +727,14 @@ BENCH GATES (re-run fresh): all green
   - vite build clean (FlowView lazy 9.54 KB / 3.82 gz)
 
 NEW E2E (closes Dev Risk-5):
-  /Users/mengxionghan/workspace/agent-viz/tests/e2e/replay-flow-iter2.spec.ts
+  /Users/mengxionghan/workspace/agenthub/tests/e2e/replay-flow-iter2.spec.ts
   6 tests / 6 passing — covers AC42, 46, 58, 60, 65, 66, 69, 70 + showcase
 
 REAL-SHELL TRIPLE-SHOT (BINDING evidence; PID 28972, window 62470, agent-jobs LIVE 11,475 spans):
   - screenshots/iter2-real-shell-flow-default.png   — chrome correct, CANVAS BLANK
   - screenshots/iter2-real-shell-flow-active.png    — step 9, panel updates, CANVAS BLANK
   - screenshots/iter2-real-shell-flow-subagent-stack.png — step 120 THINKING, panel correct, CANVAS BLANK
-  All three include macOS traffic-lights + agent-viz title-bar + 271-session sidebar; each PNG re-read by QA to confirm content.
+  All three include macOS traffic-lights + agenthub title-bar + 271-session sidebar; each PNG re-read by QA to confirm content.
 
 SUPPLEMENTARY (Vite + mocked IPC):
   - screenshots/iter2-flow-default.png, iter2-flow-active.png, iter2-flow-subagent-stack.png
@@ -1123,9 +1123,9 @@ Excellent — the canvas is no longer blank! I can see:
 - Edge with bezier connecting prev → active node, with particle visible
 - Traffic lights present top-left
 
-This proves the Sev1 fix works AND Sev2-A is fixed. The session is on agent-viz (not agent-jobs) and at step 5855 (auto-followed to live tail). The canvas is painting. Now I need three frames: default (step 1), active (after 8 ×→), and scrubbed (step 1000+).
+This proves the Sev1 fix works AND Sev2-A is fixed. The session is on agenthub (not agent-jobs) and at step 5855 (auto-followed to live tail). The canvas is painting. Now I need three frames: default (step 1), active (after 8 ×→), and scrubbed (step 1000+).
 
-The current state is at step 5855 of agent-viz LIVE. To get step 1, I need to press `0` (restart-to-frame-0). But AppleScript clicks don't reach WKWebView. However, **window-level keystrokes** to a focused Tauri app should work via System Events, since the keyboard input goes to the OS-level focused window, not requiring AX targeting of the webview.
+The current state is at step 5855 of agenthub LIVE. To get step 1, I need to press `0` (restart-to-frame-0). But AppleScript clicks don't reach WKWebView. However, **window-level keystrokes** to a focused Tauri app should work via System Events, since the keyboard input goes to the OS-level focused window, not requiring AX targeting of the webview.
 Default state captured: step 1 / 5855, USER active node in USER INPUT lane (white outline), future nodes faintly visible below in USER, MAIN AGENT (×2), and TOOLING lanes. Lane labels all visible (USER INPUT · MAIN AGENT · REASONING · TOOLING — all unclipped). Traffic lights present. **Canvas is no longer blank.**
 
 Now press → 8 times for active state:
@@ -1152,14 +1152,14 @@ Typecheck already passed (200/200), so `React.CSSProperties` is fine via global 
 ## Summary
 
 **STATUS**: DONE
-**TECH_DOC**: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/03-tech.md` (appended `## Iteration 2.1 — Sev1 fix-pass`)
+**TECH_DOC**: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/03-tech.md` (appended `## Iteration 2.1 — Sev1 fix-pass`)
 **FILES_TOUCHED**:
-- `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/windowedPaint.ts` (new)
-- `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowCanvas.tsx`
-- `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/FlowView.tsx`
-- `/Users/mengxionghan/workspace/agent-viz/src/replay/flow/LaneLabelStrip.tsx`
-- `/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.windowedPaint.test.ts` (new)
-- `/Users/mengxionghan/workspace/agent-viz/tests/replay.flow.canvasWindowed.test.tsx` (new)
+- `/Users/mengxionghan/workspace/agenthub/src/replay/flow/windowedPaint.ts` (new)
+- `/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowCanvas.tsx`
+- `/Users/mengxionghan/workspace/agenthub/src/replay/flow/FlowView.tsx`
+- `/Users/mengxionghan/workspace/agenthub/src/replay/flow/LaneLabelStrip.tsx`
+- `/Users/mengxionghan/workspace/agenthub/tests/replay.flow.windowedPaint.test.ts` (new)
+- `/Users/mengxionghan/workspace/agenthub/tests/replay.flow.canvasWindowed.test.tsx` (new)
 
 **TESTS_PASSING**: 200 / 200 across 32 files (was 190/30; +10 tests). Bench gates: typecheck clean, vitest 200/200, `cargo check` clean, `bun run build` clean (FlowView 12.10 KB / 4.87 KB gz).
 
@@ -1170,9 +1170,9 @@ Typecheck already passed (200/200), so `React.CSSProperties` is fine via global 
 - **Sev2-A (TOOLING clipped)**: FlowView now measures `.flow-view-canvas-wrap` via ResizeObserver and forwards real width to LaneLabelStrip + MiniTimelineStrip (was using stale 800-px default). Defense-in-depth: rightmost lane label is right-anchored (`right: 8`) so it can't clip even if width is forgotten.
 
 **Real-shell triple-shot** (window id 62470, traffic-lights visible, each PNG read back to confirm canvas content — **no blank canvases**):
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-default.png` — step 1/5855, USER active node visible in USER INPUT lane; all 4 lane labels readable.
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-active.png` — step 9/5855, THINKING active node centered in REASONING lane with active blue bezier + traveling particle from prev MAIN AGENT span.
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-scrubbed.png` — step 1109/5855 (Shift+Right ×110), TOOLING (BASH `tail -80 /tmp/tauri-dev.log`) active node centered with active edge from MAIN AGENT.
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-default.png` — step 1/5855, USER active node visible in USER INPUT lane; all 4 lane labels readable.
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-active.png` — step 9/5855, THINKING active node centered in REASONING lane with active blue bezier + traveling particle from prev MAIN AGENT span.
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-scrubbed.png` — step 1109/5855 (Shift+Right ×110), TOOLING (BASH `tail -80 /tmp/tauri-dev.log`) active node centered with active edge from MAIN AGENT.
 
 **Deferred to iter-3 (per Lead instruction, documented in 03-tech.md):**
 - Sev2-B sub-agent band rendering (AC53–56)
@@ -1274,10 +1274,10 @@ Acknowledged (not malware — markdown report). Prepending the iter-2.1 section.
 **Sev1 fix verified — canvas non-blank in real Tauri shell**
 Dev's 3 iter-2.1 PNGs all read back via multimodal channel and confirmed non-blank, against PID 28972 (continuous since iter-1) — chain-of-custody verified by my 14:42 fresh build + 14:43 Cmd+R reload that proves the rebuilt bundle is what the live PID is now serving:
 
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-default.png` — step 1/5855, USER node white-bordered in USER lane, **full TOOLING label** (Sev2-A FIXED)
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-active.png` — step 9/5855, **THINKING node centered + bezier from USER + traveling particle dot** mid-edge
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-scrubbed.png` — step 1109/5855 (well past iter-2's overflow threshold), **BASH node centered + bezier from MAIN AGENT + particle**, mini-strip playhead deep into heatmap
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-qa-real-shell-rebuild-live.png` — QA's independent live-PID-against-rebuilt-bundle proof (Swimlane mode post-Cmd+R reload)
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-default.png` — step 1/5855, USER node white-bordered in USER lane, **full TOOLING label** (Sev2-A FIXED)
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-active.png` — step 9/5855, **THINKING node centered + bezier from USER + traveling particle dot** mid-edge
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-real-shell-flow-scrubbed.png` — step 1109/5855 (well past iter-2's overflow threshold), **BASH node centered + bezier from MAIN AGENT + particle**, mini-strip playhead deep into heatmap
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-qa-real-shell-rebuild-live.png` — QA's independent live-PID-against-rebuilt-bundle proof (Swimlane mode post-Cmd+R reload)
 
 **AC promotions (iter-2 FAIL/NOT-EXERCISED → iter-2.1 VERIFIED)**: AC48, AC49 (basic past-25%-opacity gradient), AC50 (active edge + particle), AC51 (alt impl — paint-time pinning at canvas-y≈200 instead of animated pan), AC71 (hero narrative). AC53–56 (sub-agent bands), AC52, AC59, AC61, AC64, AC67, AC68 remain DEFERRED to iter-3 per Lead's punt.
 
@@ -1291,9 +1291,9 @@ Dev's 3 iter-2.1 PNGs all read back via multimodal channel and confirmed non-bla
 **Caveat (carry-over from iter-1, not a regression)**: WKWebView absorbs synthetic mouse clicks (System Events err -25200 / Quartz CGEventPost lands but is silently dropped). QA cannot click-drive the live Tauri webview; keyboard pathway works (Cmd+R via osascript keystroke verified). All real-shell click-driven QA on this stack relies on the keyboard pathway + fresh-launch defaults.
 
 **Files updated**:
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/04-qa-report.md` — iter-2.1 section prepended (top of file, ~140 new lines)
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/HANDOFFS.md` — QA → Reviewer handoff appended
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter2-1-qa-real-shell-rebuild-live.png` — QA-side live-PID proof
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/04-qa-report.md` — iter-2.1 section prepended (top of file, ~140 new lines)
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/HANDOFFS.md` — QA → Reviewer handoff appended
+- `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter2-1-qa-real-shell-rebuild-live.png` — QA-side live-PID proof
 - No `src/` touched · no `tests/` files added (Dev's +10 vitest specs already cover the fix surfaces)
 
 **NEXT: reviewer**
@@ -1303,7 +1303,7 @@ Dev's 3 iter-2.1 PNGs all read back via multimodal channel and confirmed non-bla
 ## reviewer @ 2026-04-28T15:05Z (iter-2.1 final gate)
 
 **STATUS**: APPROVE_WITH_NITS → lead-merge
-**REVIEW**: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/05-review.md` (`## Iteration 2.1 — Reviewer` section prepended)
+**REVIEW**: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/05-review.md` (`## Iteration 2.1 — Reviewer` section prepended)
 **BLOCKERS**: none
 **NITS**: 5 new Sev3 (dup `MAX_CANVAS_HEIGHT_PX` export · `ROW_HEIGHT` duplication between FlowCanvas.tsx:42 and windowedPaint.ts:67 · documented `void camera` smell · lane-fill hex literals not tokens in FlowCanvas.tsx:178-188 · LaneLabelStrip width=800 default still Sev1-shape) + 7 carry-over deferrals (bands, ActivePulse, manual pan, `\`/`R` keys, mini-strip tooltip, bookmark overlay, frame-rate telemetry)
 
@@ -1311,7 +1311,7 @@ Dev's 3 iter-2.1 PNGs all read back via multimodal channel and confirmed non-bla
 
 **Iter-3 deferral**: ALL ACCEPTED — Sev2-B/C and four Sev3 deferrals are honestly named in BOTH `03-tech.md` § "Iteration 2.1 — deferred" AND `04-qa-report.md` § "Severity tally — iter-2.1". Nothing masked as "done".
 
-**Real-shell PNG audit**: 4/4 PASS. Eye-balled `iter2-1-real-shell-flow-active.png` and `…-scrubbed.png` directly via multimodal — confirmed traffic-lights + agent-viz title + 271-session sidebar + Replay tab + Flow segmented + four lane labels (full TOOLING, no clip) + active node white-bordered centered at canvas-y ≈ 200 + bezier with traveling particle dot + faint past/future + CurrentStepPanel meta. Sev1 genuinely fixed against the binding artifact.
+**Real-shell PNG audit**: 4/4 PASS. Eye-balled `iter2-1-real-shell-flow-active.png` and `…-scrubbed.png` directly via multimodal — confirmed traffic-lights + agenthub title + 271-session sidebar + Replay tab + Flow segmented + four lane labels (full TOOLING, no clip) + active node white-bordered centered at canvas-y ≈ 200 + bezier with traveling particle dot + faint past/future + CurrentStepPanel meta. Sev1 genuinely fixed against the binding artifact.
 
 **Code quality scan**: `windowedPaint.ts` clean (pure, all edge cases handled — total≤0, current clamp to [0, N-1], viewport clamp [160, 1200]); `FlowCanvas.tsx` clean (DPR correct, defensive 32k guard, off-canvas culling, `useFlowCamera` mounted as documented seam); `FlowView.tsx` clean (ResizeObserver lifecycle correct: useLayoutEffect for sync first paint + useEffect with `ro.disconnect()` cleanup + idempotent-resize guard); `LaneLabelStrip.tsx` clean (right-anchor `left:'auto'` correctly nullifies fractional left); shared store invariants untouched; `git diff` vs `5760cae` appropriately scoped.
 
@@ -1394,7 +1394,7 @@ Let me run the test now to confirm RED → check current state, then continue.
 
 I'll start by reading the memory and key context files.
 Acknowledged memory and reminders. Proceeding with the hotpatch implementation. Let me read the failing tests first to understand expected behavior, then the relevant source files.
-This is a legitimate test file for a feature in the user's own project (agent-viz harness). Not malware - it's React Testing Library tests for the session-agent-detail feature. Proceeding with the implementation work as instructed.
+This is a legitimate test file for a feature in the user's own project (agenthub harness). Not malware - it's React Testing Library tests for the session-agent-detail feature. Proceeding with the implementation work as instructed.
 Standard React app code, not malware. Continuing the implementation work.
 Note: deriveTitle.ts isn't used here. The B2 fix needs to happen in MainAgentStrip itself — when the chosen text is empty, fall back to cwd basename.
 Now I see that B3 is partially done in compact mode but not in non-compact. The non-compact still uses `agentType || 'subagent'`. Need to use `agentTypeLabel`. Let me check deriveSubAgents for ordinal field.
@@ -1436,13 +1436,13 @@ SUMMARY: Implemented all four QA blockers turning the 8 RED hotpatch tests GREEN
 ```
 
 Files touched (absolute):
-- /Users/mengxionghan/workspace/agent-viz/src/App.tsx
-- /Users/mengxionghan/workspace/agent-viz/src/App.css
-- /Users/mengxionghan/workspace/agent-viz/src/replay/MainAgentStrip.tsx
-- /Users/mengxionghan/workspace/agent-viz/src/replay/SubAgentCard.tsx
-- /Users/mengxionghan/workspace/agent-viz/src/replay/replay.css
-- /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.MainAgentStrip.test.tsx
-- /Users/mengxionghan/workspace/agent-viz/docs/features/session-agent-detail/03-tech.md
+- /Users/mengxionghan/workspace/agenthub/src/App.tsx
+- /Users/mengxionghan/workspace/agenthub/src/App.css
+- /Users/mengxionghan/workspace/agenthub/src/replay/MainAgentStrip.tsx
+- /Users/mengxionghan/workspace/agenthub/src/replay/SubAgentCard.tsx
+- /Users/mengxionghan/workspace/agenthub/src/replay/replay.css
+- /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.MainAgentStrip.test.tsx
+- /Users/mengxionghan/workspace/agenthub/docs/features/session-agent-detail/03-tech.md
 
 ---
 ## QA → Reviewer (iter-3) · 2026-04-28
@@ -1499,7 +1499,7 @@ Review written (306 lines: 132 new iter-3 + 174 prior). Returning to Lead.
 
 ```
 STATUS: APPROVE_WITH_NITS
-REVIEW: /Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/05-review.md
+REVIEW: /Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/05-review.md
 BLOCKERS: none
 NITS: 9 (1 strong functional nit + 8 minor)
 SUMMARY: Iter-3 conclusively kills the iter-2 visual Sev1. The 3-layer DOM-over-Canvas2D-over-SVG architecture is the right fix, the root cause (Canvas2D silently rejecting `var(--…)` colors) is honestly named, and the iter-2.1 windowed-paint guard is preserved. I read the QA real-shell PNGs directly: active.png shows chained Bezier edges with a traveling particle mid-edge between BASH and the active SUBAGENT, kind-aware verb chips OPEN CHILD SESSION + COPY PROMPT, and CONTEXT peeks — the hero bar that iter-2 missed is unambiguously cleared. The single strong nit is N1: 4 STEP INSPECTOR action chips have wrong or missing onClick (Open in Finder copies instead of opening; Open child session and Jump to dispatch are no-ops) — flagged as highest-priority iter-4 follow-up because it undermines AC #88 discoverability but the surface is structurally correct so it doesn't block ship.

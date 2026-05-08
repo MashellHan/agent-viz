@@ -415,13 +415,13 @@ beat claude-trace-replay's "two lines of generic text" right panel.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ agent-viz                            [● Replay  ⌘1] [Swimlane  ⌘2] [⋯] │
+│ agenthub                            [● Replay  ⌘1] [Swimlane  ⌘2] [⋯] │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **Replay** is the default tab on cold launch (was Swimlane in v0.3 ship).
 - `⌘1` Replay · `⌘2` Swimlane. Tab state persists across restarts via
-  `localStorage['agent-viz.mode']`.
+  `localStorage['agenthub.mode']`.
 - The `ModeTabs` component from iter-1 is reused; the only visual change is
   the left-most tab label and its active state on launch. The breadcrumb stack
   pattern (when descending into a child session) still replaces this strip.
@@ -1011,7 +1011,7 @@ Swimlane, sharing the SessionList. We did **not** pick:
    swimlane toolbar, in the existing header strip) — overt affordance for
    discovery; the mode tab uses the currently-selected session, no extra picker.
 4. **Right-click a Lane → "Open in Replay"** — for context menu lovers.
-5. **Deep link** `agent-viz://replay/<sessionId>?frame=<n>` — for v0.3.5 sharing.
+5. **Deep link** `agenthub://replay/<sessionId>?frame=<n>` — for v0.3.5 sharing.
 
 Switching back: `Esc` from Replay returns to Swimlane mode with the same selection.
 The mode strip persists across Lane / Session changes — choosing a different

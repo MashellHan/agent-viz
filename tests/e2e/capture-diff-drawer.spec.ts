@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MOCK_PATH = path.resolve(__dirname, 'fixtures/init-mock.js');
-const OUT = '/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/iter1-real-shell-replay-diff-drawer.png';
+const OUT = '/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/iter1-real-shell-replay-diff-drawer.png';
 
 test('capture: replay diff drawer with file_edit selected', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });

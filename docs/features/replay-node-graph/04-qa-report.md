@@ -4,11 +4,11 @@
 
 **QA owner**: QA subagent (autonomous, foreground re-dispatch after Dev iter-3)
 **Date**: 2026-04-28
-**Verdict**: **PASS_WITH_NOTES** — All critical iter-3 ACs (DOM nodes with kind icon + colored stripe + summary, chained Bezier edges with traveling particle, STEP INSPECTOR with kind-aware Actions + Prev/Next + Context peeks + new empty-state copy, ScrubMap-on-top + absorbed lane labels, no regression of iter-2.1 windowed-paint cap) are VERIFIED in the **real Tauri shell** against the live `agent-viz` session (1,649 spans). The iter-2 visual Sev1 (empty rectangles, no edges, no particle) is **conclusively gone**. Three Sev3 follow-ups filed (NodeDetailDrawer overlay text persistence, iter-2 e2e spec broken by App routing + testid rename, no .mov screen recording for AC74/AC96). Forwarding to Reviewer.
+**Verdict**: **PASS_WITH_NOTES** — All critical iter-3 ACs (DOM nodes with kind icon + colored stripe + summary, chained Bezier edges with traveling particle, STEP INSPECTOR with kind-aware Actions + Prev/Next + Context peeks + new empty-state copy, ScrubMap-on-top + absorbed lane labels, no regression of iter-2.1 windowed-paint cap) are VERIFIED in the **real Tauri shell** against the live `agenthub` session (1,649 spans). The iter-2 visual Sev1 (empty rectangles, no edges, no particle) is **conclusively gone**. Three Sev3 follow-ups filed (NodeDetailDrawer overlay text persistence, iter-2 e2e spec broken by App routing + testid rename, no .mov screen recording for AC74/AC96). Forwarding to Reviewer.
 
 **Reads against**: `00-spec.md` iter-3 §0 ACs 72–96, `02-design.md` iter-3 (StepInspector anatomy + kind-aware Actions table + ScrubMap-on-top decision Q-DESIGN-3-3 + KIND_META_HEX literals), `03-tech.md` iter-3 (layered z=0/1/2/3 stack + DOM `<FlowNodeDom>` + stable particle pathId + known-limitation §1 NodeDetailDrawer overlay).
-**Real-shell session under test**: `agent-viz` LIVE (1,649 spans at probe time; same live writer family as the 5,855-span iter-2.1 session, well above any windowed-paint trigger threshold).
-**Tauri PID under test**: `target/debug/agent-viz`, window id `69012`, after fresh `bun run tauri dev` against the iter-3 source tree.
+**Real-shell session under test**: `agenthub` LIVE (1,649 spans at probe time; same live writer family as the 5,855-span iter-2.1 session, well above any windowed-paint trigger threshold).
+**Tauri PID under test**: `target/debug/agenthub`, window id `69012`, after fresh `bun run tauri dev` against the iter-3 source tree.
 
 ---
 
@@ -132,8 +132,8 @@ No Sev1 / Sev2 bugs found in iter-3.
 **Verdict**: **PASS_WITH_NOTES** — Sev1 fix delivers. The Flow canvas now paints visible nodes, edges, and a traveling particle in the real Tauri shell against a 5,855-span LIVE session. Sev2-A label clipping is also fixed (TOOLING now reads in full, right-anchored). Sev2-B (sub-agent bands) and Sev2-C (ActivePulse / camera animation polish) are explicitly deferred to iter-3 per Lead. Forwarding to Reviewer.
 
 **Reads against**: `00-spec.md` iter-2 §10 (AC42-71), `02-design.md` iter-2, `03-tech.md` iter-2.1 (Dev's fix-pass), iter-2 QA report below.
-**Real-shell session under test**: `agent-viz` (LIVE, 5,855 spans — current top-of-stack live writer; superset of the Sev1-trigger threshold of >50 spans).
-**Tauri PID**: `28972 target/debug/agent-viz`, window id `62470` (continuous since iter-1; my 14:42 build picked up by Vite HMR + my 14:43 Cmd+R reload confirmed live PID is now serving the rebuilt bundle — see `screenshots/iter2-1-qa-real-shell-rebuild-live.png`).
+**Real-shell session under test**: `agenthub` (LIVE, 5,855 spans — current top-of-stack live writer; superset of the Sev1-trigger threshold of >50 spans).
+**Tauri PID**: `28972 target/debug/agenthub`, window id `62470` (continuous since iter-1; my 14:42 build picked up by Vite HMR + my 14:43 Cmd+R reload confirmed live PID is now serving the rebuilt bundle — see `screenshots/iter2-1-qa-real-shell-rebuild-live.png`).
 
 ---
 
@@ -250,7 +250,7 @@ All four bench gates green; +1 new e2e spec green.
 
 ## Real-shell triple-shot (BINDING evidence per `feedback_real_app_launch_qa.md`)
 
-Captured against PID 28972 (`target/debug/agent-viz`), Tauri window id 62470, macOS Quartz `screencapture -l <wid>`. All three PNGs include the full window chrome with traffic-lights visible (top-left red/yellow/green dots), title-bar `agent-viz`, sidebar of 271 sessions, and the dark-teal Flow canvas region. Each PNG is 1639 × 1013 RGBA, on disk in `screenshots/`.
+Captured against PID 28972 (`target/debug/agenthub`), Tauri window id 62470, macOS Quartz `screencapture -l <wid>`. All three PNGs include the full window chrome with traffic-lights visible (top-left red/yellow/green dots), title-bar `agenthub`, sidebar of 271 sessions, and the dark-teal Flow canvas region. Each PNG is 1639 × 1013 RGBA, on disk in `screenshots/`.
 
 | Frame | File | What it shows | Verdict |
 |---|---|---|---|
@@ -258,7 +258,7 @@ Captured against PID 28972 (`target/debug/agent-viz`), Tauri window id 62470, ma
 | Active (step 9 / 11,475) | `screenshots/iter2-real-shell-flow-active.png` | After 8 × `→` scrubs. CurrentStepPanel updates to `TOOL · step 9 / 11475` with INPUT `{}` and OUTPUT `"no memory"` (a memory MCP call); mini-strip playhead advanced; t = +5s indicator. **Canvas is empty.** No node rectangle, no edge, no traveling particle. | **FAIL** — Sev1 |
 | Subagent ("stack") frame (step 120 / 11,475) | `screenshots/iter2-real-shell-flow-subagent-stack.png` | After 8 × Shift+→ (intended ×10 step). CurrentStepPanel shows `THINKING · step 120 / 11475 · t = +354s · 47,105 tok`; mini-strip playhead advanced into the colored heatmap region. **Canvas is empty.** No flattened band, no chip, no sub-agent indentation. (Honestly disclosed per Dev Risk-2 + the iteration verdict above.) | **FAIL** — Sev1 (canvas blank); Risk-2 also confirmed (band rendering not implemented) |
 
-I read each PNG back into the multimodal channel to confirm content (no white-screen / no agent-viz crash). Chrome and side panels render correctly; the binding deliverable — the animated Flow canvas — does not.
+I read each PNG back into the multimodal channel to confirm content (no white-screen / no agenthub crash). Chrome and side panels render correctly; the binding deliverable — the animated Flow canvas — does not.
 
 ---
 
@@ -379,7 +379,7 @@ The existing tests + AC infrastructure + store invariants are correct; this is a
 
 The Replay surface (Timeline + Graph + Drawer + scrubber + search + bookmarks
 + keyboard shortcuts) is functional in the real Tauri shell against real
-agent-viz session data. The Graph view's iter1 white-screen regression has
+agenthub session data. The Graph view's iter1 white-screen regression has
 been fixed via the dagre stack-overflow guard + `MAX_NODES_HARD=1500`
 vertical-strip fallback; verified in real-shell screenshot AND a synthetic
 3000-span Playwright stress test. The diff drawer renders a real unified
@@ -422,12 +422,12 @@ Replay-specific unit suites verified as passing:
 
 Per `feedback_real_app_launch_qa.md`: real Tauri shell with traffic-lights
 visible is the primary QA evidence. All these were captured against live
-PID `28972 target/debug/agent-viz` window.
+PID `28972 target/debug/agenthub` window.
 
 | File | What it proves | Source |
 |---|---|---|
-| `qa-real-shell-baseline-swimlane.png` | App is live: Tauri window, traffic lights, 271 sessions / 1 live, Swimlane mode default-active, real `/Users/mengxionghan/workspace/agent-viz` session selected with 4239 spans, real swimlane lanes (live/idle/waiting), span list populated (USER/ASSISTANT/HOOK/THINKING/READ/BASH). | QA capture, this gate |
-| `iter1-real-shell-replay-timeline.png` | Replay/Timeline view real-shell capture: 3040-span agent-viz session, ReplayToolbar with play+scrubber, Timeline rows show real USER/ASSISTANT/HOOK/THINKING with KindIcons + relative timestamps. NodeDetailDrawer empty state visible on right. Footer shows Replay shortcuts. | Dev's iter1 capture, re-verified |
+| `qa-real-shell-baseline-swimlane.png` | App is live: Tauri window, traffic lights, 271 sessions / 1 live, Swimlane mode default-active, real `/Users/mengxionghan/workspace/agenthub` session selected with 4239 spans, real swimlane lanes (live/idle/waiting), span list populated (USER/ASSISTANT/HOOK/THINKING/READ/BASH). | QA capture, this gate |
+| `iter1-real-shell-replay-timeline.png` | Replay/Timeline view real-shell capture: 3040-span agenthub session, ReplayToolbar with play+scrubber, Timeline rows show real USER/ASSISTANT/HOOK/THINKING with KindIcons + relative timestamps. NodeDetailDrawer empty state visible on right. Footer shows Replay shortcuts. | Dev's iter1 capture, re-verified |
 | `iter1-real-shell-replay-graph.png` | Replay/Graph view real-shell capture (after fix): USER node playhead-highlighted in `--accent`, THINKING + ASSISTANT capsules over dotted dark grid, MiniMap visible bottom-right with dark theme (no white screen regression). Real session content in nodes. | Dev's iter1 fix-cycle capture, re-verified |
 | `iter1-real-shell-replay-diff-drawer.png` | Drawer open with EDIT chip + FILE path `/Users/dev/code/jq-rewrite/src/lexer.rs` + DIFF body showing `String::from(slice)` red strikethrough (real react-diff-viewer-continued render). | Dev capture via canonical mock corpus — drawer rendering is shared component, identical between mock and real backends. |
 | `iter1-real-shell-after-wire.png` | ModeTabs `Swimlane | Replay` visible & selectable in real shell. | Dev capture |
@@ -504,7 +504,7 @@ mocked. Visual fidelity to the real shell is identical.
 | 34 | LIVE pill fades out after 30s | NOT EXERCISED | — | Time-dependent; would need clock control. |
 | 35 | View switcher preserves playhead + selection | PASS | `AC35+AC36 T toggles` e2e; store uses single shared state | |
 | 36 | T keystroke toggles view | PASS | same e2e |  |
-| 37 | Demo readiness: longest session, hit space, narrate | NOT EXERCISED | — | The 4239-span agent-viz session loads (`qa-real-shell-baseline-swimlane.png`); replay has been verified visually but full 5-minute demo run not scripted. **Recommend live demo as part of Reviewer phase.** |
+| 37 | Demo readiness: longest session, hit space, narrate | NOT EXERCISED | — | The 4239-span agenthub session loads (`qa-real-shell-baseline-swimlane.png`); replay has been verified visually but full 5-minute demo run not scripted. **Recommend live demo as part of Reviewer phase.** |
 | 38 | Tab order: toolbar → search → canvas → drawer → footer | NOT EXERCISED | — | Manual a11y audit needed. |
 | 39 | Every shortcut reachable without mouse | PASS (proxy) | All shortcuts have window-level handlers verified via store tests + e2e for ←/→/T/5/`/` |  |
 | 40 | prefers-reduced-motion: static ring + discrete jumps | NOT EXERCISED | — | CSS rule may exist but not verified. |
@@ -603,13 +603,13 @@ visible.
 ---
 
 ## 9. Files
-- Spec: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/00-spec.md`
-- Design: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/02-design.md`
-- Tech: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/03-tech.md`
-- New e2e spec: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/replay-node-graph-qa.spec.ts`
-- Screenshots: `/Users/mengxionghan/workspace/agent-viz/docs/features/replay-node-graph/screenshots/`
-- Playwright report: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/report/index.html`
-- Playwright videos: `/Users/mengxionghan/workspace/agent-viz/tests/e2e/results/`
+- Spec: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/00-spec.md`
+- Design: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/02-design.md`
+- Tech: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/03-tech.md`
+- New e2e spec: `/Users/mengxionghan/workspace/agenthub/tests/e2e/replay-node-graph-qa.spec.ts`
+- Screenshots: `/Users/mengxionghan/workspace/agenthub/docs/features/replay-node-graph/screenshots/`
+- Playwright report: `/Users/mengxionghan/workspace/agenthub/tests/e2e/report/index.html`
+- Playwright videos: `/Users/mengxionghan/workspace/agenthub/tests/e2e/results/`
 
 ## 10. Verdict
 

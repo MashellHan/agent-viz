@@ -75,7 +75,7 @@ describe('useReplayStore', () => {
     const bms = useReplayStore.getState().bookmarks.get('sess')!;
     expect(bms).toHaveLength(1);
     expect(bms[0].label).toBe('mark a');
-    const raw = localStorage.getItem('agent-viz.bookmarks.sess');
+    const raw = localStorage.getItem('agenthub.bookmarks.sess');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw!)).toHaveLength(1);
   });

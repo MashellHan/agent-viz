@@ -36,9 +36,9 @@ screenshots + 1 demo video. No regressions in Swimlane / Overview / Flow.
 | AC-5 | Meta muted, ≥1 step smaller than project | reuses `--type-meta`(12px) vs `--type-body`(13px). | PASS |
 | AC-6 | Project label nowrap; >30 chars mid-ellipsize | `PROJECT_LABEL_MAX = 30`; `.t-project { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }`. | PASS |
 | AC-7 | Stable testids on all 3 lines | spec `AC-1/2/7`. | PASS |
-| AC-8 | `/a/b/agent-viz` → `agent-viz` | spec + unit. | PASS |
+| AC-8 | `/a/b/agenthub` → `agenthub` | spec + unit. | PASS |
 | AC-9 | `/a/b/monorepo/packages` → disambig | unit (12 cases). | PASS |
-| AC-10 | `/a/b/agent-viz/src` → `agent-viz/src` | spec + close-up `05-disambig-row.png`. | PASS |
+| AC-10 | `/a/b/agenthub/src` → `agenthub/src` | spec + close-up `05-disambig-row.png`. | PASS |
 | AC-11 | `/foo` → `foo` | unit. | PASS |
 | AC-12 | `/` → `(no project)` | unit. | PASS |
 | AC-13 | null/empty → `(no project)`, source `missing` | spec `AC-13` + close-up `06-missing-cwd-row.png` (italic+tertiary). | PASS |
@@ -52,7 +52,7 @@ screenshots + 1 demo video. No regressions in Swimlane / Overview / Flow.
 | AC-21 | Existing SessionList tests pass | titles spec reworked to use testid; 4/4 pass. | PASS |
 | AC-22 | Visual regression baselines (light + dark) | `01-…-dark.png`, `02-…-light.png` (caveat Bug-X3); close-up `03-` is the canonical. | PASS (caveat) |
 | AC-23 | No regression on swimlane / replay / overview | `07-swimlane-…`, `08-overview-…`, real-shell `real-shell-03/04`, plus spec `AC-23 smoke`. | PASS |
-| AC-24 | Real-shell ≥5 sessions across ≥2 projects, countable in <2 s | Real-shell `real-shell-01-active-tab-default.png` (2 LIVE in agent-viz). Playwright `01-` against 6-session fixture across **3 distinct labels** (`agent-viz` ×3, `agent-viz/src`, `Private`, `(no project)`) — instant scan. Real-corpus limitation: 22/24 of user's projects are Ended; off-screen Tauri window did not accept keystrokes to switch tab. | PASS (mixed evidence) |
+| AC-24 | Real-shell ≥5 sessions across ≥2 projects, countable in <2 s | Real-shell `real-shell-01-active-tab-default.png` (2 LIVE in agenthub). Playwright `01-` against 6-session fixture across **3 distinct labels** (`agenthub` ×3, `agenthub/src`, `Private`, `(no project)`) — instant scan. Real-corpus limitation: 22/24 of user's projects are Ended; off-screen Tauri window did not accept keystrokes to switch tab. | PASS (mixed evidence) |
 | AC-25 | Real-shell screenshot of disambig | `05-disambig-row.png` (Playwright sub; same React/CSS as Tauri). User has no live `…/src` session in real corpus. | PASS (substitute) |
 | AC-26 | Real-shell screenshot of `(no project)` | `06-missing-cwd-row.png` (Playwright sub). No cwd-less live session in real corpus. | PASS (substitute) |
 
@@ -66,7 +66,7 @@ screenshots + 1 demo video. No regressions in Swimlane / Overview / Flow.
 - `screenshots/02-sidebar-multi-project-light.png` — light theme baseline (Inspector pane stays dark — Bug-X3).
 - `screenshots/03-sidebar-close-up.png` — left-pane crop, exact font cadence + path ellipsis.
 - `screenshots/04-selected-row-accent-rail.png` — accent rail visible, project line color identical to unselected.
-- `screenshots/05-disambig-row.png` — `agent-viz/src` as one atomic bold label.
+- `screenshots/05-disambig-row.png` — `agenthub/src` as one atomic bold label.
 - `screenshots/06-missing-cwd-row.png` — italic `(no project)` tertiary; meta `(no cwd) · 3 spans · 5s ago`.
 - `screenshots/07-swimlane-pane-regression.png` — sidebar 3-line + swimlane lane headers both intact.
 - `screenshots/08-overview-pane-regression.png` — sidebar intact while Overview overlay renders.
@@ -90,7 +90,7 @@ screenshots + 1 demo video. No regressions in Swimlane / Overview / Flow.
 
 ### Bug-X2 (Sev3, cosmetic) — Title line falls back to cwd basename when `titleFor` is not wired in App.tsx
 
-In every screenshot, line 1 (title) reads the same string as line 2 (project): `agent-viz` / `agent-viz`. Cause: `SessionList.tsx:113` uses `titleFor ? titleFor(s) : deriveTitle(s, [])`, and `grep titleFor src/` finds no caller. App.tsx never passes `titleFor`, so the title falls through to cwd basename — duplicating the project line.
+In every screenshot, line 1 (title) reads the same string as line 2 (project): `agenthub` / `agenthub`. Cause: `SessionList.tsx:113` uses `titleFor ? titleFor(s) : deriveTitle(s, [])`, and `grep titleFor src/` finds no caller. App.tsx never passes `titleFor`, so the title falls through to cwd basename — duplicating the project line.
 
 This is a **pre-existing wiring gap exposed (not caused) by the new feature**. Recommend filing P2 follow-up: wire `titleFor={s => deriveTitle(s, previewSpansFor(s))}` in App.tsx so title shows first user message, restoring the design's hierarchy promise.
 
@@ -102,8 +102,8 @@ This is a **pre-existing wiring gap exposed (not caused) by the new feature**. R
 
 - cwd null → `(no project)` italic tertiary — `06-missing-cwd-row.png`.
 - cwd `''` empty / `'/'` — same code path (unit).
-- parent/leaf disambig `agent-viz/src` — `05-disambig-row.png`.
-- Plain basename (`agent-viz`, `Private`) — `01-…dark.png`.
+- parent/leaf disambig `agenthub/src` — `05-disambig-row.png`.
+- Plain basename (`agenthub`, `Private`) — `01-…dark.png`.
 - Selection on row — project line color unchanged — `04-selected-row-accent-rail.png`.
 - Tab to row, Enter selects — Playwright `AC-17/18`.
 - Project line non-focusable — same spec.
@@ -112,7 +112,7 @@ This is a **pre-existing wiring gap exposed (not caused) by the new feature**. R
 ## Edge cases NOT verified (and why)
 
 - Long basename >30 chars (mid-ellipsize visual) — fixture has none; `midEllipsize` covered by unit test.
-- Two cwd clones with identical basename (tooltip disambig) — corpus has only one `agent-viz` clone; both rows share basename and `title=` attr DOM-verified.
+- Two cwd clones with identical basename (tooltip disambig) — corpus has only one `agenthub` clone; both rows share basename and `title=` attr DOM-verified.
 - Unicode/emoji in label — no fixture; design accepts v1 risk.
 - Symlink cwd — designer §10 accepts as-recorded.
 - Native real-shell capture of disambig + missing — no live session of those shapes in user's real corpus today; Playwright substitute used.
@@ -256,16 +256,16 @@ real Tauri shell on every un-hydrated session row.
 ### Real-Tauri-shell evidence (PRIMARY per project memory rule)
 
 All captured against the freshly-built release binary
-`src-tauri/target/release/agent-viz` (built from current iter-3 source).
+`src-tauri/target/release/agenthub` (built from current iter-3 source).
 Captured via macOS `screencapture -l <windowId>` against the Quartz window
 ID for guaranteed correct window targeting (earlier `screencapture -R`
-attempts captured an underlying Microsoft Teams window because the agent-viz
+attempts captured an underlying Microsoft Teams window because the agenthub
 window was at off-screen X=-1680 on cold-launch).
 
 | File | What it shows |
 |---|---|
-| `iter3-real-shell-01-default-dark.png` | Active tab, 4 LIVE sessions. Selected row has accent-rail + bg-tint, project line color identical to unselected. **Title (line 1) shows real first-user-message** `考虑迭代一个功能 在侧边栏展示active session的时候 ...`, **bold `agent-viz`** project label (line 2), muted cwd path (line 3). Three other rows show `(no preview)` placeholder (Bug-X2 collision suppression in action). |
-| `iter3-real-shell-02-ended-multi-project.png` | **AC-24 hero shot.** Ended tab with **11 distinct project labels visible across rows**: `agent-viz`, `mac-watchdog`, `claude-statusline-hud`, `app-android`, `chat-connectivity`, `claude-statusline-hud`, `agent-viz`, `agent-jobs`, `eye-guard`, `raven`, `mengxionghan`. Reviewer can scan project distribution in <2s without parsing any path. |
+| `iter3-real-shell-01-default-dark.png` | Active tab, 4 LIVE sessions. Selected row has accent-rail + bg-tint, project line color identical to unselected. **Title (line 1) shows real first-user-message** `考虑迭代一个功能 在侧边栏展示active session的时候 ...`, **bold `agenthub`** project label (line 2), muted cwd path (line 3). Three other rows show `(no preview)` placeholder (Bug-X2 collision suppression in action). |
+| `iter3-real-shell-02-ended-multi-project.png` | **AC-24 hero shot.** Ended tab with **11 distinct project labels visible across rows**: `agenthub`, `mac-watchdog`, `claude-statusline-hud`, `app-android`, `chat-connectivity`, `claude-statusline-hud`, `agenthub`, `agent-jobs`, `eye-guard`, `raven`, `mengxionghan`. Reviewer can scan project distribution in <2s without parsing any path. |
 | `iter3-real-shell-03-ended-multi-project-light.png` | Light-theme variant of the same view. 3-line layout intact in light tokens; bold project labels still primary, paths still muted. Inspector pane stays dark — **Bug-X3 (carry-forward, pre-existing, Designer follow-up)**. |
 | `iter3-real-shell-04-arrow-nav-multi-project-dark.png` | Same dark Ended tab after two `↓` keypresses; sidebar layout stable under keyboard nav. |
 | `iter3-real-shell-05-hydrated-title-upgrade.png` | After `Enter` to attempt hydration; sidebar rows still stable. |
@@ -319,7 +319,7 @@ the Tauri window. Shows row-level focus tick across the 3-line stacked rows.
 
 - 11 distinct project labels visible at once in real Tauri shell (was: 3 in iter-1) — `iter3-real-shell-02`.
 - Bug-X2 suppression: real-shell un-hydrated rows render `(no preview)` not the project basename — `iter3-real-shell-01`/`02`/`09`.
-- Hydrated row in real shell: title `考虑迭代一个功能...` ≠ project `agent-viz` — `iter3-real-shell-01`.
+- Hydrated row in real shell: title `考虑迭代一个功能...` ≠ project `agenthub` — `iter3-real-shell-01`.
 - Light + dark theme parity for the sidebar — `iter3-real-shell-02` vs `iter3-real-shell-03`.
 - Selected row accent-rail visible without project-color shift — `iter3-real-shell-01` (selected row at top of Active tab).
 - Sidebar layout survives mode switch (Flow ↔ Overview) — `iter3-real-shell-07`/`08`.

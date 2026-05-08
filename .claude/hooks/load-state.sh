@@ -15,7 +15,7 @@ cd "$REPO"
 INPUT=$(cat 2>/dev/null || true)
 TRIGGER=$(echo "$INPUT" | jq -r '.matcher // .reason // "startup"' 2>/dev/null || echo "startup")
 
-echo "=== agent-viz Lead session resume (trigger: $TRIGGER) ==="
+echo "=== AgentHub Lead session resume (trigger: $TRIGGER) ==="
 echo
 
 # On compact, hoist the pre-compact snapshot + scratchpad to the very top

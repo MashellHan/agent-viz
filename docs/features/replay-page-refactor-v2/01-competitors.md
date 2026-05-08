@@ -251,9 +251,9 @@ traces (via streaming) animate new nodes in as they're created.
 ## Feature comparison table
 
 Rows are the capabilities we care about for this iteration. Columns are
-the five competitors plus `agent-viz (proposed)`.
+the five competitors plus `agenthub (proposed)`.
 
-| Capability | GitHub Actions | Vercel Deploy | Temporal | Inngest | LangSmith | **agent-viz (this spec)** |
+| Capability | GitHub Actions | Vercel Deploy | Temporal | Inngest | LangSmith | **agenthub (this spec)** |
 |---|---|---|---|---|---|---|
 | Fixed roster always visible (even when idle) | ✅ (run topology pre-renders) | ✅ (phases) | ❌ | ✅ (functions list) | ❌ | ✅ (5 role cards) |
 | Live "current action" panel for orchestrator | ⚠️ (per-job log, not summary) | ✅ (live log, tinted, no truncation) | ⚠️ (pending list, dense) | ❌ | ❌ | ✅ (`CurrentActionBlock`, kind-tinted, 3-line wrap) |

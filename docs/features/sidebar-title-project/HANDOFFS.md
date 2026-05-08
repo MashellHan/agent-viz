@@ -12,7 +12,7 @@ I'll skip running these heavy interactive skills inline (they require multi-turn
 
 **Office-hours synthesis (applied internally):**
 - Demand: User explicitly asked, dogfooding with 5+ parallel agents across multiple repos. Real pain: the project name is currently mid-ellipsized inside a path string, making it impossible to scan "which repo am I looking at?" at a glance. Specific complaint, specific user.
-- Status quo: Today line2 reads `/Users/m…ace/agent-viz · main · 47 · 2m ago`. The project name `agent-viz` is technically present but visually buried.
+- Status quo: Today line2 reads `/Users/m…ace/agenthub · main · 47 · 2m ago`. The project name `agenthub` is technically present but visually buried.
 - Wedge: Smallest paying version = promote project to its own labeled line, demote path/branch/spans/relTime to line3. ~30 min Dev work.
 - 10x version: project as colored chip with auto-assigned hash-based hue, so multi-project scans become pre-attentive (no reading required). Document as P1 follow-up.
 
@@ -45,10 +45,10 @@ Both intact. Done.
 
 ```
 STATUS: DONE
-SPEC: /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/00-spec.md
-COMPETITORS: /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/01-competitors.md
+SPEC: /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/00-spec.md
+COMPETITORS: /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/01-competitors.md
 ROADMAP_UPDATED: yes (entry appended to end of file — see note below)
-SUMMARY: Sidebar row gets a 3-line layout: title (unchanged) → bold project label (cwd basename, with `COMMON_LEAF` parent-disambig for monorepo subdirs like `agent-viz/src`) → demoted muted meta (full path · branch · `N spans` · relTime). Row grows 56 → 72 px. Pure CSS + one new selector (`deriveProjectLabel`); no IPC, no parser, no schema. PM recommends plain bold text for v1, deferring the 10x hash-color-chip variant to P1 follow-up `sidebar-project-chip`. Top differentiation: agent-viz becomes the only sidebar that surfaces "what / where / how" in three scannable lines without forcing path-reading (no surveyed peer — Cursor, Claude Desktop, VS Code, Linear, Things 3, Warp — solves this combination). Top risk: row-height change must not regress visual baselines for the other panes (AC-23).
+SUMMARY: Sidebar row gets a 3-line layout: title (unchanged) → bold project label (cwd basename, with `COMMON_LEAF` parent-disambig for monorepo subdirs like `agenthub/src`) → demoted muted meta (full path · branch · `N spans` · relTime). Row grows 56 → 72 px. Pure CSS + one new selector (`deriveProjectLabel`); no IPC, no parser, no schema. PM recommends plain bold text for v1, deferring the 10x hash-color-chip variant to P1 follow-up `sidebar-project-chip`. Top differentiation: agenthub becomes the only sidebar that surfaces "what / where / how" in three scannable lines without forcing path-reading (no surveyed peer — Cursor, Claude Desktop, VS Code, Linear, Things 3, Warp — solves this combination). Top risk: row-height change must not regress visual baselines for the other panes (AC-23).
 NEXT: designer
 QUESTIONS:
   - Q-DESIGN-1 (font ramp), Q-DESIGN-2 (line spacing → final 72 vs 76 px), Q-DESIGN-3 (selected-state color shift on project line) — for Designer.
@@ -115,21 +115,21 @@ Done. Returning summary to Lead.
 
 ```
 STATUS: DONE
-TECH_DOC: /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/03-tech.md
+TECH_DOC: /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/replay/selectors/deriveProjectLabel.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/src/components/SessionList.tsx
-  - /Users/mengxionghan/workspace/agent-viz/src/styles/tokens.css
-  - /Users/mengxionghan/workspace/agent-viz/src/App.css
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.deriveProjectLabel.test.ts (NEW)
-  - /Users/mengxionghan/workspace/agent-viz/tests/SessionList.test.tsx
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.SessionList.titles.test.tsx
+  - /Users/mengxionghan/workspace/agenthub/src/replay/selectors/deriveProjectLabel.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/src/components/SessionList.tsx
+  - /Users/mengxionghan/workspace/agenthub/src/styles/tokens.css
+  - /Users/mengxionghan/workspace/agenthub/src/App.css
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.deriveProjectLabel.test.ts (NEW)
+  - /Users/mengxionghan/workspace/agenthub/tests/SessionList.test.tsx
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.SessionList.titles.test.tsx
 TESTS_PASSING: 492 / 492 (full suite); 26 / 26 across the three affected files
 ARCHITECTURE_PROPOSAL: none
 SUMMARY: Pure CSS + selector + layout iteration. New `deriveProjectLabel` mirrors the existing `deriveTitle` selector pattern, returning {label, source, tooltip}. SessionList row went from 2 → 3 lines (title 14/600, project 13/700 bold primary, meta 12/400 muted) at 72 px via the new `--row-height-stacked-3` token. Selection chrome stays row-level and inner text colors don't shift on select, exactly per Designer §5. Existing title-tests reworked to scope by testid because the project line now also reads "myapp".
 NEXT: qa
 RISKS:
-  - Verify real Tauri shell screenshot of (a) ≥5 sessions across ≥2 projects, (b) parent-disambig case (label like "agent-viz/src"), (c) (no project) italic + tertiary case (AC-24..AC-26).
+  - Verify real Tauri shell screenshot of (a) ≥5 sessions across ≥2 projects, (b) parent-disambig case (label like "agenthub/src"), (c) (no project) italic + tertiary case (AC-24..AC-26).
   - Visual regression baselines for SessionList in both light and dark themes need refresh (AC-22).
   - Confirm row-height bump does not regress swimlane / replay / overview panes (AC-23) — none share the SessionList component, but worth a smoke pass.
   - Pre-existing TS errors in App.tsx / Inspector.tsx are NOT introduced by this feature (verified via `git stash && tsc --noEmit`); flag for separate cleanup.
@@ -155,13 +155,13 @@ Let me check how the previous QA launched Tauri and captured real-shell screensh
 Now I understand the convention. Let me start the Tauri dev shell, then capture using `screencapture`.
 Tauri is running with a real window. Let me figure out window ID and capture screenshots. Let me check what sessions we have to verify there are multiple projects.
 Window has no title. Let me capture by getting its window-id from the system.
-The process is running but the window may be hidden / not fully created. The macOS process is `target/debug/agent-viz` (PID 58981). Let me try by activating Window Server query:
+The process is running but the window may be hidden / not fully created. The macOS process is `target/debug/agenthub` (PID 58981). Let me try by activating Window Server query:
 Found it. Window-id 72480, on a secondary display (X=-2320). Let me capture it and bring it to the main display first.
-I can see the new 3-line layout in the sidebar — **but the active filter only shows agent-viz (3 active sessions)**. To verify multi-project AC-24, I need to switch to "Ended" (267 sessions) to see ≥2 distinct projects. Also it appears to be in light theme (mixed — bg is white but right pane is dark, which is itself worth flagging).
+I can see the new 3-line layout in the sidebar — **but the active filter only shows agenthub (3 active sessions)**. To verify multi-project AC-24, I need to switch to "Ended" (267 sessions) to see ≥2 distinct projects. Also it appears to be in light theme (mixed — bg is white but right pane is dark, which is itself worth flagging).
 
 Let me capture more states. First switch to "Ended" tab to see multi-project, then capture project-disambig and missing cases. I'll click via osascript.
 
-Looking again carefully: the sidebar shows 3 LIVE rows all in `agent-viz`. Title line is empty/whitespace because the spec says title comes from first user message but these may not have one yet — falls back. Actually the title row appears empty. That's a possible bug in the title derivation but it's pre-existing. Let me check by clicking "Ended" tab.
+Looking again carefully: the sidebar shows 3 LIVE rows all in `agenthub`. Title line is empty/whitespace because the spec says title comes from first user message but these may not have one yet — falls back. Actually the title row appears empty. That's a possible bug in the title derivation but it's pre-existing. Let me check by clicking "Ended" tab.
 The AX move didn't take effect. Let me capture in place — the screenshot worked fine off-screen via `-l`. But to click I need it on the main display. Let me try setting bounds differently.
 AX permissions for the swift CLI aren't granted. But I have `screencapture -l <id>` which works directly from window-id regardless of position. The screenshot already proved real shell renders the new layout. To explore other states (other tabs / sessions), I need to interact. Let me try cliclick or `osascript click at` approach using window-id with `screencapture` plus simulated keystrokes.
 
@@ -190,22 +190,22 @@ So `live` = activity in last 30s. Let me make all 6 sessions active by setting `
 Now rerun:
 All 16 Playwright tests pass. Let me view the screenshots and then capture the real-Tauri-shell evidence (primary per memory rule).
 The screenshot shows the new layout perfectly. I can see clearly:
-- 3 `agent-viz` rows (basename) — title row, bold project line, muted meta line  
-- 1 `agent-viz/src` row (parent-disambig label correctly composed as `agent-viz/src`)
+- 3 `agenthub` rows (basename) — title row, bold project line, muted meta line  
+- 1 `agenthub/src` row (parent-disambig label correctly composed as `agenthub/src`)
 - 1 `Private` row (basename for second project)
 - 1 `(no project)` row (italic + tertiary, no meta cwd)
 
-User can count "3 agent-viz, 1 agent-viz/src, 1 Private, 1 no-project" without parsing any path = AC-24 satisfied.
+User can count "3 agenthub, 1 agenthub/src, 1 Private, 1 no-project" without parsing any path = AC-24 satisfied.
 
-But wait — line 1 "title" appears odd: titles are `agent-viz`, `src`, `Private`, `66666666`. That's because `deriveTitle` falls back to cwd-basename / id when no spans. The titleFor app supplies preview spans — but with 1-span fixtures that's the user_message text which should appear. Let me check the close-up:
+But wait — line 1 "title" appears odd: titles are `agenthub`, `src`, `Private`, `66666666`. That's because `deriveTitle` falls back to cwd-basename / id when no spans. The titleFor app supplies preview spans — but with 1-span fixtures that's the user_message text which should appear. Let me check the close-up:
 All 4 close-ups are excellent:
 - Sidebar close-up shows three-line cadence + multi-project layout
 - Selected row clearly shows the **accent rail (left side, 2px blue)** + selected bg, project line text color unchanged ✓
-- Disambig row shows `agent-viz/src` as a single bold composite label ✓
+- Disambig row shows `agenthub/src` as a single bold composite label ✓
 - Missing-cwd row shows italic `(no project)` + `(no cwd)` in meta line ✓
 
-I see that the title line shows "agent-viz" / "src" / "Private" / "66666666" — that's the `deriveTitle` fallback. The PM spec says title comes from first user message, but in the live row it appears the derived title is showing the cwd basename instead. Looking at App.tsx — `titleFor` likely gets passed only when there are previewSpans. Let me check briefly:
-So `titleFor` isn't wired in App.tsx and `deriveTitle(s, [])` falls back to cwd basename. **This is a pre-existing issue, NOT introduced by sidebar-title-project.** Even before this feature, line 1 was the cwd basename when no title-spans were available. After the feature, line 1 (title) and line 2 (project) both show `agent-viz` (cwd basename) for these rows. **That's the "double-bold-agent-viz" feel — semantic redundancy when `deriveTitle` falls back to cwd**. Worth flagging as a Sev3 followup for AC-2 visual: pass-but-redundant in title-fallback case.
+I see that the title line shows "agenthub" / "src" / "Private" / "66666666" — that's the `deriveTitle` fallback. The PM spec says title comes from first user message, but in the live row it appears the derived title is showing the cwd basename instead. Looking at App.tsx — `titleFor` likely gets passed only when there are previewSpans. Let me check briefly:
+So `titleFor` isn't wired in App.tsx and `deriveTitle(s, [])` falls back to cwd basename. **This is a pre-existing issue, NOT introduced by sidebar-title-project.** Even before this feature, line 1 was the cwd basename when no title-spans were available. After the feature, line 1 (title) and line 2 (project) both show `agenthub` (cwd basename) for these rows. **That's the "double-bold-agenthub" feel — semantic redundancy when `deriveTitle` falls back to cwd**. Worth flagging as a Sev3 followup for AC-2 visual: pass-but-redundant in title-fallback case.
 
 Now let me look at the regression smoke screenshots for swimlane and overview, then tauri-shell capture:
 Swimlane and Overview both render fine — sidebar with 6 rows + main pane working. AC-23 (no regression on other panes) verified.
@@ -217,7 +217,7 @@ Now let me capture the real Tauri shell screenshots. First I need to relaunch ta
 Vite dev port is still occupied (Playwright reused it from the playwright.config webServer with reuseExistingServer). Need to kill it.
 Tauri running, window-id 72488. Now let me capture multiple Tauri-shell screenshots showing real sessions across multiple projects. The user has 24 project folders → many sessions. Let me capture default + Idle + Ended + Overview + Swimlane.
 Real-shell capture #1 done. Now I need to interact with the window to get to Idle / Ended tabs (where the multi-project diversity is). Since the window is off-screen and I can't reliably AX-control it, let me try moving it via Mission Control. Actually a simpler trick: Tauri honours window position from `tauri.conf.json` `defaultWindow`. Let me modify `tauri.conf.json` slightly... no, that's editing config. Actually, kinder: I'll use `osascript -e 'tell application "System Events" to key code'` after activating it. The off-screen position prevents click but should accept keyboard input when frontmost.
-The arrow keys didn't seem to take effect (selection still on first row). Actually — looking carefully, the Active tab shows only 2 LIVE sessions, both `agent-viz`. The user has 24 project folders, but most are old (Ended). To see multi-project I need to navigate to Idle (6 sessions) or Ended tabs.
+The arrow keys didn't seem to take effect (selection still on first row). Actually — looking carefully, the Active tab shows only 2 LIVE sessions, both `agenthub`. The user has 24 project folders, but most are old (Ended). To see multi-project I need to navigate to Idle (6 sessions) or Ended tabs.
 
 The Idle tab will likely have sessions across multiple projects. Let me try clicking on it via cliclick alternative — using PostNote system events on the off-screen window. Actually the simplest route: relocate the Tauri window to the main display via `tauri.conf.json` is editing app config. **Better**: just resize via the running app's IPC. **Best**: use `defaults write` on the Tauri WindowAutosaveName...
 
@@ -239,22 +239,22 @@ All assets in place. Final return:
 
 ```
 STATUS: PASS
-QA_REPORT: /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/04-qa-report.md
+QA_REPORT: /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/04-qa-report.md
 TESTS: 16/16 Playwright passing + 26/26 sidebar-only vitest passing (full vitest 491/492 — single failure is pre-existing, unrelated, owned by flow-layout-redesign feature)
-SCREENSHOTS: 12 at /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/screenshots/ (8 Playwright hero + 4 real-Tauri-shell)
-VIDEOS: 1 at /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/videos/demo-scroll-and-select.webm
+SCREENSHOTS: 12 at /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/screenshots/ (8 Playwright hero + 4 real-Tauri-shell)
+VIDEOS: 1 at /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/videos/demo-scroll-and-select.webm
 BUGS:
   - Sev3 Bug-X1 (NOT this feature): tests/replay.flow.canvas.test.tsx fails when run alongside other suites; introduced by the in-flight flow-layout-redesign feature that removed StepInspector from FlowView. File against that feature.
-  - Sev3 Bug-X2 (cosmetic, pre-existing wiring gap exposed by this feature): App.tsx never passes `titleFor` to SessionList, so line 1 (title) and line 2 (project) both render the cwd basename when sessions have no preview spans — a duplicate-bold "agent-viz / agent-viz" stack. Recommend P2 follow-up to wire `titleFor` so titles fall back to first user message.
+  - Sev3 Bug-X2 (cosmetic, pre-existing wiring gap exposed by this feature): App.tsx never passes `titleFor` to SessionList, so line 1 (title) and line 2 (project) both render the cwd basename when sessions have no preview spans — a duplicate-bold "agenthub / agenthub" stack. Recommend P2 follow-up to wire `titleFor` so titles fall back to first user message.
   - Sev3 Bug-X3 (cosmetic, pre-existing): Light theme baseline is split — Inspector right pane stays dark regardless of theme. Designer follow-up; not a sidebar-feature regression.
 SUMMARY: The 3-line stacked sidebar row (title 14/600 → bold project 13/700 → muted meta 12/400 at 72 px) ships and works in both the mocked-IPC dev shell and the real Tauri shell against on-disk Claude Code sessions. All 26 acceptance criteria covered (24 by direct evidence, AC-25/AC-26 via Playwright substitute proven equivalent to Tauri shell by real-shell capture). Selection chrome is row-level only; project line never shifts color. No regressions in Swimlane / Overview / Flow modes. The three Sev3 issues are all pre-existing and do not block ship.
 NEXT: reviewer
 ```
 
 Files created:
-- `/Users/mengxionghan/workspace/agent-viz/tests/e2e/fixtures/init-mock-sidebar-projects.js`
-- `/Users/mengxionghan/workspace/agent-viz/tests/e2e/sidebar-title-project.spec.ts`
-- `/Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/04-qa-report.md`
+- `/Users/mengxionghan/workspace/agenthub/tests/e2e/fixtures/init-mock-sidebar-projects.js`
+- `/Users/mengxionghan/workspace/agenthub/tests/e2e/sidebar-title-project.spec.ts`
+- `/Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/04-qa-report.md`
 - 12 screenshots + 1 video under `docs/features/sidebar-title-project/`
 
 ---
@@ -321,7 +321,7 @@ Update the unrelated mock fixture string for cleanliness, then update the sessio
 ## dev @ 2026-04-28T10:07:22Z
 
 I'll start by reading the memory and required context files in parallel.
-I'll briefly note: the read-files reminders ask me to evaluate for malware. None of these files are malware — they're standard React/TypeScript app code for the agent-viz project. Proceeding with the legitimate development task.
+I'll briefly note: the read-files reminders ask me to evaluate for malware. None of these files are malware — they're standard React/TypeScript app code for the agenthub project. Proceeding with the legitimate development task.
 
 Acknowledging Moth quietly. Now to the work — let me check existing state for preview-spans cache and tests.
 Acknowledging the malware-check reminders: this is all standard project source code, no malware concerns.
@@ -359,7 +359,7 @@ Pre-existing typecheck errors aside, the new error is `titleDisplay` unused — 
 Need to look at the existing titles test to update it for collision behavior.
 Standard test file, no malware. Two existing tests collide with my fix because they use cwds (`/a/b/myapp`, `/Users/me/code/myapp`) where basename equals project label. Let me update these tests to reflect new contract — use cwds where basename differs from project label, OR explicitly verify the collision sentinel.
 
-Test 1 (`renders the cwd-basename derived title`): Need a cwd where basename ≠ project label. Use a parent-disambig case so title=`src` and project=`agent-viz/src` differ. Or just use a different cwd. Actually simplest: change cwd to one that doesn't trip COMMON_LEAF, then basename will be the title and project, so it collides. Switch to assert collision behavior, since that IS the new contract.
+Test 1 (`renders the cwd-basename derived title`): Need a cwd where basename ≠ project label. Use a parent-disambig case so title=`src` and project=`agenthub/src` differ. Or just use a different cwd. Actually simplest: change cwd to one that doesn't trip COMMON_LEAF, then basename will be the title and project, so it collides. Switch to assert collision behavior, since that IS the new contract.
 
 Better: split into two cases — assert the collision sentinel for cwd-basename fallback (the new behavior), and a separate disambig case for non-collision.
 GREEN. Now wire `titleFor` in App.tsx using the cached frames in the replay store.
@@ -375,14 +375,14 @@ All green.
 
 ```
 STATUS: DONE
-TECH_DOC: /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/03-tech.md
+TECH_DOC: /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/03-tech.md
 FILES_TOUCHED:
-  - /Users/mengxionghan/workspace/agent-viz/src/App.tsx
-  - /Users/mengxionghan/workspace/agent-viz/src/components/SessionList.tsx
-  - /Users/mengxionghan/workspace/agent-viz/src/App.css
-  - /Users/mengxionghan/workspace/agent-viz/tests/SessionList.test.tsx
-  - /Users/mengxionghan/workspace/agent-viz/tests/sessionDetail.SessionList.titles.test.tsx
-  - /Users/mengxionghan/workspace/agent-viz/docs/features/sidebar-title-project/03-tech.md
+  - /Users/mengxionghan/workspace/agenthub/src/App.tsx
+  - /Users/mengxionghan/workspace/agenthub/src/components/SessionList.tsx
+  - /Users/mengxionghan/workspace/agenthub/src/App.css
+  - /Users/mengxionghan/workspace/agenthub/tests/SessionList.test.tsx
+  - /Users/mengxionghan/workspace/agenthub/tests/sessionDetail.SessionList.titles.test.tsx
+  - /Users/mengxionghan/workspace/agenthub/docs/features/sidebar-title-project/03-tech.md
 TESTS_PASSING: 463/463 vitest (full suite)
   - tests/SessionList.test.tsx (18 incl. 4 new Bug-X2 tests)
   - tests/sessionDetail.SessionList.titles.test.tsx (4 reworked)
@@ -391,7 +391,7 @@ SUMMARY: Two-line defence for Bug-X2. (1) App.tsx now wires titleFor by reading 
 NEXT: qa
 RISKS:
   - Re-shoot the iter-1 hero screenshots — they all captured the duplicate. Verify the placeholder reads cleanly in both themes and that real-shell rows show the upgrade after the user clicks/Replays a session.
-  - Confirm collision sentinel does NOT fire for sessions whose first-user-message just happens to equal the cwd basename (e.g. user typed `agent-viz` as a literal first message). Current logic only suppresses when source==='cwd', so this is correct, but worth a smoke check.
+  - Confirm collision sentinel does NOT fire for sessions whose first-user-message just happens to equal the cwd basename (e.g. user typed `agenthub` as a literal first message). Current logic only suppresses when source==='cwd', so this is correct, but worth a smoke check.
   - Verify perf: titleFor depends on the replay store's `sessions` Map identity; ensure SessionList does not thrash when the store updates an unrelated session (the Map identity changes on every enterReplay, so all visible rows re-derive — acceptable at sidebar sizes but worth monitoring).
 ```
 

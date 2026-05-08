@@ -3,7 +3,7 @@
  *
  * Selection survives ⌘1 ↔ ⌘2 ↔ ⌘3 (per AC12). Inspector width / collapse
  * persist to localStorage. Auto-collapse at < 1100px must not mutate
- * `agent-viz.inspector.collapsed` — track `lastUserCollapsedState` separately.
+ * `agenthub.inspector.collapsed` — track `lastUserCollapsedState` separately.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useReplayStore } from '../src/replay/store';
@@ -65,7 +65,7 @@ describe('inspector width', () => {
 
   it('persists to localStorage', () => {
     useReplayStore.getState().setInspectorWidth(420);
-    expect(localStorage.getItem('agent-viz.inspector.width')).toBe('420');
+    expect(localStorage.getItem('agenthub.inspector.width')).toBe('420');
   });
 });
 
@@ -74,7 +74,7 @@ describe('inspector collapse', () => {
     useReplayStore.getState().toggleInspector();
     expect(useReplayStore.getState().inspectorCollapsed).toBe(true);
     expect(useReplayStore.getState().lastUserCollapsedState).toBe(true);
-    expect(localStorage.getItem('agent-viz.inspector.collapsed')).toBe('true');
+    expect(localStorage.getItem('agenthub.inspector.collapsed')).toBe('true');
     useReplayStore.getState().toggleInspector();
     expect(useReplayStore.getState().inspectorCollapsed).toBe(false);
     expect(useReplayStore.getState().lastUserCollapsedState).toBe(false);
@@ -86,7 +86,7 @@ describe('inspector collapse', () => {
     expect(useReplayStore.getState().inspectorCollapsed).toBe(true);
     expect(useReplayStore.getState().lastUserCollapsedState).toBe(false);
     // localStorage must not be touched by auto-collapse.
-    expect(localStorage.getItem('agent-viz.inspector.collapsed')).toBeNull();
+    expect(localStorage.getItem('agenthub.inspector.collapsed')).toBeNull();
   });
 
   it('autoCollapseInspector(false) restores lastUserCollapsedState', () => {

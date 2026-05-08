@@ -408,7 +408,7 @@ Both new tests pass. Dev's intended ordering matches observed behavior.
 
 ### Real Tauri shell verification
 
-Tauri dev shell already running (PID 10055, `target/debug/agent-viz`).
+Tauri dev shell already running (PID 10055, `target/debug/agenthub`).
 Captured `screenshots/iter3-tauri-shell-real-window.png` of the live
 window via `screencapture -o -x`. The shipped Replay surface mounts
 `AgentDetail`, with `MainAgentStrip` + `SubAgentRollup` + sub-agent

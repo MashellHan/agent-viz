@@ -152,13 +152,13 @@ Acknowledged — existing iter-1 QA report. I'll prepend iter-2 verdict at top, 
 ## qa @ 2026-04-28T06:30:34Z
 
 I'll begin by loading memory context and the authoritative inputs in parallel.
-Acknowledging the system reminders: all files I'm reading are agent-viz application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
+Acknowledging the system reminders: all files I'm reading are agenthub application code (specs, handoffs, source). No malware indicators. I will not augment them — only analyze and write QA artifacts (test files + report) per my role boundary.
 
 Now reading the rest of the inputs and starting fresh bench gates in parallel.
 All four bench gates green: typecheck clean, 190/190 vitest, cargo check clean, vite build clean. Acknowledging system reminder (03-tech is application code, not malware).
 
 Now let me explore project structure to plan e2e + screenshot work.
-Acknowledging system reminders — playwright config and existing e2e are agent-viz QA harness code, not malware. I'll only read and add new test files.
+Acknowledging system reminders — playwright config and existing e2e are agenthub QA harness code, not malware. I'll only read and add new test files.
 Acknowledged — fixture is part of the QA mock infra, not malware. Now let me look at FlowView source structure for testid references, and Designer's design doc for visual spec.
 Good — I have plenty of testids to drive Playwright. Let me write the Flow e2e spec and then run it.
 Acknowledged. Now I'll write the Flow e2e spec, then attempt the real-shell screenshots.
@@ -168,7 +168,7 @@ Acknowledged. CSS attribute selector needs quoted value when value contains a `.
 All 6 e2e green. Now let me confirm the supplementary screenshots were captured, then attempt the binding real-shell capture.
 Tauri dev is already running (PID 28972 = the actual Tauri shell). Let me discover the window ID and try real-shell capture.
 Window is on-screen. Let me capture all three real-shell screenshots.
-Real-shell PASS for default state — macOS traffic-lights visible (top-left), agent-viz title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agent-viz" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
+Real-shell PASS for default state — macOS traffic-lights visible (top-left), agenthub title bar, Replay tab active, Flow toolbar with ⊙ Flow / Timeline / Graph segmented, USER INPUT · MAIN AGENT · REASONING · TOOLI[NG] lane labels, current step panel showing "step 1 / 5624" + USER, mini-strip at bottom. The selected session is "agenthub" not "agent-jobs/de8f05d9" — but it's a real, big session. Let me try to navigate to the de8f05d9 session and capture active + subagent shots. First, check which session is currently loaded and see if I can switch.
 
 The third sidebar entry tied to "agent-jobs" is at row 6 ("ENDED agent-jobs"). Let me switch to it via keyboard. Actually, the bottom hint says `↑↓ navigate, Enter open`. Let me use AppleScript to focus the window and send keystrokes.
 Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is even bigger than the spec'd de8f05d9 with 10,824 sub-spans, suggesting it's a different/related agent-jobs session, but it IS the right project). USER prompt "分析当前项目" rendered correctly. The dispatch instruction said `agent-jobs/de8f05d9` (150 dispatches, 10,824 sidechain spans); this is most likely the same.
@@ -177,7 +177,7 @@ Now selected `agent-jobs` (highlighted blue) — step 1 / 11475 spans (this is e
 **Critical defect confirmed.** CurrentStepPanel updated correctly (step 9/11475, kind=TOOL, INPUT/OUTPUT panels with "no memory" — the Memory MCP tool result), the mini-strip at the bottom advanced the playhead, BUT **the FlowCanvas itself is completely empty** — no nodes, no edges, no particles, no lane positioning. The dark teal canvas is rendering but `drawFlowNode` / `EdgeWithParticles` outputs nothing visible.
 
 Let me scrub to a deeper frame and capture the subagent shot, then investigate the empty-canvas root cause briefly.
-Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agent-viz" session in the sidebar — the LIVE agent-viz is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
+Now at step 120 / 11475, kind=THINKING, t=+354s, 47,105 tokens. Note: the play button has toggled to ▌▌ (Pause) — the playhead is auto-playing (the Shift+Right may have hit `space` after focus weirdness). The mini-strip at bottom is showing colored ticks (visible as a thin colored bar) and a playhead dot. Selection shifted to a different "agenthub" session in the sidebar — the LIVE agenthub is now highlighted (one of my Shift-arrows must have triggered the up-arrow nav before going back). Despite that, **the FlowCanvas remains completely empty** for a third frame, even though we're well into the session.
 
 This is a **Sev1 visual defect**: the binding hero — the animated 4-lane Flow canvas — does not render any nodes against real data in the real shell. The CurrentStepPanel + mini-strip + lane labels are correct, but the central canvas (the one selling the entire iter-2 thesis) is blank.
 

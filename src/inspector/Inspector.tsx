@@ -8,7 +8,7 @@
  *
  * Subscribes to `useReplayStore.selection` (single atom; survives ⌘1/⌘3).
  * Resizable / collapsible via store actions; persists per-device under
- * `agent-viz.inspector.{width,collapsed}`.
+ * `agenthub.inspector.{width,collapsed}`.
  *
  * Composition (per docs/features/flow-layout-redesign/02-design.md §3):
  *   header (44 px) → identity card → body (NodeBody) → actions → context peek

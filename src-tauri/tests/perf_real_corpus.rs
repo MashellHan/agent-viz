@@ -26,7 +26,7 @@ fn scan_real_corpus() {
     } else {
         0.0
     };
-    eprintln!("=== agent-viz scan_root benchmark ===");
+    eprintln!("=== agenthub scan_root benchmark ===");
     eprintln!("  files scanned   : {files}");
     eprintln!("  sessions        : {sessions}");
     eprintln!("  total spans     : {total_spans}");

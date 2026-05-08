@@ -175,7 +175,7 @@ No omitted limitation that I can spot. **Honest.**
    read from store) plus a new `SidebarResizeHandle.tsx` mirroring the
    existing inspector handle. Suggest filing as a roadmap item now while
    the Designer pre-spec is fresh.
-2. **Optional `agent-viz.inspector.width` migration** — once dogfood
+2. **Optional `agenthub.inspector.width` migration** — once dogfood
    telemetry shows how many users sit on the legacy 560 default, decide
    whether to (a) leave alone, (b) one-time migrate via a version-bump key,
    (c) add a "Reset window layout" menu item. Not urgent.

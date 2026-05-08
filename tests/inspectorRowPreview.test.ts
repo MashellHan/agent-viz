@@ -71,12 +71,12 @@ describe('formatRowPreview — file_*', () => {
   it('AC3: file_edit strips cwd prefix', () => {
     const sp = mk({
       kind: 'file_edit',
-      filePath: '/Users/x/workspace/agent-viz/src/replay/store.ts',
+      filePath: '/Users/x/workspace/agenthub/src/replay/store.ts',
       replaceAll: false,
     });
-    const r = formatRowPreview(sp, '/Users/x/workspace/agent-viz');
+    const r = formatRowPreview(sp, '/Users/x/workspace/agenthub');
     expect(r.text).toBe('src/replay/store.ts');
-    expect(r.fullText).toBe('/Users/x/workspace/agent-viz/src/replay/store.ts');
+    expect(r.fullText).toBe('/Users/x/workspace/agenthub/src/replay/store.ts');
     expect(r.kind).toBe('path');
   });
 
@@ -92,11 +92,11 @@ describe('formatRowPreview — file_*', () => {
   it('AC4: file_read appends offset/limit', () => {
     const sp = mk({
       kind: 'file_read',
-      filePath: '/Users/x/workspace/agent-viz/src/inspector/AgentConversationBody.tsx',
+      filePath: '/Users/x/workspace/agenthub/src/inspector/AgentConversationBody.tsx',
       offset: 100,
       limit: 50,
     });
-    const r = formatRowPreview(sp, '/Users/x/workspace/agent-viz');
+    const r = formatRowPreview(sp, '/Users/x/workspace/agenthub');
     expect(r.text).toBe(
       'src/inspector/AgentConversationBody.tsx · offset 100 · limit 50',
     );
@@ -116,13 +116,13 @@ describe('formatRowPreview — file_*', () => {
       kind: 'file_read',
       filePath: '/etc/hosts',
     });
-    const r = formatRowPreview(sp, '/Users/x/workspace/agent-viz');
+    const r = formatRowPreview(sp, '/Users/x/workspace/agenthub');
     expect(r.text).toBe('/etc/hosts');
   });
 
   it('long path is left-ellipsised', () => {
     const long =
-      '/Users/x/workspace/agent-viz/' +
+      '/Users/x/workspace/agenthub/' +
       'a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z/' +
       'aa/bb/cc/dd/ee/ff/gg/hh/ii/jj/kk/ll/mm/nn/file.ts';
     const sp = mk({ kind: 'file_read', filePath: long });

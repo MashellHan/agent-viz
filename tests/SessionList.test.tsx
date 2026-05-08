@@ -82,7 +82,7 @@ describe('SessionList — 3-line stacked layout (sidebar-title-project iter-1)',
   it('renders three lines per row in DOM order: title / project / meta', () => {
     render(
       <SessionList
-        sessions={[mkSession({ id: 's', cwd: '/Users/me/code/agent-viz/src' })]}
+        sessions={[mkSession({ id: 's', cwd: '/Users/me/code/agenthub/src' })]}
         selectedId={null}
         onSelect={() => {}}
       />,
@@ -107,27 +107,27 @@ describe('SessionList — 3-line stacked layout (sidebar-title-project iter-1)',
   it('project line shows deriveProjectLabel basename for plain cwd', () => {
     render(
       <SessionList
-        sessions={[mkSession({ id: 's', cwd: '/a/b/agent-viz' })]}
+        sessions={[mkSession({ id: 's', cwd: '/a/b/agenthub' })]}
         selectedId={null}
         onSelect={() => {}}
       />,
     );
     const project = screen.getByTestId('session-row-project');
-    expect(project.textContent).toBe('agent-viz');
+    expect(project.textContent).toBe('agenthub');
     expect(project.getAttribute('data-project-source')).toBe('basename');
-    expect(project.getAttribute('title')).toBe('/a/b/agent-viz');
+    expect(project.getAttribute('title')).toBe('/a/b/agenthub');
   });
 
   it('project line shows parent-disambig label for COMMON_LEAF cwd', () => {
     render(
       <SessionList
-        sessions={[mkSession({ id: 's', cwd: '/a/b/agent-viz/src' })]}
+        sessions={[mkSession({ id: 's', cwd: '/a/b/agenthub/src' })]}
         selectedId={null}
         onSelect={() => {}}
       />,
     );
     const project = screen.getByTestId('session-row-project');
-    expect(project.textContent).toBe('agent-viz/src');
+    expect(project.textContent).toBe('agenthub/src');
     expect(project.getAttribute('data-project-source')).toBe('parent-disambig');
   });
 
@@ -150,7 +150,7 @@ describe('SessionList — 3-line stacked layout (sidebar-title-project iter-1)',
         sessions={[
           mkSession({
             id: 's',
-            cwd: '/a/b/agent-viz',
+            cwd: '/a/b/agenthub',
             gitBranch: 'main',
             spanCount: 47,
           }),
@@ -168,11 +168,11 @@ describe('SessionList — 3-line stacked layout (sidebar-title-project iter-1)',
 
 describe('SessionList — title/project collision suppression (Bug-X2 fix)', () => {
   it('suppresses title to "(no preview)" when cwd-source title equals project label', () => {
-    // Plain cwd → title basename = "agent-viz", project basename = "agent-viz".
+    // Plain cwd → title basename = "agenthub", project basename = "agenthub".
     // No titleFor override → derived.source === 'cwd' → collision triggers.
     render(
       <SessionList
-        sessions={[mkSession({ id: 's', cwd: '/a/b/agent-viz' })]}
+        sessions={[mkSession({ id: 's', cwd: '/a/b/agenthub' })]}
         selectedId={null}
         onSelect={() => {}}
       />,
@@ -184,7 +184,7 @@ describe('SessionList — title/project collision suppression (Bug-X2 fix)', () 
   });
 
   it('does NOT suppress when titleFor returns a user-message-source title', () => {
-    const sessions = [mkSession({ id: 's', cwd: '/a/b/agent-viz' })];
+    const sessions = [mkSession({ id: 's', cwd: '/a/b/agenthub' })];
     render(
       <SessionList
         sessions={sessions}
@@ -210,10 +210,10 @@ describe('SessionList — title/project collision suppression (Bug-X2 fix)', () 
   });
 
   it('does NOT suppress when project label is disambig (different from cwd basename)', () => {
-    // cwd /a/b/agent-viz/src → title basename "src", project "agent-viz/src"
+    // cwd /a/b/agenthub/src → title basename "src", project "agenthub/src"
     render(
       <SessionList
-        sessions={[mkSession({ id: 's', cwd: '/a/b/agent-viz/src' })]}
+        sessions={[mkSession({ id: 's', cwd: '/a/b/agenthub/src' })]}
         selectedId={null}
         onSelect={() => {}}
       />,

@@ -66,7 +66,7 @@ subagent 已经在跑了" — the parent + children topology, not the prompt twi
 
 ## User & Use Case
 
-**Persona**: project owner / power Claude Code user dogfooding agent-viz on
+**Persona**: project owner / power Claude Code user dogfooding agenthub on
 his own real sessions. Has multiple Task subagents in flight (or just done)
 under a single main agent. Opens the Replay tab → clicks a session in the
 sidebar → expects the detail pane to be a live cockpit for that agent +

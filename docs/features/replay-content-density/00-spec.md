@@ -10,7 +10,7 @@ The Replay session-detail page now has all the right *containers* — `<MainAgen
 
 Side-by-side reality check (user's terminal vs. our app, 2026-05-06):
 
-| Pane | Terminal (Claude Code itself) | agent-viz |
+| Pane | Terminal (Claude Code itself) | agenthub |
 |---|---|---|
 | What is the parent agent doing? | `dev(Dev iter-4 contrast + max width)` / `Search(pattern: '--data-theme...', path: 'src/styles/tokens.css')` / `Read(src/styles/tokens.css)` / `Read(docs/features/inspector-agent-conversation/00-spec.md)` / `+13 more tool uses` / `Choreographing… 1m 4s · ↓ 1.3k tokens` | `SUBAGENT_DISPATCH → subagent` |
 | Which sub-agent is active? | the live tool stream above implicitly answers this | all 5 role cards show `—`, no active marker |
@@ -60,7 +60,7 @@ Issue 3 is the most acute — it breaks a feature shipped less than an hour befo
 
 ## User & Use Case
 
-**Persona**: agent-viz's primary user, dogfooding the harness in real time. Has a live Claude-Code session running with one main agent that has just dispatched 1+ Task subagents (typical mid-feature state during the harness pipeline).
+**Persona**: agenthub's primary user, dogfooding the harness in real time. Has a live Claude-Code session running with one main agent that has just dispatched 1+ Task subagents (typical mid-feature state during the harness pipeline).
 
 **Scenario**:
 1. User glances at the Replay page expecting to see, in <2 s, "Dev is currently doing `Read(src/styles/tokens.css)`".
@@ -149,7 +149,7 @@ QA must verify each on the **real shipped Tauri shell** (per the `feedback_real_
 - [ ] **AC17** When `childSessionId === undefined`, the body renders copy `"This sub-agent finished without a separate conversation log. Only the dispatch turn was recorded."` AND the dispatch row beneath it as a single transcript row.
 - [ ] **AC18** When the child session loaded but contains zero non-meta spans, the body renders copy `"This sub-agent has no recorded turns yet."` — distinct from AC17's copy.
 - [ ] **AC19** All three empty-state variants (AC16/17/18) are accompanied by a small mirror of the sub-agent's status badge (`STUCK` / `DONE` / `FAILED`), so the user knows why the transcript is empty in <1 s.
-- [ ] **AC20** Real-Tauri-shell screenshot (per memory `feedback_real_app_launch_qa`): launch the app on the user's actual `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/` corpus, click each of the 10 stuck cards observed in the original bug report; the inspector body must populate non-empty for each, with the appropriate fallback copy if the underlying log truly is empty.
+- [ ] **AC20** Real-Tauri-shell screenshot (per memory `feedback_real_app_launch_qa`): launch the app on the user's actual `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/` corpus, click each of the 10 stuck cards observed in the original bug report; the inspector body must populate non-empty for each, with the appropriate fallback copy if the underlying log truly is empty.
 
 ### Cross-cutting / regression guards
 

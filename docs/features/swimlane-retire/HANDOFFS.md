@@ -49,13 +49,13 @@ All deliverables done. Returning the standard PM summary block.
 
 **STATUS**: APPROVE
 
-**RECOMMENDED DECISION**: **A — Kill outright.** Delete `src/swimlane/` (16 files, ~2,400 LOC), remove ⌘2 binding from ModeTabs, reroute ⌘2 keybinding to ⌘3 Overview to preserve muscle memory, migrate `localStorage['agent-viz.mode']==='swimlane'` → `'replay'`. Keep Rust sidechain-join data-plane code (Overview/Flow/AgentDetail depend on it). Two-way door: resurrectable from git `e8a6295`.
+**RECOMMENDED DECISION**: **A — Kill outright.** Delete `src/swimlane/` (16 files, ~2,400 LOC), remove ⌘2 binding from ModeTabs, reroute ⌘2 keybinding to ⌘3 Overview to preserve muscle memory, migrate `localStorage['agenthub.mode']==='swimlane'` → `'replay'`. Keep Rust sidechain-join data-plane code (Overview/Flow/AgentDetail depend on it). Two-way door: resurrectable from git `e8a6295`.
 
-**SPEC**: `/Users/mengxionghan/workspace/agent-viz/docs/features/swimlane-retire/00-spec.md` (14 ACs, all real-Tauri-shell verified)
+**SPEC**: `/Users/mengxionghan/workspace/agenthub/docs/features/swimlane-retire/00-spec.md` (14 ACs, all real-Tauri-shell verified)
 
-**COMPETITORS**: `/Users/mengxionghan/workspace/agent-viz/docs/features/swimlane-retire/01-competitors.md` (5 competitors: LangSmith, Datadog APM, Temporal UI, Langfuse, agents-observe — none ship a multi-session aerial timeline; all converge on list + drill-down + topology)
+**COMPETITORS**: `/Users/mengxionghan/workspace/agenthub/docs/features/swimlane-retire/01-competitors.md` (5 competitors: LangSmith, Datadog APM, Temporal UI, Langfuse, agents-observe — none ship a multi-session aerial timeline; all converge on list + drill-down + topology)
 
-**OPEN QUESTIONS**: `/Users/mengxionghan/workspace/agent-viz/docs/features/swimlane-retire/OPEN-QUESTIONS.md` (3 Sev3, all non-blocking)
+**OPEN QUESTIONS**: `/Users/mengxionghan/workspace/agenthub/docs/features/swimlane-retire/OPEN-QUESTIONS.md` (3 Sev3, all non-blocking)
 
 **ROADMAP_UPDATED**: yes — `swimlane-live-view — v0.2 hero` block in Now struck through and marked RETIRED; new `swimlane-retire` Now/P0 v0.4.4 entry added; new `## Retired` section created with rationale + git-resurrection pointer; `## Recently added` log entry appended.
 

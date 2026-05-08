@@ -73,7 +73,7 @@ Same "Multi-worktree Mei" persona as the original swimlane spec, but today three
 
 Swimlane was the v0.2 hero when none of those existed. They all exist now.
 
-**Scenario after retirement:** Mei opens agent-viz. ⌘1 lands in Flow on the most-recent active session. ⌘3 shows live agent topology. ⌘2 routes to Overview (preserves muscle memory). Q-PERF-1 disappears.
+**Scenario after retirement:** Mei opens agenthub. ⌘1 lands in Flow on the most-recent active session. ⌘3 shows live agent topology. ⌘2 routes to Overview (preserves muscle memory). Q-PERF-1 disappears.
 
 
 ## Proposed Behavior
@@ -82,7 +82,7 @@ Swimlane was the v0.2 hero when none of those existed. They all exist now.
 
 1. **Tab strip (`ModeTabs.tsx`) loses the "Swimlane" button.** Only `Flow (⌘1)` and `Overview (⌘3)` remain. Display order: Flow, Overview.
 2. **⌘2 routes to Overview** — preserves muscle memory; no dead key. Tooltip on Overview tab reads `Overview (⌘2 / ⌘3)`.
-3. **Default mode persistence** — `localStorage['agent-viz.mode'] === 'swimlane'` is migrated to `'replay'` on next launch (one-time migration in App.tsx mode loader).
+3. **Default mode persistence** — `localStorage['agenthub.mode'] === 'swimlane'` is migrated to `'replay'` on next launch (one-time migration in App.tsx mode loader).
 4. **`?mode=swimlane` URL param** is honored as `?mode=replay` (silent redirect).
 5. **Footer / status chrome** unchanged.
 
@@ -114,7 +114,7 @@ Swimlane was the v0.2 hero when none of those existed. They all exist now.
 
 ### Migration / non-breakage
 
-- `localStorage['agent-viz.mode'] === 'swimlane'` → silently overwritten to `'replay'` on next read. No toast, no prompt.
+- `localStorage['agenthub.mode'] === 'swimlane'` → silently overwritten to `'replay'` on next read. No toast, no prompt.
 - URL `?mode=swimlane` → coerced to `'replay'`.
 - ⌘2 still does something (routes to Overview). No keyboard regression.
 
@@ -128,7 +128,7 @@ Swimlane was the v0.2 hero when none of those existed. They all exist now.
 3. **ModeTabs renders only `Flow` and `Overview` buttons.** Visual snapshot of the tab strip in the real Tauri shell shows two tabs.
 4. **⌘2 routes to Overview.** In the real Tauri shell, pressing ⌘2 from any starting mode lands on Overview (`data-testid="overview-island"` mounts).
 5. **⌘1 still routes to Flow, ⌘3 still routes to Overview** — no regression.
-6. **`localStorage` migration**: a fresh launch with `localStorage.setItem('agent-viz.mode', 'swimlane')` boots into Flow (`replay`); the localStorage value is rewritten to `'replay'` after first render.
+6. **`localStorage` migration**: a fresh launch with `localStorage.setItem('agenthub.mode', 'swimlane')` boots into Flow (`replay`); the localStorage value is rewritten to `'replay'` after first render.
 7. **URL `?mode=swimlane` boots Flow** — no white-screen, no console error, mode store equals `'replay'`.
 8. **No console error or warning** mentioning "swimlane", "Swimlane", or any removed identifier on cold launch in the real Tauri shell.
 9. **Tooltip on Overview tab reads `Overview (⌘2 / ⌘3)`** — verified by hovering in the real Tauri shell.

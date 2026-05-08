@@ -213,7 +213,7 @@ bun run build       ✓ 2426 modules
 
 **none.** The change reuses the existing `Selection` discriminator,
 adds one pure selector co-located with the others, and introduces no
-new persistence beyond the (already-present) `agent-viz.inspector.width`
+new persistence beyond the (already-present) `agenthub.inspector.width`
 key. The new `INSPECTOR_WIDTH_LIMITS` export is a code-level
 deduplication, not an architectural shift.
 
@@ -553,7 +553,7 @@ resolve against the locally-pinned dark values regardless of theme.
   `tests/inspector.contrast.test.tsx`; +26 from other recent additions
   that landed alongside).
 - `bun run tauri build` ✓ — bundled .app + .dmg.
-- Reinstalled `/Applications/agent-viz.app`, `xattr -cr`, `open`.
+- Reinstalled `/Applications/agenthub.app`, `xattr -cr`, `open`.
   User to verify visually that transcript body text now reads
   bright-white on the dark inspector regardless of light/dark theme.
 
@@ -633,7 +633,7 @@ is the default".)
 - `bun run typecheck` ✓
 - `bunx vitest run` ✓ **673 / 673** (was 671, +2 from iter-6 cases).
 - `bun run tauri build` ✓ — bundled .app + .dmg.
-- Reinstalled `/Applications/agent-viz.app`, `xattr -cr`, `open`. User to
+- Reinstalled `/Applications/agenthub.app`, `xattr -cr`, `open`. User to
   verify visually that USER rows now sit in a green-tinted band with a
   3 px left stripe, and the rest of the transcript is unchanged.
 

@@ -16,7 +16,7 @@ All 29 acceptance criteria verified through a combination of:
 - Real Tauri-shell screenshot showing the new SUB-AGENTS tabs in production
 
 One investigation finding (not a defect — see § Investigation Notes):
-during real-shell QA, two old `agent-viz.app` instances (one installed at
+during real-shell QA, two old `agenthub.app` instances (one installed at
 `/Applications/`, one mounted DMG, one stale release bundle) were
 auto-launching alongside the dev binary and rendering the OLD chip UI,
 which initially looked like a regression. After ejecting the DMG and
@@ -89,7 +89,7 @@ as follow-up housekeeping.
 **None blocking the ship.**
 
 Investigation finding (not a code defect):
-- **B-INV-1 (housekeeping)** Multiple stale `agent-viz` app instances coexist on the dev machine — `/Applications/agent-viz.app`, the release-bundle `target/release/bundle/macos/agent-viz.app`, and a mounted DMG `/Volumes/dmg.*/agent-viz.app`. macOS LaunchServices grabs whichever it considers canonical when the user clicks an `open -a` invocation, which can mask a fresh debug-binary build. Recommend: a `bun run dev:tauri` script that ejects DMGs + verifies no installed app first; or a `make clean-instances` target. Filed for Lead consideration as `dev-tooling-stale-app-instances`.
+- **B-INV-1 (housekeeping)** Multiple stale `agenthub` app instances coexist on the dev machine — `/Applications/agenthub.app`, the release-bundle `target/release/bundle/macos/agenthub.app`, and a mounted DMG `/Volumes/dmg.*/agenthub.app`. macOS LaunchServices grabs whichever it considers canonical when the user clicks an `open -a` invocation, which can mask a fresh debug-binary build. Recommend: a `bun run dev:tauri` script that ejects DMGs + verifies no installed app first; or a `make clean-instances` target. Filed for Lead consideration as `dev-tooling-stale-app-instances`.
 
 Open from Dev's known-limitations (already documented in `03-tech.md`):
 - **L1**: `RollupRecoveryNotice.tsx` lingers as orphan import (acknowledged; safe to delete in tidy-up PR).

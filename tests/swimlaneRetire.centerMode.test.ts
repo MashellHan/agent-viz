@@ -7,7 +7,7 @@
  *   1. The `CenterMode` union no longer includes `'swimlane'` — enforced
  *      via a compile-time `Equals<>` helper (TypeScript will fail typecheck
  *      if anyone re-adds it).
- *   2. Both URL `?mode=swimlane` and `localStorage['agent-viz.mode'] ===
+ *   2. Both URL `?mode=swimlane` and `localStorage['agenthub.mode'] ===
  *      'swimlane'` resolve to `'overview'` through `hydrateCenterMode`
  *      (already covered in the sibling file but re-asserted here so a
  *      future refactor that splits the selector still gets the AC6/AC7
@@ -53,9 +53,9 @@ describe('swimlane-retire — CenterMode contract', () => {
   });
 
   it('localStorage "swimlane" silently resolves to "overview" AND is rewritten (AC6)', () => {
-    const storage = memStorage({ 'agent-viz.mode': 'swimlane' });
+    const storage = memStorage({ 'agenthub.mode': 'swimlane' });
     expect(hydrateCenterMode({ urlMode: null, storage })).toBe('overview');
-    expect(storage.map.get('agent-viz.mode')).toBe('overview');
+    expect(storage.map.get('agenthub.mode')).toBe('overview');
   });
 });
 

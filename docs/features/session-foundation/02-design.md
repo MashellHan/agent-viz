@@ -1,6 +1,6 @@
 # session-foundation — Design
 
-> Designer, iteration 1. References: `00-spec.md`, `01-competitors.md`, `OPEN-QUESTIONS.md`, `/Users/mengxionghan/workspace/agent-viz/docs/DESIGN-SYSTEM.md`.
+> Designer, iteration 1. References: `00-spec.md`, `01-competitors.md`, `OPEN-QUESTIONS.md`, `/Users/mengxionghan/workspace/agenthub/docs/DESIGN-SYSTEM.md`.
 
 ---
 
@@ -23,7 +23,7 @@ We are explicitly **not** building swimlanes, graphs, or any temporal visualizat
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────────────┐
-│  ◉ ◉ ◉   agent-viz                                                  ⌘R rescan   ⌘⇧D theme    │  ← 28px traffic-light bar (transparent, vibrancy)
+│  ◉ ◉ ◉   agenthub                                                  ⌘R rescan   ⌘⇧D theme    │  ← 28px traffic-light bar (transparent, vibrancy)
 ├──────────────────────────────┬───────────────────────────────────────────────────────────────┤
 │  Sessions          12 ●live  │  jq-rewrite-worktree                                          │  ← right pane header
 │  ┌────────────────────────┐  │  ~/code/jq-rewrite  ·  branch: feat/jq-v2  ·  ●LIVE  ·  328 spans
@@ -36,8 +36,8 @@ We are explicitly **not** building swimlanes, graphs, or any temporal visualizat
 │  328 spans · 0:03 ago        │     "Refactor the jq lexer to be allocation-free."            │
 │  ────────────────────────    │                                                               │
 │  ● LIVE                      │  ▣ 14:02:14   ASSISTANT TEXT                                  │
-│  agent-viz                   │     "I'll start by reading the existing lexer..."             │
-│  ~/work/agent-viz·main       │                                                               │
+│  agenthub                   │     "I'll start by reading the existing lexer..."             │
+│  ~/work/agenthub·main       │                                                               │
 │  47 spans · 0:11 ago         │  ◇ 14:02:14   ASSISTANT THINKING (collapsed, 1.2k chars)      │
 │  ────────────────────────    │                                                               │
 │  ● IDLE                      │  📄 14:02:15   FILE READ   src/lexer.rs   1–400 (3.2 KB)      │
@@ -124,7 +124,7 @@ We are explicitly **not** building swimlanes, graphs, or any temporal visualizat
 
 ### S8. Ended badge tooltip (Q3, honest)
 - The `ENDED` badge has a small `info` glyph appended (`ⓘ`).
-- Hover tooltip: "No writes for 2 days. agent-viz infers ended from file inactivity (>60min). Until v0.5 we cannot read Claude Code's `SessionEnd` directly, so this is a heuristic — the session may resume."
+- Hover tooltip: "No writes for 2 days. agenthub infers ended from file inactivity (>60min). Until v0.5 we cannot read Claude Code's `SessionEnd` directly, so this is a heuristic — the session may resume."
 - This honesty matters because users will rely on this badge to decide whether to reopen a worktree.
 
 ### S9. Waiting-for-approval badge

@@ -65,7 +65,7 @@ No drift detected. The two layers added in iter-2 (Layer 4 content-equality, Lay
 
 ## Architecture impact
 
-- Adds one new on-disk surface owned by us: `.claude/agent-viz-state/dispatches.jsonl`. Schema is documented in the hook header and `load_dispatch_table` parses defensively. No new IPC commands (Q-DEV-3 piggyback decision is correct — keeps the data plane single-flow).
+- Adds one new on-disk surface owned by us: `.claude/agenthub-state/dispatches.jsonl`. Schema is documented in the hook header and `load_dispatch_table` parses defensively. No new IPC commands (Q-DEV-3 piggyback decision is correct — keeps the data plane single-flow).
 - `resolve_subagent_links` is new logic mounted inside `ingest_file` under the same write lock. Atomicity is preserved.
 - The parser/model now carries `tool_use_id` on `SubagentDispatch`. Wire-shape is backward compat (`skip_serializing_if`).
 - Worth noting in `ARCHITECTURE.md` (Lead's job): a new "Layer 1–5 join cascade" concept now lives in `session_index.rs`. Future features that touch sub-agent resolution should extend the cascade rather than re-implementing.

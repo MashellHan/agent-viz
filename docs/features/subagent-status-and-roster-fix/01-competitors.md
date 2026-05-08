@@ -178,7 +178,7 @@ on the more-opinionated side of this market.
 
 ## Comparison table
 
-| Capability | Phoenix | LangSmith | Langfuse | Braintrust | **agent-viz (post-fix)** |
+| Capability | Phoenix | LangSmith | Langfuse | Braintrust | **agenthub (post-fix)** |
 |---|---|---|---|---|---|
 | Explicit per-span status (success/fail) | ✅ OTel OK/ERROR/UNSET | ✅ running/success/error | ✅ DEBUG/DEFAULT/WARNING/ERROR | ✅ OTel OK/ERROR | ✅ done/failed/active/stuck/idle |
 | First-class "in-flight" state | ❌ (UNSET overloaded) | ✅ `running` | ⚠️ via level | ❌ | ✅ `active` |

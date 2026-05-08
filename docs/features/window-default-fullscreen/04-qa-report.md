@@ -18,7 +18,7 @@
 | AC6  | 1440 px → inspector = 605 (just above floor) | `tests/e2e/window-default-fullscreen.spec.ts:110` asserts 601 ≤ w ≤ 609 | **PASS** |
 | AC7  | 2560 px → inspector = 1075 | `tests/e2e/window-default-fullscreen.spec.ts:124` asserts 1071 ≤ w ≤ 1079 | **PASS** |
 | AC8  | 5120 px → inspector = 1100 (ceiling) | `tests/e2e/window-default-fullscreen.spec.ts:138` asserts w === 1100 | **PASS** |
-| AC9  | Pre-existing localStorage value wins | `tests/e2e/window-default-fullscreen.spec.ts:163` seeds `agent-viz.inspector.width=720` then asserts inspector width === 720 (vs proportional 806 at 1920) | **PASS** |
+| AC9  | Pre-existing localStorage value wins | `tests/e2e/window-default-fullscreen.spec.ts:163` seeds `agenthub.inspector.width=720` then asserts inspector width === 720 (vs proportional 806 at 1920) | **PASS** |
 | AC10 | `tauri.conf.json` minWidth = 1280, minHeight = 700 | (a) `:79` reads JSON; (b) Real Tauri-shell: tried to resize window to 800×700 via AppleScript — OS clamped to 1280×700 → `hero-tauri-3-min-clamp-1280x700.png` | **PASS** (Designer override of PM's 1100 → 1280 confirmed shipped) |
 | AC11 | Sidebar `.left-pane` ≥ 200 px (iter-1: fixed 240) | Web-shell: `:184` asserts `--sidebar-w === 240px`; `:193` asserts `.left-pane` width = 240 at viewports 1440/1920/2400. Real-Tauri-shell: `hero-tauri-1` and `hero-tauri-3` visually show 240-px sidebar holding even at min-window | **PASS** |
 | AC12 | Middle column min 480 px enforced | CSS `grid-template-columns: var(--sidebar-w) minmax(480px, 1fr) auto` reviewed in `src/App.css:31`. At 1280 min-window: 1280 − 240 − 560 = 480 px (exactly at floor). Visible in `hero-tauri-3` | PASS (CSS-static; no runtime test added since CSS spec is the contract) |
@@ -31,7 +31,7 @@
 | AC19 | Launch+resize video | `videos/launch-and-resize.webm` — web-shell flow: load → drag inspector → narrow viewport. Real-Tauri-shell video deferred (see "NOT verified") | **PARTIAL** (web-shell only; rationale below) |
 | AC20 | Inspector resize behavior preserved | `inspector-agent-conversation.spec.ts` 19/19 PASS (AC1–AC8 covered: 8-px hit zone, default, clamp, keyboard, dblclick reset) | **PASS** |
 | AC21 | No new IPC | `grep -r "tauri::command" src-tauri/src/` count unchanged (Dev confirmed in 03-tech.md "No Rust code change") | **PASS** |
-| AC22 | No new localStorage keys | `tests/e2e/window-default-fullscreen.spec.ts:239` snapshots all `localStorage` keys after a resize → all under `agent-viz.*`; `agent-viz.inspector.width` present; `git diff` confirms zero new keys added by this feature | **PASS** |
+| AC22 | No new localStorage keys | `tests/e2e/window-default-fullscreen.spec.ts:239` snapshots all `localStorage` keys after a resize → all under `agenthub.*`; `agenthub.inspector.width` present; `git diff` confirms zero new keys added by this feature | **PASS** |
 
 ---
 
@@ -128,7 +128,7 @@ font-rendering flake.
 
 ## Edge Cases Verified
 
-- **localStorage precedence** — pre-existing `agent-viz.inspector.width = 720`
+- **localStorage precedence** — pre-existing `agenthub.inspector.width = 720`
   overrides the proportional default (AC9). Verified in
   `window-default-fullscreen.spec.ts:163`.
 - **Floor clamp** — at availWidth = 1280, `0.42 × 1280 = 538 → clamps up to 560`.

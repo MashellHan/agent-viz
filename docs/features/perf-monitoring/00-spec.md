@@ -63,7 +63,7 @@ in iter-1 — see "Out of scope").
 
 ## 3. User & Use Case
 
-**Primary persona:** the user himself, dogfooding agent-viz on a 776-session /
+**Primary persona:** the user himself, dogfooding agenthub on a 776-session /
 394 MB corpus. Today he switches sessions and feels lag; he can't tell whether
 it's IPC, parsing, React commit, or layout. After iter-1, he opens
 `?perf=hud`, switches a session, and sees: `hydrate: ipc=420ms parse=180ms
@@ -75,7 +75,7 @@ because someone added a `JSON.parse` in the hot loop, the build fails with a
 diff against the committed budget. Dev is forced to either justify the budget
 bump (with a PR comment) or fix the regression.
 
-**Tertiary (future) persona:** an external user filing a "agent-viz feels slow
+**Tertiary (future) persona:** an external user filing a "agenthub feels slow
 on my 1500-session corpus" issue. They run the app with `?perf=hud&export=json`,
 copy the JSON, paste it into the issue. Dev has actionable data without a
 remote-debug session. (This is iter-2 territory; iter-1 surfaces the data,
@@ -225,7 +225,7 @@ budget edit unless the PR description contains `[perf-budget-bump]`.
   2026-04-28 covering the always-on / on-demand / CI-guard split and the
   dev-profiling Cargo feature.
 - [ ] AC21. The QA bar codified in
-  `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/feedback_real_app_launch_qa.md`
+  `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/feedback_real_app_launch_qa.md`
   applies: PerfHud is screenshotted from a real Tauri-shell launch (not
   jsdom) on the user's actual ~/.claude/projects/ corpus. ≥ 3 screenshots:
   cold-start frame, post-hydrate frame, mid-mode-switch frame.
@@ -261,7 +261,7 @@ parallelism doesn't interfere with timing.
 - **Memory profiling.** This iter is wall-clock only. Heap profiling tracked
   as a future feature; CodSpeed's Memory Instrument is the reference if/when
   we tackle it.
-- **Network profiling.** No network in agent-viz; the entire data plane is
+- **Network profiling.** No network in agenthub; the entire data plane is
   local fs + IPC.
 - **Bundle-size budgets.** Separate concern; will live in a future
   `bundle-size-guard` feature using `vite-bundle-visualizer` + a budget
@@ -285,7 +285,7 @@ Tracked in detail in `OPEN-QUESTIONS.md`. Highlights:
   use a deliberately bare aesthetic to signal "dev-only"? PM recommends
   bare (8 px monospace, semi-transparent black background); Designer to
   confirm in `02-design.md`.
-- **Q-DEV-3:** Tracy port collision in dev: if multiple agent-viz dev
+- **Q-DEV-3:** Tracy port collision in dev: if multiple agenthub dev
   instances run simultaneously, only one binds the Tracy port. Acceptable?
   PM: yes, document in README and move on.
 

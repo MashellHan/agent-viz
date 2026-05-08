@@ -430,7 +430,7 @@ The Inspector row is the **second adoption** of this pattern (after `CurrentActi
 ```
 
 STATUS: DONE
-DESIGN: /Users/mengxionghan/workspace/agent-viz/docs/features/inspector-row-detail/02-design.md
+DESIGN: /Users/mengxionghan/workspace/agenthub/docs/features/inspector-row-detail/02-design.md
 DESIGN_SYSTEM_UPDATED: no
 OPEN_QS_FOR_DEV: Q-DEV-FORMATTER-LOCATION, Q-DEV-SAFE-STRINGIFY, Q-DEV-CWD-PROP, Q-DEV-LEGACY-CSS-CLEANUP, Q-DEV-VALUE-CAP
 SUMMARY: Per-kind boolean (mono for path/cmd/kv, sans for prose) on line 2 with single-line CSS ellipsis + native `title=` hover; metaLine line 3 always renders when non-null; tool_other uses priority-key list (command/pattern/query/path/...) with `key:value` split; reuses existing DESIGN-SYSTEM Terminal-style action line pattern, zero new tokens; USER row + EmptyStates + auto-scroll byte-identical (regression-guarded).

@@ -65,23 +65,23 @@ test.describe('sidebar-title-project: row anatomy', () => {
     expect(projectStyle.color).not.toBe(metaStyle.color);
   });
 
-  test('AC-8/AC-15: basename source label for /workspace/agent-viz', async ({ page }) => {
+  test('AC-8/AC-15: basename source label for /workspace/agenthub', async ({ page }) => {
     await page.goto('/');
     const project = page.getByTestId('session-row-project').first();
-    await expect(project).toHaveText('agent-viz');
+    await expect(project).toHaveText('agenthub');
     await expect(project).toHaveAttribute('data-project-source', 'basename');
-    await expect(project).toHaveAttribute('title', '/Users/mengxionghan/workspace/agent-viz');
+    await expect(project).toHaveAttribute('title', '/Users/mengxionghan/workspace/agenthub');
   });
 
-  test('AC-10/AC-14: parent-disambig label for /workspace/agent-viz/src', async ({ page }) => {
+  test('AC-10/AC-14: parent-disambig label for /workspace/agenthub/src', async ({ page }) => {
     await page.goto('/');
     const disambigRow = page.getByTestId('session-row').filter({
       has: page.locator('[data-project-source="parent-disambig"]'),
     });
     await expect(disambigRow).toHaveCount(1);
     const project = disambigRow.getByTestId('session-row-project');
-    await expect(project).toHaveText('agent-viz/src');
-    await expect(project).toHaveAttribute('title', '/Users/mengxionghan/workspace/agent-viz/src');
+    await expect(project).toHaveText('agenthub/src');
+    await expect(project).toHaveAttribute('title', '/Users/mengxionghan/workspace/agenthub/src');
   });
 
   test('AC-13: missing-cwd label is "(no project)" italic + tertiary', async ({ page }) => {

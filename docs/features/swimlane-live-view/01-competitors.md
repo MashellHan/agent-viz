@@ -10,7 +10,7 @@
 
 ## Competitor matrix
 
-| Capability \\ Competitor | **agents-observe** (P2) | **Datadog APM** | **Inngest** | **Helicone** | **Langfuse** | **Phoenix (Arize)** | **Traceloop / OpenLLMetry** | **agent-viz (us)** |
+| Capability \\ Competitor | **agents-observe** (P2) | **Datadog APM** | **Inngest** | **Helicone** | **Langfuse** | **Phoenix (Arize)** | **Traceloop / OpenLLMetry** | **agenthub (us)** |
 |---|---|---|---|---|---|---|---|---|
 | Visual idiom | swimlane (dot-flow) | flame chart + waterfall | per-run vertical timeline | tree (path-prefix) | session-grouped trace tree | nested span tree (vague) | nested OTel span tree | **swimlane (typed dot-flow)** |
 | Time axis | span-index (1 tick/event) | wall-clock | wall-clock | n/a | n/a | n/a | n/a | **wall-clock + elastic-gap toggle** |

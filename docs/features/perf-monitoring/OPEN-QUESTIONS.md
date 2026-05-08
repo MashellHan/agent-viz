@@ -6,7 +6,7 @@
 ## Q-DEV-1 — Vitest harness: real Rust binary or TS port?
 
 The regression guard needs to call into the parser. Two options:
-- **A:** Spawn the real `agent-viz` Rust binary in a `child_process`,
+- **A:** Spawn the real `agenthub` Rust binary in a `child_process`,
   feed it the synthesized fixture path, parse stdout. True end-to-end
   timing. Adds a cargo build step to CI (~30 s).
 - **B:** Reimplement the parser hot loop in TS, run inside Vitest

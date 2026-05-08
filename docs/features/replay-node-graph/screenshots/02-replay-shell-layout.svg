@@ -24,13 +24,13 @@
     <rect x="20" y="64" width="240" height="56" fill="#E5F0FF"/>
     <rect x="20" y="64" width="2" height="56" class="accent"/>
     <text x="36" y="86">refactor-useEffect-chain</text>
-    <text x="36" y="104" class="lbl">claude-code · agent-viz · main · 8m ago</text>
+    <text x="36" y="104" class="lbl">claude-code · agenthub · main · 8m ago</text>
     <text x="36" y="142">swimlane-tdd-pass</text>
-    <text x="36" y="160" class="lbl">claude-code · agent-viz · 22m ago</text>
+    <text x="36" y="160" class="lbl">claude-code · agenthub · 22m ago</text>
     <text x="36" y="198">parser-sidechain-join</text>
-    <text x="36" y="216" class="lbl">claude-code · agent-viz · 1h ago</text>
+    <text x="36" y="216" class="lbl">claude-code · agenthub · 1h ago</text>
     <text x="36" y="254">node-graph-design</text>
-    <text x="36" y="272" class="lbl">claude-code · agent-viz · 3h ago</text>
+    <text x="36" y="272" class="lbl">claude-code · agenthub · 3h ago</text>
   </g>
   <text x="36" y="836" class="lbl">…</text>
 

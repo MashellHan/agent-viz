@@ -16,7 +16,7 @@
   Date.now = function () { return now; };
 
   var parentId = 'aaaaaaaa-1111-1111-1111-aaaaaaaaaaaa';
-  var workspace = '/Users/mengxionghan/workspace/agent-viz';
+  var workspace = '/Users/mengxionghan/workspace/agenthub';
   var sessions = [
     {
       id: parentId,
@@ -27,7 +27,7 @@
       lastActivityAt: now - 4000,
       spanCount: 12,
       unparsedCount: 0,
-      filePath: '/Users/mengxionghan/.claude/projects/agent-viz/' + parentId + '.jsonl',
+      filePath: '/Users/mengxionghan/.claude/projects/agenthub/' + parentId + '.jsonl',
       jsonlVersion: '2.1.89',
     },
   ];

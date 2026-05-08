@@ -118,7 +118,7 @@
 
 ## Risks for QA
 - Sub-lane visibility on real corpus — see deferred. Logic is tested; visible only when a session inlines `isSidechain` spans after a `subagent_dispatch`. Validate by feeding a fixture jsonl with both types.
-- ⌘E may conflict with macOS Finder's eject in some focus states. We `preventDefault` but the keystroke still leaves a ghost overlay if the agent-viz window is not actually frontmost.
+- ⌘E may conflict with macOS Finder's eject in some focus states. We `preventDefault` but the keystroke still leaves a ghost overlay if the agenthub window is not actually frontmost.
 - Burst popover uses fixed positioning — if window width shrinks below ~600px the panel may render off-screen; deferred clamp work.
 
 ---

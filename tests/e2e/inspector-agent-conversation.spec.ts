@@ -110,7 +110,7 @@ test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => 
     await page.goto('/');
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
     await page.evaluate(() => {
-      window.localStorage.setItem('agent-viz.inspector.width', '720');
+      window.localStorage.setItem('agenthub.inspector.width', '720');
     });
     await page.reload();
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
@@ -121,11 +121,11 @@ test.describe('inspector-agent-conversation — resize handle (AC1-AC8)', () => 
     await page.setViewportSize({ width: 2000, height: 900 });
     await page.goto('/');
     await expect(page.getByTestId('agent-detail')).toBeVisible({ timeout: 5000 });
-    await page.evaluate(() => window.localStorage.setItem('agent-viz.inspector.width', '99'));
+    await page.evaluate(() => window.localStorage.setItem('agenthub.inspector.width', '99'));
     await page.reload();
     await expect(page.getByTestId('inspector')).toBeVisible();
     await expectWidth(page, 320);
-    await page.evaluate(() => window.localStorage.setItem('agent-viz.inspector.width', '5000'));
+    await page.evaluate(() => window.localStorage.setItem('agenthub.inspector.width', '5000'));
     await page.reload();
     await expect(page.getByTestId('inspector')).toBeVisible();
     await expectWidth(page, 1600);

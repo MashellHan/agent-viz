@@ -51,7 +51,7 @@ going?" affordance inside Replay. As-is it actively misdirects.
 ## User & Use Case
 
 **Persona**: power user / engineering lead reviewing their own
-agent-viz session at end of day, asking three concrete questions:
+agenthub session at end of day, asking three concrete questions:
 
 1. "Did this run cost $5 or $200?"
 2. "Was the parent thread reasonable but a sub-agent ran amok?"

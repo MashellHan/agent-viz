@@ -19,8 +19,8 @@ RESP=$(echo "$INPUT" | jq -r '.response // .content // .result // .output // ""'
 [ -z "$RESP" ] && RESP="(empty — subagent returned no text)"
 
 # Find the most-recently-modified feature folder; that's our best guess for the active feature.
-# Lead can override by setting AGENT_VIZ_ACTIVE_FEATURE env var.
-SLUG="${AGENT_VIZ_ACTIVE_FEATURE:-}"
+# Lead can override by setting AGENTHUB_ACTIVE_FEATURE env var.
+SLUG="${AGENTHUB_ACTIVE_FEATURE:-}"
 if [ -z "$SLUG" ]; then
   SLUG=$(ls -t "$REPO/docs/features/" 2>/dev/null | grep -v '^_template$' | head -1)
 fi

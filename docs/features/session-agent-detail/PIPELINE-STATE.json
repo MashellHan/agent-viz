@@ -159,7 +159,7 @@
       "shipped_at": "2026-04-28T22:45:00Z",
       "commit_sha": "f4ca672a5065e08aa8694bbb10f97824a5b7f4a2",
       "obsidian_digest": "/Users/mengxionghan/workspace/Private/docs/Projects/Agent-Viz/shipped/2026-04/session-agent-detail.md",
-      "milestone_entry": "/Users/mengxionghan/workspace/agent-viz/docs/milestones/2026-04-28.md",
+      "milestone_entry": "/Users/mengxionghan/workspace/agenthub/docs/milestones/2026-04-28.md",
       "qa_verdict": "PASS_WITH_NOTES",
       "reviewer_verdict": "APPROVE_WITH_NITS",
       "ac_tally": "33 verified / 4 partial / 0 fail / 5 not-exercised of 47",

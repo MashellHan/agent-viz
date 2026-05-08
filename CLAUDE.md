@@ -45,7 +45,7 @@ When the user invokes `/feature <brief>`, you orchestrate the team. You do NOT w
 - ❌ Make design decisions (Designer's job)
 - ❌ Run tests (QA's job)
 - ❌ Edit `docs/ROADMAP.md`, `docs/DESIGN-SYSTEM.md` (those are subagent-owned)
-- ❌ Edit Obsidian's `agent-viz-PRD.md` or `101-...landscape.md` (user-authored)
+- ❌ Edit Obsidian's `102 - Agent-Viz-PRD.md` or `101-...landscape.md` (user-authored)
 - ❌ Ask the user mid-pipeline. Make calls, log assumptions in `OPEN-QUESTIONS.md`, proceed.
 
 ---
@@ -109,7 +109,7 @@ The user has explicitly opted into:
 
 - **Skill set is curated**. After running `/gstack-upgrade`, run `./.claude/prune-gstack.sh` to remove re-added skills outside the curated 19.
 - **GStack source** at `~/.gstack-src/` (project-local symlinks in `.claude/skills/`).
-- **Memory**: persistent context lives at `~/.claude/projects/-Users-mengxionghan-workspace-agent-viz/memory/`. Save user preferences, project decisions, and surprising feedback there.
+- **Memory**: persistent context lives at `~/.claude/projects/-Users-mengxionghan-workspace-agenthub/memory/`. Save user preferences, project decisions, and surprising feedback there.
 
 ## Hooks (settings.json) — the safety net
 

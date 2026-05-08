@@ -27,11 +27,11 @@
   function sess(spanCount, lastActivityOffset) {
     return {
       id: parentId, source: 'claude-code',
-      cwd: '/Users/dev/workspace/agent-viz', gitBranch: 'main',
+      cwd: '/Users/dev/workspace/agenthub', gitBranch: 'main',
       startedAt: now - 8 * 60000,
       lastActivityAt: now - (lastActivityOffset == null ? 5000 : lastActivityOffset),
       spanCount: spanCount, unparsedCount: 0,
-      filePath: '/Users/dev/.claude/projects/agent-viz/' + parentId + '.jsonl',
+      filePath: '/Users/dev/.claude/projects/agenthub/' + parentId + '.jsonl',
       jsonlVersion: '2.1.89',
     };
   }

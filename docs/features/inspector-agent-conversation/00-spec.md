@@ -18,7 +18,7 @@ that, together, neutralize a panel that should be the page's secondary hero.
 `src/inspector/Inspector.tsx` mounts a 4 px-wide drag handle
 (`.inspector-resize`) at `left:-2px` of an `aside` whose width is driven by
 `useReplayStore.inspectorWidth` (default **480 px**, min 320, max 900,
-persisted at `agent-viz.inspector.width`). The handle math is correct for a
+persisted at `agenthub.inspector.width`). The handle math is correct for a
 right-anchored panel (`delta = startX - clientX`). But two things kill it on
 the user's actual Tauri window:
 
@@ -86,7 +86,7 @@ The user explicitly asks: "要标注一下是主 agent 还是 sub agent". Today
 
 ## User & Use Case
 
-**Persona.** Solo developer running the agent-viz harness against a real
+**Persona.** Solo developer running the agenthub harness against a real
 Claude Code session with a main agent + N Task sub-agents. macOS Tauri
 window at 1440-2560 px wide. Mouse user. Has the Replay tab open and just
 clicked one of nine sub-agent cards in the rollup.
@@ -121,7 +121,7 @@ widens, width persists to next launch.
    raised from 900 → 1100 (iter-1) → **1600** (iter-4, user feedback
    "panel 更宽一点") to accommodate large displays.
 5. Width continues to persist to `localStorage` under
-   `agent-viz.inspector.width` (keep existing key, no migration needed).
+   `agenthub.inspector.width` (keep existing key, no migration needed).
 6. Double-click on the handle resets to the new 560 px default.
 
 ### B2 — Selection wiring (the missing plumbing)

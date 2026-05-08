@@ -46,7 +46,7 @@ function uniqueMark(name: string, suffix: string): string {
   // performance.mark names are global; salt with a monotonic counter so
   // repeated calls in the same tick don't conflict.
   seq = (seq + 1) | 0;
-  return `agent-viz:${name}:${suffix}:${seq}`;
+  return `agenthub:${name}:${suffix}:${seq}`;
 }
 
 export function recordPhaseSync<T>(name: string, fn: () => T): T {
@@ -59,7 +59,7 @@ export function recordPhaseSync<T>(name: string, fn: () => T): T {
   } finally {
     const t1 = nowMs();
     safeMark(endMark);
-    safeMeasure(`agent-viz:${name}`, startMark, endMark);
+    safeMeasure(`agenthub:${name}`, startMark, endMark);
     perfStore.push(name, t1 - t0, 'ts');
   }
 }
@@ -74,7 +74,7 @@ export async function recordPhase<T>(name: string, fn: () => Promise<T> | T): Pr
   } finally {
     const t1 = nowMs();
     safeMark(endMark);
-    safeMeasure(`agent-viz:${name}`, startMark, endMark);
+    safeMeasure(`agenthub:${name}`, startMark, endMark);
     perfStore.push(name, t1 - t0, 'ts');
   }
 }

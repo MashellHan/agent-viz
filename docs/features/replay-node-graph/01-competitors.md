@@ -126,7 +126,7 @@ the original brief that this analysis corrects. We do not beat them on
 | Search inside session | Filter by agent / event type, no full-text inside payloads | Full-text across 11 readable fields incl. inside `bash.stdout`, `mcp.result`, etc. |
 | Native desktop | Web — Docker / Node service | Tauri 2 native |
 
-Their strength is **live N-agent overview**, which is what the agent-viz v0.2
+Their strength is **live N-agent overview**, which is what the agenthub v0.2
 swimlane targets. They are the bar to beat in v0.2, **not** in v0.3 — for
 single-session replay they don't really compete.
 
@@ -229,7 +229,7 @@ SDKs. It does not understand Claude Code's session format at all.
 | Source | Requires routing LLM calls through Helicone proxy | Reads jsonl from disk, no proxy |
 | Sub-agent first-class | Path-string convention only | First-class kind + bracket UI |
 
-Helicone is built around the LLM-call-as-the-unit; agent-viz is built around
+Helicone is built around the LLM-call-as-the-unit; agenthub is built around
 the session-as-the-unit with typed actions. Different abstractions; we win on
 the Claude Code shape.
 
@@ -269,7 +269,7 @@ the Claude Code shape.
 Per WebFetch: the page describes session management hooks and session commands
 but does not document any replay or trace visualization features. claude-flow
 is an **orchestration / workflow** layer for Claude Code, not a viz tool. It
-does not compete with replay-node-graph; it would be a *consumer* of agent-viz
+does not compete with replay-node-graph; it would be a *consumer* of agenthub
 if anything.
 
 ---
@@ -279,7 +279,7 @@ if anything.
 Rows = capability. Columns = competitors and us. Legend: ✅ shipped well, 🟡
 partial, ❌ missing, — N/A.
 
-| Capability | trace-replay | agents-observe | Langfuse | Phoenix | Helicone | Braintrust | claude-flow | **agent-viz v0.3** |
+| Capability | trace-replay | agents-observe | Langfuse | Phoenix | Helicone | Braintrust | claude-flow | **agenthub v0.3** |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | Reads Claude Code jsonl directly | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ (different purpose) | ✅ |
 | Step / pause | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | — | ✅ |
@@ -306,7 +306,7 @@ partial, ❌ missing, — N/A.
 
 ## Differentiation — three sentences
 
-1. **agent-viz v0.3 replay is the only single-session deep replay that turns
+1. **agenthub v0.3 replay is the only single-session deep replay that turns
    Claude Code's typed-event vocabulary into the visual surface** — 19 first-class
    `AgentAction` kinds with per-kind drawer bodies (proper diff for `file_edit`,
    two-pane args/result for `mcp_tool_call`, bracket-tree expansion for
@@ -374,7 +374,7 @@ Re-fetched the three named references with a focus on (a) how they render node i
 
 ### Iter-3 takeaways
 
-| Capability | Agent Flow (patoles) | Datadog APM | Langfuse/LangSmith | agent-viz iter-2 (today) | agent-viz iter-3 (target) |
+| Capability | Agent Flow (patoles) | Datadog APM | Langfuse/LangSmith | agenthub iter-2 (today) | agenthub iter-3 (target) |
 |---|---|---|---|---|---|
 | Node interior shows icon + label + summary | ✅ | ✅ | ✅ (text rows) | ❌ (empty rects) | ✅ |
 | Per-kind color visible | ✅ | ✅ | n/a | ❌ (CSS-var bug) | ✅ |
@@ -385,4 +385,4 @@ Re-fetched the three named references with a focus on (a) how they render node i
 | Native desktop | ❌ (VSCode only) | ❌ (web) | ❌ (web) | ✅ Tauri | ✅ Tauri |
 | Typed-action depth (19 kinds) | ❌ | ❌ (HTTP-centric) | ⚠️ (generic) | ✅ (NodeBody iter-1) | ✅ |
 
-**Differentiation statement (iter-3)**: agent-viz is the only Claude-Code-native, real-desktop replay surface that combines (a) an animated topology canvas with proper iconified labeled colored nodes, (b) typed-action depth across all 19 AgentAction kinds, and (c) a *labeled, action-rich* Step Inspector panel that beats Agent Flow's untitled detail pane on discoverability. iter-2 forfeited (a) accidentally; iter-3 reclaims it and uses the panel-discoverability gap to leapfrog the field.
+**Differentiation statement (iter-3)**: agenthub is the only Claude-Code-native, real-desktop replay surface that combines (a) an animated topology canvas with proper iconified labeled colored nodes, (b) typed-action depth across all 19 AgentAction kinds, and (c) a *labeled, action-rich* Step Inspector panel that beats Agent Flow's untitled detail pane on discoverability. iter-2 forfeited (a) accidentally; iter-3 reclaims it and uses the panel-discoverability gap to leapfrog the field.

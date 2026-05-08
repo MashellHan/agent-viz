@@ -26,11 +26,11 @@
   function sess(o) {
     return Object.assign({
       id: parentId, source: 'claude-code',
-      cwd: '/Users/dev/workspace/agent-viz', gitBranch: 'main',
+      cwd: '/Users/dev/workspace/agenthub', gitBranch: 'main',
       startedAt: now - 25 * 60 * 60 * 1000, // default: 25h ago wall-clock
       lastActivityAt: now - 5000,
       spanCount: 0, unparsedCount: 0,
-      filePath: '/Users/dev/.claude/projects/agent-viz/' + parentId + '.jsonl',
+      filePath: '/Users/dev/.claude/projects/agenthub/' + parentId + '.jsonl',
       jsonlVersion: '2.1.89',
     }, o || {});
   }

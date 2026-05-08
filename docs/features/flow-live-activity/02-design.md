@@ -17,7 +17,7 @@
 | Q-DESIGN-2 | **Bottom rail** for files ticker (40% viewport height max, default 220px, drag-resizable). | Validated against 13″ MBA (1440×900 effective): main card 140px + 1 row of subagent tiles 188px + ruler 22px + ticker 220px + chrome ~120px = ~690px → fits with margin. Right-column would compress tile width below the 280px we need for the token meter. |
 | Q-DESIGN-3 | **Text-only** token meter (`42.1k → 8.3k`) + a thin context bar beneath. No sparkline. | PM hint accepted; sparkline lands with `insights-usage`. |
 | Q-DESIGN-4 | LIVE badge: existing `Badge` component, `live` variant — `--state-live` (`--success` green) dot + 1.5s pulse + the literal text `LIVE`. **Color-blind safety** comes from a 4px square `█` glyph that pulses in tandem (shape carries the channel; text is the third). PAUSED swaps the dot to a static `--gray-5` square + literal text `PAUSED · T-12s`. | Triples the channel: motion + shape + text. Passes the §6 contract. |
-| Q-DESIGN-5 | Exited-tile fade: 30s grace, last 5s ramps `opacity 1 → 0.4` linearly (not eased — eased curves draw the eye more). After 30s the tile collapses to a 24px "ended-strip" row at the bottom of the swimlane; click to re-expand for forensic inspection. Disable affordance: `⌘⇧E` toggles "freeze exited tiles" (persists in `localStorage['agent-viz.flow.freezeExited']`). | Linear fade is intentionally boring; the strip avoids deleting evidence. Discoverable via the `?` cheatsheet. |
+| Q-DESIGN-5 | Exited-tile fade: 30s grace, last 5s ramps `opacity 1 → 0.4` linearly (not eased — eased curves draw the eye more). After 30s the tile collapses to a 24px "ended-strip" row at the bottom of the swimlane; click to re-expand for forensic inspection. Disable affordance: `⌘⇧E` toggles "freeze exited tiles" (persists in `localStorage['agenthub.flow.freezeExited']`). | Linear fade is intentionally boring; the strip avoids deleting evidence. Discoverable via the `?` cheatsheet. |
 
 Additional resolved choices:
 - **+N-new chip**: `--accent` text on `--bg-panel`, 1px `--border-strong`, `--radius-pill`, 28px tall, label `+34 new ↩`. Sits 12px below the LIVE/PAUSED control. 200ms fade-in, holds 1.6s, 200ms fade-out (total 2s — matches AC10).
@@ -201,7 +201,7 @@ Extends `<FilesTouchedPanel>` (shipped in session-agent-detail) with a **live-wi
 - **Op-mix glyphs**: each row's op column shows `R E E E W` style — letters in the canonical kind color, sized by share of ops on that path (within `--type-micro` to `--type-meta` size range). Glyph row is computed from the count vector and capped at 8 visible glyphs (`+N` suffix beyond).
 - **Row click**: opens Inspector with `<FileTouchedBody>` (§ 5.3).
 - **Repaint budget**: `flow.live.files_ticker_repaint` p95 < 8ms — enforced via virtualization (`react-window`, same library used by `TimelineView`). Rows ≥ 50 always virtualize.
-- **Drag-resize handle**: 4px tall, `--gray-3`, full-width, between subagent swimlane and ticker header. Cursor `row-resize`. Persists height to `localStorage['agent-viz.flow.tickerHeight']`. Bounds: 120px (1 row + header) to `40vh`.
+- **Drag-resize handle**: 4px tall, `--gray-3`, full-width, between subagent swimlane and ticker header. Cursor `row-resize`. Persists height to `localStorage['agenthub.flow.tickerHeight']`. Bounds: 120px (1 row + header) to `40vh`.
 
 ---
 
@@ -401,7 +401,7 @@ Out-of-scope per spec (§ 6: "Rebuilding Replay from scratch."). Cosmetic-only c
 - Datadog Live Tail (`01-competitors.md` § B5) — borrowed wholesale for the LIVE / Pause / +N-new affordance language. Channel-multiplexed for color-blind safety beyond Datadog's color-only treatment.
 - macOS Activity Monitor (`01-competitors.md` § B6) — entity-per-tile + per-tile gauges + click-for-detail. Our context bar is the agent-domain analogue of CPU/memory bars.
 - Linear cycle view + Notion sidebar — fixed-width tile + bottom rail composition pattern (verified against published screenshots; no fetch needed for layout idea).
-- Shipped agent-viz precedents:
+- Shipped agenthub precedents:
   - `<MainAgentStrip>` (session-agent-detail) → extended into `<MainAgentLiveStrip>`.
   - `<FilesTouchedPanel>` (session-agent-detail) → extended via `mode="live"` prop.
   - `<ActivityMiniStrip>` (session-agent-detail) → conceptually superseded for the live cockpit by the per-tile model; the strip itself stays alive in session-agent-detail.

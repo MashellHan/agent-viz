@@ -68,7 +68,7 @@ failure mode `replay-content-density` closed for the left column.
 
 ## User & Use Case
 
-**Persona**: agent-viz dogfooder during a live Claude-Code session. Has just
+**Persona**: agenthub dogfooder during a live Claude-Code session. Has just
 clicked the main agent or a sub-agent card and is now looking at its
 conversation transcript in the right column.
 
@@ -179,7 +179,7 @@ data fields.
 
 1. AC1 — Given a `bash` span with `command = "bun run typecheck && bun test"`, the Inspector row's line 2 reads `bun run typecheck && bun test` (mono). `title` attribute equals the full command.
 2. AC2 — Given a `bash` span with `command = ""` and `description = "type-check the build"`, line 2 reads `type-check the build`.
-3. AC3 — Given a `file_edit` span with `filePath = "/Users/x/workspace/agent-viz/src/replay/store.ts"` and the session's `cwd` is `/Users/x/workspace/agent-viz`, line 2 reads `src/replay/store.ts` in mono. `title` shows the absolute path.
+3. AC3 — Given a `file_edit` span with `filePath = "/Users/x/workspace/agenthub/src/replay/store.ts"` and the session's `cwd` is `/Users/x/workspace/agenthub`, line 2 reads `src/replay/store.ts` in mono. `title` shows the absolute path.
 4. AC4 — Given a `file_read` span with `filePath` set + `offset = 100, limit = 50`, line 2 reads `<path> · offset 100 · limit 50`.
 5. AC5 — Given a `subagent_dispatch` span with `agentType = ""` and `prompt = "Refactor the inspector row formatter to be per-kind."`, line 2 reads `Refactor the inspector row formatter to be per-kind.` (regular). The literal word `subagent` MUST NOT appear.
 6. AC6 — Given a `subagent_dispatch` span with both `agentType = "dev"` and `prompt = "..."`, line 2 reads `dev: <prompt-clip-60>`.

@@ -421,7 +421,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   the screenshot, inspector default becomes
   `clamp(560, 0.42 × viewport, 1100)` computed once at first paint
   from `window.screen.availWidth` (no persistence change — pre-existing
-  `agent-viz.inspector.width` localStorage wins for users who already
+  `agenthub.inspector.width` localStorage wins for users who already
   resized); (3) min-widths spec'd at every layer — sidebar 200, middle
   480, inspector 320 (already in `inspector.css`), OS window
   1100×700 in `tauri.conf.json` (down from 1200×800 because the new
@@ -473,7 +473,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   workspace presets as 10× version)
 - **Stacks on**: `inspector-agent-conversation` (just shipped, commit
   `cbf4dd3`/`18b8189`). The pre-existing
-  `agent-viz.inspector.width` localStorage key + 8-px resize handle
+  `agenthub.inspector.width` localStorage key + 8-px resize handle
   + min/max clamp are all preserved. iter-1 only changes the
   *default value* and the *grid template* — every existing resize
   behavior is unchanged.
@@ -601,7 +601,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   1. **Bug 1**: implement `tool_result → subagent_return` in `parser.rs`
      (zero risk, all-public contracts).
   2. **Bug 2 primary**: add a hook-driven join table at
-     `.claude/agent-viz-state/dispatches.jsonl` written from the
+     `.claude/agenthub-state/dispatches.jsonl` written from the
      `SubagentStop` hook with `{tool_use_id, child_agent_id, agentType,
      status}` — schema we control.
   3. **Bug 2 fallback**: read `agent-*.meta.json` + `description`
@@ -623,7 +623,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   SubAgentRosterStrip.tsx` (lose hardcoded fallback to literal
   `"subagent"`), `src/replay/roleRoster.ts` (consume `list_agent_roles`
   output), new `.claude/hooks/persist-dispatch.sh` writing
-  `.claude/agent-viz-state/dispatches.jsonl`, settings.json wiring for
+  `.claude/agenthub-state/dispatches.jsonl`, settings.json wiring for
   the hook. No new IPC needed if join-table read piggybacks the parser
   pass; possibly one new Tauri command if the join table needs to be
   surfaced to the frontend separately.
@@ -955,7 +955,7 @@ The roadmap below sequences the PRD's feature catalog into shippable slices.
   `description` reverse-lookup). Layered fix recommended: (1) Rust
   emits `subagent_return` from `tool_result` (public contract, zero
   risk); (2) primary roster join via a new `SubagentStop`-hook-written
-  `.claude/agent-viz-state/dispatches.jsonl` (schema we control);
+  `.claude/agenthub-state/dispatches.jsonl` (schema we control);
   (3) fallback via `agent-*.meta.json` + `description` lookup
   (compatibility for historical sessions); (4) dynamic role list from
   existing `list_agent_roles` Tauri command (drop hardcoded 5-role

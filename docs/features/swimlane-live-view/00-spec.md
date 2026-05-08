@@ -47,7 +47,7 @@ tabs every 30 seconds to see who needs her.
 
 **Scenario in scope**:
 
-> Mei opens agent-viz. The window shows one horizontal lane per active session,
+> Mei opens agenthub. The window shows one horizontal lane per active session,
 > sorted with the most-recently-active on top. Each lane has a stream of small
 > dots flowing right-to-left across a wall-clock time axis (now on the right
 > edge). She sees:

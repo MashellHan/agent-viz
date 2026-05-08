@@ -2,7 +2,7 @@
 # SubagentStop hook (Layer 2 of subagent-status-and-roster-fix).
 #
 # Appends ONE jsonl record per sub-agent return to
-# `<repo>/.claude/agent-viz-state/dispatches.jsonl`. The Rust parser reads
+# `<repo>/.claude/agenthub-state/dispatches.jsonl`. The Rust parser reads
 # this table to fill `(tool_use_id) → (agentType, child_agent_id)` joins
 # that the raw Claude Code jsonl never carries on the dispatch line.
 #
@@ -41,12 +41,12 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 0
 fi
 
-OUT_DIR="$REPO/.claude/agent-viz-state"
+OUT_DIR="$REPO/.claude/agenthub-state"
 mkdir -p "$OUT_DIR" 2>/dev/null || true
 
 # Optional raw-payload debug log (one line per invocation). Useful to verify
 # the schema across CC versions without re-instrumenting the hook.
-if [ -n "${AGENT_VIZ_DEBUG_HOOK_PAYLOADS:-}" ]; then
+if [ -n "${AGENTHUB_DEBUG_HOOK_PAYLOADS:-}" ]; then
   printf '%s\n' "$INPUT" >> "$OUT_DIR/_raw_subagent_stop.jsonl" 2>/dev/null || true
 fi
 

@@ -19,7 +19,7 @@
 
 ## Feature comparison table
 
-| Capability | LangSmith | Datadog APM | Temporal UI | Langfuse | agents-observe | agent-viz **today** | agent-viz **after retire** |
+| Capability | LangSmith | Datadog APM | Temporal UI | Langfuse | agents-observe | agenthub **today** | agenthub **after retire** |
 |---|---|---|---|---|---|---|---|
 | Multi-entity list (sortable, filterable) | ✅ Trace List | ✅ Trace Explorer | ✅ Recent Workflows | ✅ Traces list | ✅ Session sidebar | ✅ Sidebar Active/Idle/Ended | ✅ unchanged |
 | Per-entity deep view (waterfall / flame / replay) | ✅ Trace view | ✅ 4 view modes | ✅ History view | ✅ Trace detail | ✅ Per-session swimlane | ✅ ⌘1 Flow + ScrubMap | ✅ unchanged |
@@ -34,7 +34,7 @@
 
 Five mature observability products converge on the **same shape**: List of entities + per-entity drill-down + (sometimes) a topology view. **Not one of them ships a multi-session aerial timeline.**
 
-The single product that does (agents-observe) is widely regarded as a structured-log viewer, not a triage surface — it's the comparison agent-viz was originally built to beat, not match.
+The single product that does (agents-observe) is widely regarded as a structured-log viewer, not a triage surface — it's the comparison agenthub was originally built to beat, not match.
 
 The convergence isn't accidental. The aerial timeline assumes the user wants to compare timing *across* sessions, but in real usage:
 
