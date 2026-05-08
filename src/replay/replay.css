@@ -1229,7 +1229,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-pill, 999px);
   background: color-mix(in srgb, var(--kind-subagent, #af52de) 22%, transparent);
-  color: #e9d5ff;
+  color: var(--text-primary);
   border: 1px solid color-mix(in srgb, var(--kind-subagent, #af52de) 60%, transparent);
   font-weight: 700;
   font-size: 11px;

@@ -1,4 +1,4 @@
-//! agent-viz Tauri backend.
+//! AgentHub Tauri backend.
 //!
 //! Architecture:
 //!   - `model`         — Session / Span / AgentAction (the canonical schema).
@@ -32,16 +32,35 @@ struct AppState {
 fn init_tracing() {
     use tracing_subscriber::prelude::*;
     let env_filter = tracing_subscriber::EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("agent_viz_lib=info,info"));
-    let fmt_layer = tracing_subscriber::fmt::layer().with_target(false);
+        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("agenthub_lib=info,info"));
+
+    let stderr_layer = tracing_subscriber::fmt::layer().with_target(false);
+
+    // PERFLOG: tee to /tmp/agent-viz-perf.log so measurements survive the
+    // macOS Tauri shell stdout/stderr → /dev/null redirect (dev mode forks
+    // the binary as a GUI app and detaches its stdio).
+    let file_layer = tracing_subscriber::fmt::layer()
+        .with_target(false)
+        .with_ansi(false)
+        .with_writer(|| {
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open("/tmp/agent-viz-perf.log")
+                .unwrap_or_else(|_| std::fs::File::create("/dev/null").unwrap())
+        });
 
     #[cfg(feature = "dev-profiling")]
     let registry = tracing_subscriber::registry()
         .with(env_filter)
-        .with(fmt_layer)
+        .with(stderr_layer)
+        .with(file_layer)
         .with(tracing_tracy::TracyLayer::default());
     #[cfg(not(feature = "dev-profiling"))]
-    let registry = tracing_subscriber::registry().with(env_filter).with(fmt_layer);
+    let registry = tracing_subscriber::registry()
+        .with(env_filter)
+        .with(stderr_layer)
+        .with(file_layer);
 
     let _ = registry.try_init();
 }
@@ -49,7 +68,14 @@ fn init_tracing() {
 #[tauri::command]
 #[tracing::instrument(skip_all, fields(name = "ipc.list_sessions"))]
 fn list_sessions(state: tauri::State<AppState>) -> Vec<Session> {
-    state.index.list_sessions()
+    let t0 = std::time::Instant::now();
+    let out = state.index.list_sessions();
+    perflog_write(&format!(
+        "list_sessions returned={} elapsed_ms={}",
+        out.len(),
+        t0.elapsed().as_millis()
+    ));
+    out
 }
 
 #[tauri::command]
@@ -59,7 +85,15 @@ fn get_session_spans(
     session_id: String,
     since: Option<i64>,
 ) -> Vec<Span> {
-    state.index.get_spans(&session_id, since)
+    let t0 = std::time::Instant::now();
+    let out = state.index.get_spans(&session_id, since);
+    perflog_write(&format!(
+        "get_session_spans sid={} spans={} elapsed_ms={}",
+        &session_id[..session_id.len().min(8)],
+        out.len(),
+        t0.elapsed().as_millis()
+    ));
+    out
 }
 
 /// Bounded tail-from-EOF read for the Flow live cockpit cold render
@@ -173,8 +207,49 @@ fn list_agent_roles() -> Vec<String> {
     out
 }
 
+/// PERFLOG bridge — frontend writes a single line to the shared log file.
+/// Lets us interleave TS-side timings with Rust tracing on one wall clock.
+#[tauri::command]
+fn perflog(msg: String) {
+    perflog_write(&format!("[FE] {msg}"));
+}
+
+/// Direct file appender that bypasses tracing. Used by everything we want
+/// to guarantee lands in /tmp/agent-viz-perf.log regardless of subscriber state.
+fn perflog_write(msg: &str) {
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("/tmp/agent-viz-perf.log")
+    {
+        let _ = writeln!(
+            f,
+            "[RS] {} {}",
+            chrono::Local::now().format("%H:%M:%S%.3f"),
+            msg
+        );
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // PERFLOG: bypass tracing entirely for the launch marker so we can verify
+    // the file path actually works before the subscriber is in play.
+    {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("/tmp/agent-viz-perf.log")
+        {
+            let _ = writeln!(
+                f,
+                "[RS] {} launch.run_called",
+                chrono::Local::now().format("%H:%M:%S%.3f")
+            );
+        }
+    }
     // perf-monitoring iter-1 (spec AC1): always-on tracing fmt subscriber so
     // tracing::info! / warn! actually surface in `cargo tauri dev`. Tracy
     // layer is opt-in via the `dev-profiling` Cargo feature (AC7).
@@ -189,9 +264,16 @@ pub fn run() {
                 if root.exists() {
                     let started = std::time::Instant::now();
                     let (files, sessions) = index.scan_root(&root);
+                    let elapsed = started.elapsed();
+                    perflog_write(&format!(
+                        "initial_scan files={} sessions={} elapsed_ms={}",
+                        files,
+                        sessions,
+                        elapsed.as_millis()
+                    ));
                     tracing::info!(
                         "initial scan: {files} jsonl files → {sessions} sessions in {:?}",
-                        started.elapsed()
+                        elapsed
                     );
                 }
                 // Then start the live watcher.
@@ -207,7 +289,8 @@ pub fn run() {
             get_recent_spans,
             rescan,
             list_agent_roles,
-            crate::perf::get_perf_buffer
+            crate::perf::get_perf_buffer,
+            perflog
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

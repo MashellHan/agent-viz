@@ -1,8 +1,8 @@
-# agent-viz
+# AgentHub
 
 > See running Claude Code agents on your Mac, in real time. Replay finished sessions. Understand what your agents actually did.
 
-agent-viz is a small, local-first desktop app. No telemetry, no network — it just watches `~/.claude/` and shows you what's happening.
+AgentHub is a small, local-first desktop app. No telemetry, no network — it just watches `~/.claude/` and shows you what's happening.
 
 ---
 
@@ -19,7 +19,7 @@ _(Features ship one at a time via the autonomous harness. See `docs/ROADMAP.md` 
 
 ## Why it exists
 
-Long agent runs are hard to review. The terminal scrollback is gone, the `.jsonl` transcripts are dense, and you can't easily tell which sub-agent did what. agent-viz turns that data into something you can actually look at.
+Long agent runs are hard to review. The terminal scrollback is gone, the `.jsonl` transcripts are dense, and you can't easily tell which sub-agent did what. AgentHub turns that data into something you can actually look at.
 
 ---
 
@@ -52,7 +52,7 @@ The `.app` / `.dmg` lands in `src-tauri/target/release/bundle/`.
 
 ## How this project is built
 
-agent-viz is itself developed by an autonomous Claude Code harness — a virtual team of subagents (PM, Designer, Dev, QA, Reviewer) coordinated by a Lead session. See `CLAUDE.md` for the operational protocol.
+AgentHub is itself developed by an autonomous Claude Code harness — a virtual team of subagents (PM, Designer, Dev, QA, Reviewer) coordinated by a Lead session. See `CLAUDE.md` for the operational protocol.
 
 ## License
 
